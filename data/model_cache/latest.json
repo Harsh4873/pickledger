@@ -13385,9 +13385,13 @@
   },
   "date": "2026-11-28",
   "errors": [],
-  "externalFeedsUpdatedAt": "2026-11-28T16:53:58.133262Z",
+  "externalFeedsUpdatedAt": "2026-11-28T20:40:26.714207Z",
   "external_feed_errors": [
-    "forebet_cfb: ForebetCFB incomplete official slate coverage: 44/53"
+    "sportytrader_cfb: cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)",
+    "forebet_mls: ForebetMLS: listing fetch blocked by Cloudflare",
+    "forebet_cfb: ForebetCFB: listing fetch blocked by Cloudflare",
+    "forebet_nhl: ForebetNHL: listing fetch blocked by Cloudflare",
+    "forebet_nba: ForebetNBA: listing fetch blocked by Cloudflare"
   ],
   "external_feeds": {
     "forebet_cfb": {
@@ -13395,25 +13399,70 @@
       "error": "ForebetCFB incomplete official slate coverage: 44/53",
       "generatedAt": "2026-11-28T16:49:57.790022Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T16:49:57.790022Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
       "lastAttemptMeta": {
-        "blockedUrls": 0,
-        "matchedPicks": 44,
+        "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
         "missingMatchups": [
-          "NC State Wolfpack @ North Carolina Tar Heels",
+          "Michigan Wolverines @ Ohio State Buckeyes",
+          "Illinois Fighting Illini @ Northwestern Wildcats",
+          "LSU Tigers @ Arkansas Razorbacks",
+          "Florida Atlantic Owls @ East Carolina Pirates",
+          "Kennesaw State Owls @ Western Kentucky Hilltoppers",
+          "Marshall Thundering Herd @ UL Monroe Warhawks",
+          "Southern Miss Golden Eagles @ Old Dominion Monarchs",
+          "UCF Knights @ Colorado Buffaloes",
+          "Kansas State Wildcats @ Iowa State Cyclones",
           "Army Black Knights @ Rice Owls",
+          "Coastal Carolina Chanticleers @ James Madison Dukes",
+          "Louisiana Ragin' Cajuns @ Georgia State Panthers",
+          "Liberty Flames @ Missouri State Bears",
+          "Sam Houston Bearkats @ Florida International Panthers",
+          "New Mexico State Aggies @ Middle Tennessee Blue Raiders",
           "Virginia Cavaliers @ Virginia Tech Hokies",
+          "Troy Trojans @ Arkansas State Red Wolves",
+          "South Carolina Gamecocks @ Clemson Tigers",
+          "Notre Dame Fighting Irish @ Syracuse Orange",
+          "Boston College Eagles @ Miami Hurricanes",
+          "Louisville Cardinals @ Kentucky Wildcats",
+          "NC State Wolfpack @ North Carolina Tar Heels",
+          "UConn Huskies @ Wyoming Cowboys",
+          "Navy Midshipmen @ Charlotte 49ers",
+          "Central Michigan Chippewas @ Ball State Cardinals",
+          "Louisiana Tech Bulldogs @ Georgia Southern Eagles",
           "Georgia Tech Yellow Jackets @ Georgia Bulldogs",
+          "Duke Blue Devils @ Wake Forest Demon Deacons",
           "USC Trojans @ UCLA Bruins",
+          "Cincinnati Bearcats @ BYU Cougars",
+          "SMU Mustangs @ Stanford Cardinal",
+          "Penn State Nittany Lions @ Maryland Terrapins",
+          "Tulane Green Wave @ South Florida Bulls",
+          "UTEP Miners @ Northern Illinois Huskies",
           "Massachusetts Minutemen @ Bowling Green Falcons",
+          "Jacksonville State Gamecocks @ Delaware Blue Hens",
           "UAB Blazers @ North Texas Mean Green",
+          "Oklahoma Sooners @ Missouri Tigers",
+          "Michigan State Spartans @ Rutgers Scarlet Knights",
+          "Boise State Broncos @ Colorado State Rams",
+          "Kansas Jayhawks @ Oklahoma State Cowboys",
+          "San Diego State Aztecs @ Washington State Cougars",
+          "Tennessee Volunteers @ Vanderbilt Commodores",
+          "Purdue Boilermakers @ Indiana Hoosiers",
           "Auburn Tigers @ Alabama Crimson Tide",
-          "Nevada Wolf Pack @ UNLV Rebels"
+          "Washington Huskies @ Oregon Ducks",
+          "Pittsburgh Panthers @ California Golden Bears",
+          "Arizona State Sun Devils @ Arizona Wildcats",
+          "Nevada Wolf Pack @ UNLV Rebels",
+          "Baylor Bears @ Houston Cougars",
+          "Texas State Bobcats @ Utah State Aggies",
+          "Oregon State Beavers @ Fresno State Bulldogs",
+          "Sacramento State Hornets @ Hawai'i Rainbow Warriors"
         ],
         "officialMatchups": 53
       },
-      "lastError": "ForebetCFB incomplete official slate coverage: 44/53",
+      "lastError": "ForebetCFB: listing fetch blocked by Cloudflare",
       "meta": {
         "attemptedUrls": 1,
         "blockedUrls": 0,
@@ -13425,9 +13474,9 @@
         "listedRows": 1695,
         "matchedPicks": 44,
         "missingMatchups": [
-          "NC State Wolfpack @ North Carolina Tar Heels",
           "Army Black Knights @ Rice Owls",
           "Virginia Cavaliers @ Virginia Tech Hokies",
+          "NC State Wolfpack @ North Carolina Tar Heels",
           "Georgia Tech Yellow Jackets @ Georgia Bulldogs",
           "USC Trojans @ UCLA Bruins",
           "Massachusetts Minutemen @ Bowling Green Falcons",
@@ -14603,37 +14652,52 @@
     },
     "forebet_mlb": {
       "date": "2026-11-28",
-      "generatedAt": "2026-11-28T16:49:31.287645Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T16:49:31.287645Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T16:49:31.287645Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-11-28",
         "expectedMatchups": 0,
         "feed": "forebet_mlb",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-11-28T16:49:31.287645Z"
+        "updatedAt": "2026-11-28T20:40:26.714207Z"
       },
       "note": "ForebetMLB has no official 2026-11-28 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-11-28T16:49:31.287645Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "forebet_mls": {
       "date": "2026-11-28",
       "generatedAt": "2026-11-28T16:49:45.982213Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T16:49:45.982213Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "Chicago Fire FC @ Charlotte FC",
+          "San Jose Earthquakes @ Houston Dynamo FC",
+          "New England Revolution @ Philadelphia Union",
+          "Nashville SC @ FC Cincinnati",
+          "St. Louis CITY SC @ LAFC",
+          "FC Dallas @ Portland Timbers"
+        ],
+        "officialMatchups": 6
+      },
+      "lastError": "ForebetMLS: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-11-28T16:49:45.982213Z",
       "meta": {
         "attemptedUrls": 1,
@@ -14651,7 +14715,7 @@
         "updatedAt": "2026-11-28T16:49:45.982213Z"
       },
       "note": "ForebetMLS matched 6 published prediction(s) against 6 official 2026-11-28 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "Chicago Fire FC",
@@ -14828,7 +14892,7 @@
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-11-28T16:49:45.982213Z"
     },
@@ -14836,8 +14900,22 @@
       "date": "2026-11-28",
       "generatedAt": "2026-11-28T16:50:50.316474Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T16:50:50.316474Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "Orlando Magic @ Washington Wizards",
+          "Brooklyn Nets @ Charlotte Hornets",
+          "Indiana Pacers @ Chicago Bulls",
+          "Oklahoma City Thunder @ Milwaukee Bucks",
+          "Philadelphia 76ers @ Houston Rockets"
+        ],
+        "officialMatchups": 5
+      },
+      "lastError": "ForebetNBA: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-11-28T16:50:50.316474Z",
       "meta": {
         "attemptedUrls": 1,
@@ -14855,7 +14933,7 @@
         "updatedAt": "2026-11-28T16:50:50.316474Z"
       },
       "note": "ForebetNBA matched 5 published prediction(s) against 5 official 2026-11-28 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "Orlando Magic",
@@ -14988,43 +15066,65 @@
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-11-28T16:50:50.316474Z"
     },
     "forebet_nfl": {
       "date": "2026-11-28",
-      "generatedAt": "2026-11-28T16:50:28.025492Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T16:50:28.025492Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T16:50:28.025492Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-11-28",
         "expectedMatchups": 0,
         "feed": "forebet_nfl",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-11-28T16:50:28.025492Z"
+        "updatedAt": "2026-11-28T20:40:26.714207Z"
       },
       "note": "ForebetNFL has no official 2026-11-28 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-11-28T16:50:28.025492Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "forebet_nhl": {
       "date": "2026-11-28",
       "generatedAt": "2026-11-28T16:50:35.233956Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T16:50:35.233956Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "Montreal Canadiens @ Vegas Golden Knights",
+          "Tampa Bay Lightning @ Florida Panthers",
+          "Nashville Predators @ Detroit Red Wings",
+          "Winnipeg Jets @ New Jersey Devils",
+          "Calgary Flames @ New York Rangers",
+          "Toronto Maple Leafs @ Pittsburgh Penguins",
+          "Ottawa Senators @ Carolina Hurricanes",
+          "Washington Capitals @ St. Louis Blues",
+          "New York Islanders @ Philadelphia Flyers",
+          "Utah Mammoth @ Dallas Stars",
+          "San Jose Sharks @ Colorado Avalanche",
+          "Anaheim Ducks @ Los Angeles Kings",
+          "Edmonton Oilers @ Seattle Kraken"
+        ],
+        "officialMatchups": 13
+      },
+      "lastError": "ForebetNHL: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-11-28T16:50:35.233956Z",
       "meta": {
         "attemptedUrls": 1,
@@ -15042,7 +15142,7 @@
         "updatedAt": "2026-11-28T16:50:35.233956Z"
       },
       "note": "ForebetNHL matched 13 published prediction(s) against 13 official 2026-11-28 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "Montreal Canadiens",
@@ -15383,36 +15483,36 @@
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-11-28T16:50:35.233956Z"
     },
     "forebet_wnba": {
       "date": "2026-11-28",
-      "generatedAt": "2026-11-28T16:49:38.846414Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T16:49:38.846414Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T16:49:38.846414Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-11-28",
         "expectedMatchups": 0,
         "feed": "forebet_wnba",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-11-28T16:49:38.846414Z"
+        "updatedAt": "2026-11-28T20:40:26.714207Z"
       },
       "note": "ForebetWNBA has no official 2026-11-28 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-11-28T16:49:38.846414Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "scores24_cfb": {
       "date": "2026-11-28",
@@ -16312,11 +16412,11 @@
     "sportsgambler_cfb": {
       "date": "2026-11-28",
       "errors": [],
-      "generatedAt": "2026-11-28T02:05:15.475653Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportsgambler_cfb",
@@ -16327,240 +16427,20 @@
           "cfb": 25,
           "nba": 5
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        ],
-        "pick_count": 14,
+        "optionalErrors": [],
+        "pick_count": 9,
         "provider": "sportsgambler",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        },
-        "updatedAt": "2026-11-28T02:05:15.475653Z",
+        "sportErrors": {},
+        "updatedAt": "2026-11-28T20:40:26.714207Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
           "nfl"
         ]
       },
-      "note": "Scheduled sportsgambler_cfb refresh returned 14 pick(s).",
+      "note": "Scheduled sportsgambler_cfb refresh returned 9 pick(s).",
       "ok": true,
       "picks": [
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Louisville Cardinals @ Kentucky Wildcats",
-          "game_start_time": "2026-11-28T17:00Z",
-          "matchup": "Louisville Cardinals @ Kentucky Wildcats",
-          "odds": -137,
-          "pick": "Louisville Moneyline (Louisville Cardinals @ Kentucky Wildcats)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "start_time": "2026-11-28T17:00Z",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Notre Dame Fighting Irish @ Syracuse Orange",
-          "game_start_time": "2026-11-28T17:00Z",
-          "matchup": "Notre Dame Fighting Irish @ Syracuse Orange",
-          "odds": -106,
-          "pick": "Notre Dame -25.5 (Notre Dame Fighting Irish @ Syracuse Orange)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "start_time": "2026-11-28T17:00Z",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Boston College Eagles @ Miami Hurricanes",
-          "game_start_time": "2026-11-28T17:00Z",
-          "matchup": "Boston College Eagles @ Miami Hurricanes",
-          "odds": -115,
-          "pick": "Miami -24.5 (Boston College Eagles @ Miami Hurricanes)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "start_time": "2026-11-28T17:00Z",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Navy Midshipmen @ Charlotte 49ers",
-          "game_start_time": "2026-11-28T17:00Z",
-          "matchup": "Navy Midshipmen @ Charlotte 49ers",
-          "odds": -115,
-          "pick": "Navy -16.5 (Navy Midshipmen @ Charlotte 49ers)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "start_time": "2026-11-28T17:00Z",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "UConn Huskies @ Wyoming Cowboys",
-          "game_start_time": "2026-11-28T17:00Z",
-          "matchup": "UConn Huskies @ Wyoming Cowboys",
-          "odds": -105,
-          "pick": "Over 45.5 Points (UConn Huskies @ Wyoming Cowboys)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "start_time": "2026-11-28T17:00Z",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Michigan Wolverines @ Ohio State Buckeyes",
-          "game_start_time": "2026-11-28T17:00Z",
-          "matchup": "Michigan Wolverines @ Ohio State Buckeyes",
-          "odds": -110,
-          "pick": "Over 37.5 Points (Michigan Wolverines @ Ohio State Buckeyes)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "start_time": "2026-11-28T17:00Z",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Central Michigan Chippewas @ Ball State Cardinals",
-          "game_start_time": "2026-11-28T17:00Z",
-          "matchup": "Central Michigan Chippewas @ Ball State Cardinals",
-          "odds": -105,
-          "pick": "Ball State +3.5 (Central Michigan Chippewas @ Ball State Cardinals)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "start_time": "2026-11-28T17:00Z",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Louisiana Tech Bulldogs @ Georgia Southern Eagles",
-          "game_start_time": "2026-11-28T17:00Z",
-          "matchup": "Louisiana Tech Bulldogs @ Georgia Southern Eagles",
-          "odds": -110,
-          "pick": "LA Tech +2.5 (Louisiana Tech Bulldogs @ Georgia Southern Eagles)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "start_time": "2026-11-28T17:00Z",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Illinois Fighting Illini @ Northwestern Wildcats",
-          "game_start_time": "2026-11-28T17:30Z",
-          "matchup": "Illinois Fighting Illini @ Northwestern Wildcats",
-          "odds": -122,
-          "pick": "Northwestern -2.5 (Illinois Fighting Illini @ Northwestern Wildcats)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "start_time": "2026-11-28T17:30Z",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "LSU Tigers @ Arkansas Razorbacks",
-          "game_start_time": "2026-11-28T17:45Z",
-          "matchup": "LSU Tigers @ Arkansas Razorbacks",
-          "odds": -110,
-          "pick": "Arkansas +14.5 (LSU Tigers @ Arkansas Razorbacks)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "start_time": "2026-11-28T17:45Z",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Florida Atlantic Owls @ East Carolina Pirates",
-          "game_start_time": "2026-11-28T18:00Z",
-          "matchup": "Florida Atlantic Owls @ East Carolina Pirates",
-          "odds": -118,
-          "pick": "East Carolina Moneyline (Florida Atlantic Owls @ East Carolina Pirates)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "start_time": "2026-11-28T18:00Z",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Kennesaw State Owls @ Western Kentucky Hilltoppers",
-          "game_start_time": "2026-11-28T18:00Z",
-          "matchup": "Kennesaw State Owls @ Western Kentucky Hilltoppers",
-          "odds": -116,
-          "pick": "Western Kentucky +3.5 (Kennesaw State Owls @ Western Kentucky Hilltoppers)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "start_time": "2026-11-28T18:00Z",
-          "units": 0
-        },
         {
           "date": "2026-11-28",
           "decision": "PASS",
@@ -16596,11 +16476,123 @@
           "sport": "CFB",
           "start_time": "2026-11-28T19:00Z",
           "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
+          "game": "Army Black Knights @ Rice Owls",
+          "matchup": "Army Black Knights @ Rice Owls",
+          "odds": -110,
+          "pick": "Over 47.5 Points (Army Black Knights @ Rice Owls)",
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "source": "SportsGamblerCFB",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "CFB",
+          "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
+          "game": "Coastal Carolina Chanticleers @ James Madison Dukes",
+          "matchup": "Coastal Carolina Chanticleers @ James Madison Dukes",
+          "odds": -120,
+          "pick": "James Madison -16.5 (Coastal Carolina Chanticleers @ James Madison Dukes)",
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "source": "SportsGamblerCFB",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "CFB",
+          "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
+          "game": "Liberty Flames @ Missouri State Bears",
+          "matchup": "Liberty Flames @ Missouri State Bears",
+          "odds": -114,
+          "pick": "Under 53.5 Points (Liberty Flames @ Missouri State Bears)",
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "source": "SportsGamblerCFB",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "CFB",
+          "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
+          "game": "South Carolina Gamecocks @ Clemson Tigers",
+          "matchup": "South Carolina Gamecocks @ Clemson Tigers",
+          "odds": -105,
+          "pick": "Clemson +5.5 (South Carolina Gamecocks @ Clemson Tigers)",
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "source": "SportsGamblerCFB",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "CFB",
+          "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
+          "game": "Virginia Cavaliers @ Virginia Tech Hokies",
+          "matchup": "Virginia Cavaliers @ Virginia Tech Hokies",
+          "odds": -100,
+          "pick": "Virginia Tech -3.5 (Virginia Cavaliers @ Virginia Tech Hokies)",
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "source": "SportsGamblerCFB",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "CFB",
+          "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
+          "game": "Troy Trojans @ Arkansas State Red Wolves",
+          "matchup": "Troy Trojans @ Arkansas State Red Wolves",
+          "odds": -110,
+          "pick": "Arkansas State -3.5 (Troy Trojans @ Arkansas State Red Wolves)",
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "source": "SportsGamblerCFB",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "CFB",
+          "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
+          "game": "Tulane Green Wave @ South Florida Bulls",
+          "matchup": "Tulane Green Wave @ South Florida Bulls",
+          "odds": -110,
+          "pick": "South Florida -6.5 (Tulane Green Wave @ South Florida Bulls)",
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "source": "SportsGamblerCFB",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "CFB",
+          "units": 0
         }
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-11-28T02:05:15.475653Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "sportsgambler_fifa_world_cup": {
       "date": "2026-07-19",
@@ -16633,11 +16625,11 @@
     "sportsgambler_mlb": {
       "date": "2026-11-28",
       "errors": [],
-      "generatedAt": "2026-11-28T02:05:15.475653Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportsgambler_mlb",
@@ -16648,15 +16640,11 @@
           "cfb": 25,
           "nba": 5
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        ],
+        "optionalErrors": [],
         "pick_count": 0,
         "provider": "sportsgambler",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        },
-        "updatedAt": "2026-11-28T02:05:15.475653Z",
+        "sportErrors": {},
+        "updatedAt": "2026-11-28T20:40:26.714207Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -16667,16 +16655,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-11-28T02:05:15.475653Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "sportsgambler_nba": {
       "date": "2026-11-28",
       "errors": [],
-      "generatedAt": "2026-11-28T12:48:58.598385Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T12:48:58.598385Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T12:48:58.598385Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportsgambler_nba",
@@ -16691,7 +16679,7 @@
         "pick_count": 5,
         "provider": "sportsgambler",
         "sportErrors": {},
-        "updatedAt": "2026-11-28T12:48:58.598385Z",
+        "updatedAt": "2026-11-28T20:40:26.714207Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -16794,7 +16782,7 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-11-28T12:48:58.598385Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "sportsgambler_nba_summer": {
       "date": "2026-07-19",
@@ -16827,11 +16815,11 @@
     "sportsgambler_nfl": {
       "date": "2026-11-28",
       "errors": [],
-      "generatedAt": "2026-11-28T02:05:15.475653Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportsgambler_nfl",
@@ -16842,15 +16830,11 @@
           "cfb": 25,
           "nba": 5
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        ],
+        "optionalErrors": [],
         "pick_count": 0,
         "provider": "sportsgambler",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        },
-        "updatedAt": "2026-11-28T02:05:15.475653Z",
+        "sportErrors": {},
+        "updatedAt": "2026-11-28T20:40:26.714207Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -16861,16 +16845,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-11-28T02:05:15.475653Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "sportsgambler_wnba": {
       "date": "2026-11-28",
       "errors": [],
-      "generatedAt": "2026-11-28T02:05:15.475653Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportsgambler_wnba",
@@ -16881,15 +16865,11 @@
           "cfb": 25,
           "nba": 5
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        ],
+        "optionalErrors": [],
         "pick_count": 0,
         "provider": "sportsgambler",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        },
-        "updatedAt": "2026-11-28T02:05:15.475653Z",
+        "sportErrors": {},
+        "updatedAt": "2026-11-28T20:40:26.714207Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -16900,21 +16880,24 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-11-28T02:05:15.475653Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "sportytrader_cfb": {
       "date": "2026-11-28",
       "errors": [],
       "generatedAt": "2026-11-28T02:05:15.475653Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
+      "lastError": "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)",
       "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportytrader_cfb",
         "from": "github-actions",
         "leagues": "nba,mlb,wnba,cfb,nfl",
+        "matchedPicks": 1,
+        "missingMatchups": [],
         "noPreviewEvidence": {},
         "officialMatchupCounts": {
           "cfb": 25,
@@ -16936,7 +16919,7 @@
         ]
       },
       "note": "Scheduled sportytrader_cfb refresh returned 1 pick(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "date": "2026-11-28",
@@ -16957,7 +16940,7 @@
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-11-28T02:05:15.475653Z"
     },
@@ -16992,11 +16975,11 @@
     "sportytrader_mlb": {
       "date": "2026-11-28",
       "errors": [],
-      "generatedAt": "2026-11-28T02:05:15.475653Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportytrader_mlb",
@@ -17008,14 +16991,14 @@
           "nba": 5
         },
         "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=4 officialMatchupCards=0.)"
+          "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
         ],
         "pick_count": 0,
         "provider": "sportytrader",
         "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=4 officialMatchupCards=0.)"
+          "cfb": "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
         },
-        "updatedAt": "2026-11-28T02:05:15.475653Z",
+        "updatedAt": "2026-11-28T20:40:26.714207Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -17026,16 +17009,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-11-28T02:05:15.475653Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "sportytrader_nba": {
       "date": "2026-11-28",
       "errors": [],
-      "generatedAt": "2026-11-28T12:48:58.598385Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T12:48:58.598385Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T12:48:58.598385Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportytrader_nba",
@@ -17046,18 +17029,22 @@
           "cfb": 25,
           "nba": 5
         },
-        "optionalErrors": [],
-        "pick_count": 2,
+        "optionalErrors": [
+          "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
+        ],
+        "pick_count": 5,
         "provider": "sportytrader",
-        "sportErrors": {},
-        "updatedAt": "2026-11-28T12:48:58.598385Z",
+        "sportErrors": {
+          "cfb": "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
+        },
+        "updatedAt": "2026-11-28T20:40:26.714207Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
           "nfl"
         ]
       },
-      "note": "Scheduled sportytrader_nba refresh returned 2 pick(s).",
+      "note": "Scheduled sportytrader_nba refresh returned 5 pick(s).",
       "ok": true,
       "picks": [
         {
@@ -17082,6 +17069,54 @@
           "date": "2026-11-28",
           "decision": "PASS",
           "edge": null,
+          "game": "Charlotte Hornets vs Brooklyn Nets",
+          "matchup": "Charlotte Hornets vs Brooklyn Nets",
+          "odds": null,
+          "pick": "Nets +5.5 (Hornets vs Nets)",
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "source": "SportyTraderNBA",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "NBA",
+          "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
+          "game": "Chicago Bulls vs Indiana Pacers",
+          "matchup": "Chicago Bulls vs Indiana Pacers",
+          "odds": null,
+          "pick": "Chicago Bulls win the match (Bulls vs Pacers)",
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "source": "SportyTraderNBA",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "NBA",
+          "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
+          "game": "Milwaukee Bucks vs Oklahoma City Thunder",
+          "matchup": "Milwaukee Bucks vs Oklahoma City Thunder",
+          "odds": null,
+          "pick": "Thunder -12.5 (Bucks vs Thunder)",
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "source": "SportyTraderNBA",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "NBA",
+          "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
           "game": "Houston Rockets vs Philadelphia 76ers",
           "game_start_time": "2026-11-29T01:30Z",
           "matchup": "Houston Rockets vs Philadelphia 76ers",
@@ -17099,7 +17134,7 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-11-28T12:48:58.598385Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "sportytrader_nba_summer": {
       "date": "2026-07-19",
@@ -17132,11 +17167,11 @@
     "sportytrader_nfl": {
       "date": "2026-11-28",
       "errors": [],
-      "generatedAt": "2026-11-28T02:05:15.475653Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportytrader_nfl",
@@ -17148,14 +17183,14 @@
           "nba": 5
         },
         "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=4 officialMatchupCards=0.)"
+          "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
         ],
         "pick_count": 0,
         "provider": "sportytrader",
         "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=4 officialMatchupCards=0.)"
+          "cfb": "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
         },
-        "updatedAt": "2026-11-28T02:05:15.475653Z",
+        "updatedAt": "2026-11-28T20:40:26.714207Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -17166,16 +17201,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-11-28T02:05:15.475653Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "sportytrader_wnba": {
       "date": "2026-11-28",
       "errors": [],
-      "generatedAt": "2026-11-28T02:05:15.475653Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportytrader_wnba",
@@ -17187,14 +17222,14 @@
           "nba": 5
         },
         "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=4 officialMatchupCards=0.)"
+          "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
         ],
         "pick_count": 0,
         "provider": "sportytrader",
         "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=4 officialMatchupCards=0.)"
+          "cfb": "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
         },
-        "updatedAt": "2026-11-28T02:05:15.475653Z",
+        "updatedAt": "2026-11-28T20:40:26.714207Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -17205,71 +17240,42 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-11-28T02:05:15.475653Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "tennistonic_tennis": {
       "date": "2026-11-28",
-      "generatedAt": "2026-11-28T16:53:21.330884Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T16:53:21.330884Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T16:53:21.330884Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
-        "attemptedUrls": 3,
+        "attemptedUrls": 4,
         "blockedUrls": 0,
         "date": "2026-11-28",
-        "expectedMatchups": 1,
+        "expectedMatchups": 0,
         "failedUrls": 0,
         "feed": "tennistonic_tennis",
-        "from": "local",
+        "from": "github-actions",
         "interrupted": false,
-        "leagues": "tennis",
-        "matchedPicks": 1,
+        "leagues": "nba,mlb,wnba,cfb,nfl",
+        "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 2,
         "timedOut": false,
         "unattemptedMatchups": [],
         "unavailableMatchups": [],
         "unpublishedMatchups": [
-          "Varvara Lepchenko vs Guiomar Maristany Zuleta De Reales"
+          "Varvara Lepchenko vs Guiomar Maristany Zuleta De Reales",
+          "Julia Riera vs Veronika Erjavec"
         ],
-        "updatedAt": "2026-11-28T16:53:21.330884Z"
+        "updatedAt": "2026-11-28T20:40:26.714207Z"
       },
-      "note": "TennisTonic matched 1 tennis prediction(s) against 2 official 2026-11-28 singles matchup(s).",
+      "note": "TennisTonic matched 0 tennis prediction(s) against 2 official 2026-11-28 singles matchup(s).",
       "ok": true,
-      "picks": [
-        {
-          "away_team": "Julia Riera",
-          "calibration_excluded": true,
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "espn_league": "wta",
-          "game": "Julia Riera vs Veronika Erjavec",
-          "grade_supported": true,
-          "home_team": "Veronika Erjavec",
-          "league": "WTA",
-          "market_type": "tennis_moneyline",
-          "matchup": "Julia Riera vs Veronika Erjavec",
-          "odds": null,
-          "pick": "Julia Riera ML (Julia Riera vs Veronika Erjavec)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_player": "Julia Riera",
-          "source": "TennisTonic",
-          "source_decision": "BET",
-          "source_units": 1,
-          "source_url": "https://tennistonic.com/head-to-head-compare/Julia-Riera-Vs-Veronika-Erjavec/",
-          "sport": "Tennis",
-          "start_time": "2026-11-28T17:00Z",
-          "tennis_sets_prediction": 3,
-          "tip": "Julia Riera to win",
-          "units": 0
-        }
-      ],
+      "picks": [],
       "refreshStatus": "ok",
-      "scraped_tip_feed": true,
-      "updatedAt": "2026-11-28T16:53:21.330884Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     }
   },
   "forebet_cfb": {
@@ -17277,25 +17283,70 @@
     "error": "ForebetCFB incomplete official slate coverage: 44/53",
     "generatedAt": "2026-11-28T16:49:57.790022Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-11-28T16:49:57.790022Z",
+    "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
     "lastAttemptDate": "2026-11-28",
     "lastAttemptMeta": {
-      "blockedUrls": 0,
-      "matchedPicks": 44,
+      "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
+      "blockedUrls": 1,
+      "matchedPicks": 0,
       "missingMatchups": [
-        "NC State Wolfpack @ North Carolina Tar Heels",
+        "Michigan Wolverines @ Ohio State Buckeyes",
+        "Illinois Fighting Illini @ Northwestern Wildcats",
+        "LSU Tigers @ Arkansas Razorbacks",
+        "Florida Atlantic Owls @ East Carolina Pirates",
+        "Kennesaw State Owls @ Western Kentucky Hilltoppers",
+        "Marshall Thundering Herd @ UL Monroe Warhawks",
+        "Southern Miss Golden Eagles @ Old Dominion Monarchs",
+        "UCF Knights @ Colorado Buffaloes",
+        "Kansas State Wildcats @ Iowa State Cyclones",
         "Army Black Knights @ Rice Owls",
+        "Coastal Carolina Chanticleers @ James Madison Dukes",
+        "Louisiana Ragin' Cajuns @ Georgia State Panthers",
+        "Liberty Flames @ Missouri State Bears",
+        "Sam Houston Bearkats @ Florida International Panthers",
+        "New Mexico State Aggies @ Middle Tennessee Blue Raiders",
         "Virginia Cavaliers @ Virginia Tech Hokies",
+        "Troy Trojans @ Arkansas State Red Wolves",
+        "South Carolina Gamecocks @ Clemson Tigers",
+        "Notre Dame Fighting Irish @ Syracuse Orange",
+        "Boston College Eagles @ Miami Hurricanes",
+        "Louisville Cardinals @ Kentucky Wildcats",
+        "NC State Wolfpack @ North Carolina Tar Heels",
+        "UConn Huskies @ Wyoming Cowboys",
+        "Navy Midshipmen @ Charlotte 49ers",
+        "Central Michigan Chippewas @ Ball State Cardinals",
+        "Louisiana Tech Bulldogs @ Georgia Southern Eagles",
         "Georgia Tech Yellow Jackets @ Georgia Bulldogs",
+        "Duke Blue Devils @ Wake Forest Demon Deacons",
         "USC Trojans @ UCLA Bruins",
+        "Cincinnati Bearcats @ BYU Cougars",
+        "SMU Mustangs @ Stanford Cardinal",
+        "Penn State Nittany Lions @ Maryland Terrapins",
+        "Tulane Green Wave @ South Florida Bulls",
+        "UTEP Miners @ Northern Illinois Huskies",
         "Massachusetts Minutemen @ Bowling Green Falcons",
+        "Jacksonville State Gamecocks @ Delaware Blue Hens",
         "UAB Blazers @ North Texas Mean Green",
+        "Oklahoma Sooners @ Missouri Tigers",
+        "Michigan State Spartans @ Rutgers Scarlet Knights",
+        "Boise State Broncos @ Colorado State Rams",
+        "Kansas Jayhawks @ Oklahoma State Cowboys",
+        "San Diego State Aztecs @ Washington State Cougars",
+        "Tennessee Volunteers @ Vanderbilt Commodores",
+        "Purdue Boilermakers @ Indiana Hoosiers",
         "Auburn Tigers @ Alabama Crimson Tide",
-        "Nevada Wolf Pack @ UNLV Rebels"
+        "Washington Huskies @ Oregon Ducks",
+        "Pittsburgh Panthers @ California Golden Bears",
+        "Arizona State Sun Devils @ Arizona Wildcats",
+        "Nevada Wolf Pack @ UNLV Rebels",
+        "Baylor Bears @ Houston Cougars",
+        "Texas State Bobcats @ Utah State Aggies",
+        "Oregon State Beavers @ Fresno State Bulldogs",
+        "Sacramento State Hornets @ Hawai'i Rainbow Warriors"
       ],
       "officialMatchups": 53
     },
-    "lastError": "ForebetCFB incomplete official slate coverage: 44/53",
+    "lastError": "ForebetCFB: listing fetch blocked by Cloudflare",
     "meta": {
       "attemptedUrls": 1,
       "blockedUrls": 0,
@@ -17307,9 +17358,9 @@
       "listedRows": 1695,
       "matchedPicks": 44,
       "missingMatchups": [
-        "NC State Wolfpack @ North Carolina Tar Heels",
         "Army Black Knights @ Rice Owls",
         "Virginia Cavaliers @ Virginia Tech Hokies",
+        "NC State Wolfpack @ North Carolina Tar Heels",
         "Georgia Tech Yellow Jackets @ Georgia Bulldogs",
         "USC Trojans @ UCLA Bruins",
         "Massachusetts Minutemen @ Bowling Green Falcons",
@@ -18485,37 +18536,52 @@
   },
   "forebet_mlb": {
     "date": "2026-11-28",
-    "generatedAt": "2026-11-28T16:49:31.287645Z",
-    "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-11-28T16:49:31.287645Z",
+    "generatedAt": "2026-11-28T20:40:26.714207Z",
+    "generatedBy": "github-actions:external-feed-refresh",
+    "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
     "lastAttemptDate": "2026-11-28",
-    "lastSuccessAt": "2026-11-28T16:49:31.287645Z",
+    "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
     "meta": {
       "attemptedUrls": 0,
       "blockedUrls": 0,
       "date": "2026-11-28",
       "expectedMatchups": 0,
       "feed": "forebet_mlb",
-      "from": "local",
-      "leagues": "mlb,wnba,mls,cfb,nfl",
+      "from": "github-actions",
+      "leagues": "nba,mlb,wnba,cfb,nfl",
       "matchedPicks": 0,
       "missingMatchups": [],
       "officialMatchups": 0,
       "unpublishedMatchups": [],
-      "updatedAt": "2026-11-28T16:49:31.287645Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "note": "ForebetMLB has no official 2026-11-28 matchups.",
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-11-28T16:49:31.287645Z"
+    "updatedAt": "2026-11-28T20:40:26.714207Z"
   },
   "forebet_mls": {
     "date": "2026-11-28",
     "generatedAt": "2026-11-28T16:49:45.982213Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-11-28T16:49:45.982213Z",
+    "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
     "lastAttemptDate": "2026-11-28",
+    "lastAttemptMeta": {
+      "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
+      "blockedUrls": 1,
+      "matchedPicks": 0,
+      "missingMatchups": [
+        "Chicago Fire FC @ Charlotte FC",
+        "San Jose Earthquakes @ Houston Dynamo FC",
+        "New England Revolution @ Philadelphia Union",
+        "Nashville SC @ FC Cincinnati",
+        "St. Louis CITY SC @ LAFC",
+        "FC Dallas @ Portland Timbers"
+      ],
+      "officialMatchups": 6
+    },
+    "lastError": "ForebetMLS: listing fetch blocked by Cloudflare",
     "lastSuccessAt": "2026-11-28T16:49:45.982213Z",
     "meta": {
       "attemptedUrls": 1,
@@ -18533,7 +18599,7 @@
       "updatedAt": "2026-11-28T16:49:45.982213Z"
     },
     "note": "ForebetMLS matched 6 published prediction(s) against 6 official 2026-11-28 matchup(s).",
-    "ok": true,
+    "ok": false,
     "picks": [
       {
         "away_team": "Chicago Fire FC",
@@ -18710,7 +18776,7 @@
         "units": 0
       }
     ],
-    "refreshStatus": "ok",
+    "refreshStatus": "error",
     "scraped_tip_feed": true,
     "updatedAt": "2026-11-28T16:49:45.982213Z"
   },
@@ -18718,8 +18784,22 @@
     "date": "2026-11-28",
     "generatedAt": "2026-11-28T16:50:50.316474Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-11-28T16:50:50.316474Z",
+    "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
     "lastAttemptDate": "2026-11-28",
+    "lastAttemptMeta": {
+      "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
+      "blockedUrls": 1,
+      "matchedPicks": 0,
+      "missingMatchups": [
+        "Orlando Magic @ Washington Wizards",
+        "Brooklyn Nets @ Charlotte Hornets",
+        "Indiana Pacers @ Chicago Bulls",
+        "Oklahoma City Thunder @ Milwaukee Bucks",
+        "Philadelphia 76ers @ Houston Rockets"
+      ],
+      "officialMatchups": 5
+    },
+    "lastError": "ForebetNBA: listing fetch blocked by Cloudflare",
     "lastSuccessAt": "2026-11-28T16:50:50.316474Z",
     "meta": {
       "attemptedUrls": 1,
@@ -18737,7 +18817,7 @@
       "updatedAt": "2026-11-28T16:50:50.316474Z"
     },
     "note": "ForebetNBA matched 5 published prediction(s) against 5 official 2026-11-28 matchup(s).",
-    "ok": true,
+    "ok": false,
     "picks": [
       {
         "away_team": "Orlando Magic",
@@ -18870,43 +18950,65 @@
         "units": 0
       }
     ],
-    "refreshStatus": "ok",
+    "refreshStatus": "error",
     "scraped_tip_feed": true,
     "updatedAt": "2026-11-28T16:50:50.316474Z"
   },
   "forebet_nfl": {
     "date": "2026-11-28",
-    "generatedAt": "2026-11-28T16:50:28.025492Z",
-    "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-11-28T16:50:28.025492Z",
+    "generatedAt": "2026-11-28T20:40:26.714207Z",
+    "generatedBy": "github-actions:external-feed-refresh",
+    "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
     "lastAttemptDate": "2026-11-28",
-    "lastSuccessAt": "2026-11-28T16:50:28.025492Z",
+    "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
     "meta": {
       "attemptedUrls": 0,
       "blockedUrls": 0,
       "date": "2026-11-28",
       "expectedMatchups": 0,
       "feed": "forebet_nfl",
-      "from": "local",
-      "leagues": "mlb,wnba,mls,cfb,nfl",
+      "from": "github-actions",
+      "leagues": "nba,mlb,wnba,cfb,nfl",
       "matchedPicks": 0,
       "missingMatchups": [],
       "officialMatchups": 0,
       "unpublishedMatchups": [],
-      "updatedAt": "2026-11-28T16:50:28.025492Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "note": "ForebetNFL has no official 2026-11-28 matchups.",
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-11-28T16:50:28.025492Z"
+    "updatedAt": "2026-11-28T20:40:26.714207Z"
   },
   "forebet_nhl": {
     "date": "2026-11-28",
     "generatedAt": "2026-11-28T16:50:35.233956Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-11-28T16:50:35.233956Z",
+    "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
     "lastAttemptDate": "2026-11-28",
+    "lastAttemptMeta": {
+      "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
+      "blockedUrls": 1,
+      "matchedPicks": 0,
+      "missingMatchups": [
+        "Montreal Canadiens @ Vegas Golden Knights",
+        "Tampa Bay Lightning @ Florida Panthers",
+        "Nashville Predators @ Detroit Red Wings",
+        "Winnipeg Jets @ New Jersey Devils",
+        "Calgary Flames @ New York Rangers",
+        "Toronto Maple Leafs @ Pittsburgh Penguins",
+        "Ottawa Senators @ Carolina Hurricanes",
+        "Washington Capitals @ St. Louis Blues",
+        "New York Islanders @ Philadelphia Flyers",
+        "Utah Mammoth @ Dallas Stars",
+        "San Jose Sharks @ Colorado Avalanche",
+        "Anaheim Ducks @ Los Angeles Kings",
+        "Edmonton Oilers @ Seattle Kraken"
+      ],
+      "officialMatchups": 13
+    },
+    "lastError": "ForebetNHL: listing fetch blocked by Cloudflare",
     "lastSuccessAt": "2026-11-28T16:50:35.233956Z",
     "meta": {
       "attemptedUrls": 1,
@@ -18924,7 +19026,7 @@
       "updatedAt": "2026-11-28T16:50:35.233956Z"
     },
     "note": "ForebetNHL matched 13 published prediction(s) against 13 official 2026-11-28 matchup(s).",
-    "ok": true,
+    "ok": false,
     "picks": [
       {
         "away_team": "Montreal Canadiens",
@@ -19265,36 +19367,36 @@
         "units": 0
       }
     ],
-    "refreshStatus": "ok",
+    "refreshStatus": "error",
     "scraped_tip_feed": true,
     "updatedAt": "2026-11-28T16:50:35.233956Z"
   },
   "forebet_wnba": {
     "date": "2026-11-28",
-    "generatedAt": "2026-11-28T16:49:38.846414Z",
-    "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-11-28T16:49:38.846414Z",
+    "generatedAt": "2026-11-28T20:40:26.714207Z",
+    "generatedBy": "github-actions:external-feed-refresh",
+    "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
     "lastAttemptDate": "2026-11-28",
-    "lastSuccessAt": "2026-11-28T16:49:38.846414Z",
+    "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
     "meta": {
       "attemptedUrls": 0,
       "blockedUrls": 0,
       "date": "2026-11-28",
       "expectedMatchups": 0,
       "feed": "forebet_wnba",
-      "from": "local",
-      "leagues": "mlb,wnba,mls,cfb,nfl",
+      "from": "github-actions",
+      "leagues": "nba,mlb,wnba,cfb,nfl",
       "matchedPicks": 0,
       "missingMatchups": [],
       "officialMatchups": 0,
       "unpublishedMatchups": [],
-      "updatedAt": "2026-11-28T16:49:38.846414Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "note": "ForebetWNBA has no official 2026-11-28 matchups.",
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-11-28T16:49:38.846414Z"
+    "updatedAt": "2026-11-28T20:40:26.714207Z"
   },
   "generatedAt": "2026-11-28T20:30:22.339848Z",
   "generatedBy": "github-actions:model-cache-refresh",
@@ -35290,25 +35392,70 @@
       "error": "ForebetCFB incomplete official slate coverage: 44/53",
       "generatedAt": "2026-11-28T16:49:57.790022Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T16:49:57.790022Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
       "lastAttemptMeta": {
-        "blockedUrls": 0,
-        "matchedPicks": 44,
+        "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
         "missingMatchups": [
-          "NC State Wolfpack @ North Carolina Tar Heels",
+          "Michigan Wolverines @ Ohio State Buckeyes",
+          "Illinois Fighting Illini @ Northwestern Wildcats",
+          "LSU Tigers @ Arkansas Razorbacks",
+          "Florida Atlantic Owls @ East Carolina Pirates",
+          "Kennesaw State Owls @ Western Kentucky Hilltoppers",
+          "Marshall Thundering Herd @ UL Monroe Warhawks",
+          "Southern Miss Golden Eagles @ Old Dominion Monarchs",
+          "UCF Knights @ Colorado Buffaloes",
+          "Kansas State Wildcats @ Iowa State Cyclones",
           "Army Black Knights @ Rice Owls",
+          "Coastal Carolina Chanticleers @ James Madison Dukes",
+          "Louisiana Ragin' Cajuns @ Georgia State Panthers",
+          "Liberty Flames @ Missouri State Bears",
+          "Sam Houston Bearkats @ Florida International Panthers",
+          "New Mexico State Aggies @ Middle Tennessee Blue Raiders",
           "Virginia Cavaliers @ Virginia Tech Hokies",
+          "Troy Trojans @ Arkansas State Red Wolves",
+          "South Carolina Gamecocks @ Clemson Tigers",
+          "Notre Dame Fighting Irish @ Syracuse Orange",
+          "Boston College Eagles @ Miami Hurricanes",
+          "Louisville Cardinals @ Kentucky Wildcats",
+          "NC State Wolfpack @ North Carolina Tar Heels",
+          "UConn Huskies @ Wyoming Cowboys",
+          "Navy Midshipmen @ Charlotte 49ers",
+          "Central Michigan Chippewas @ Ball State Cardinals",
+          "Louisiana Tech Bulldogs @ Georgia Southern Eagles",
           "Georgia Tech Yellow Jackets @ Georgia Bulldogs",
+          "Duke Blue Devils @ Wake Forest Demon Deacons",
           "USC Trojans @ UCLA Bruins",
+          "Cincinnati Bearcats @ BYU Cougars",
+          "SMU Mustangs @ Stanford Cardinal",
+          "Penn State Nittany Lions @ Maryland Terrapins",
+          "Tulane Green Wave @ South Florida Bulls",
+          "UTEP Miners @ Northern Illinois Huskies",
           "Massachusetts Minutemen @ Bowling Green Falcons",
+          "Jacksonville State Gamecocks @ Delaware Blue Hens",
           "UAB Blazers @ North Texas Mean Green",
+          "Oklahoma Sooners @ Missouri Tigers",
+          "Michigan State Spartans @ Rutgers Scarlet Knights",
+          "Boise State Broncos @ Colorado State Rams",
+          "Kansas Jayhawks @ Oklahoma State Cowboys",
+          "San Diego State Aztecs @ Washington State Cougars",
+          "Tennessee Volunteers @ Vanderbilt Commodores",
+          "Purdue Boilermakers @ Indiana Hoosiers",
           "Auburn Tigers @ Alabama Crimson Tide",
-          "Nevada Wolf Pack @ UNLV Rebels"
+          "Washington Huskies @ Oregon Ducks",
+          "Pittsburgh Panthers @ California Golden Bears",
+          "Arizona State Sun Devils @ Arizona Wildcats",
+          "Nevada Wolf Pack @ UNLV Rebels",
+          "Baylor Bears @ Houston Cougars",
+          "Texas State Bobcats @ Utah State Aggies",
+          "Oregon State Beavers @ Fresno State Bulldogs",
+          "Sacramento State Hornets @ Hawai'i Rainbow Warriors"
         ],
         "officialMatchups": 53
       },
-      "lastError": "ForebetCFB incomplete official slate coverage: 44/53",
+      "lastError": "ForebetCFB: listing fetch blocked by Cloudflare",
       "meta": {
         "attemptedUrls": 1,
         "blockedUrls": 0,
@@ -35320,9 +35467,9 @@
         "listedRows": 1695,
         "matchedPicks": 44,
         "missingMatchups": [
-          "NC State Wolfpack @ North Carolina Tar Heels",
           "Army Black Knights @ Rice Owls",
           "Virginia Cavaliers @ Virginia Tech Hokies",
+          "NC State Wolfpack @ North Carolina Tar Heels",
           "Georgia Tech Yellow Jackets @ Georgia Bulldogs",
           "USC Trojans @ UCLA Bruins",
           "Massachusetts Minutemen @ Bowling Green Falcons",
@@ -38516,44 +38663,58 @@
           "units": 0.0
         }
       ],
-      "preserved_after_refresh_error": true,
       "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-11-28T16:49:57.790022Z"
     },
     "forebet_mlb": {
       "date": "2026-11-28",
-      "generatedAt": "2026-11-28T16:49:31.287645Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T16:49:31.287645Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T16:49:31.287645Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-11-28",
         "expectedMatchups": 0,
         "feed": "forebet_mlb",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-11-28T16:49:31.287645Z"
+        "updatedAt": "2026-11-28T20:40:26.714207Z"
       },
       "note": "ForebetMLB has no official 2026-11-28 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-11-28T16:49:31.287645Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "forebet_mls": {
       "date": "2026-11-28",
       "generatedAt": "2026-11-28T16:49:45.982213Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T16:49:45.982213Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "Chicago Fire FC @ Charlotte FC",
+          "San Jose Earthquakes @ Houston Dynamo FC",
+          "New England Revolution @ Philadelphia Union",
+          "Nashville SC @ FC Cincinnati",
+          "St. Louis CITY SC @ LAFC",
+          "FC Dallas @ Portland Timbers"
+        ],
+        "officialMatchups": 6
+      },
+      "lastError": "ForebetMLS: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-11-28T16:49:45.982213Z",
       "meta": {
         "attemptedUrls": 1,
@@ -38571,7 +38732,7 @@
         "updatedAt": "2026-11-28T16:49:45.982213Z"
       },
       "note": "ForebetMLS matched 6 published prediction(s) against 6 official 2026-11-28 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "Chicago Fire FC",
@@ -38790,7 +38951,7 @@
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-11-28T16:49:45.982213Z"
     },
@@ -38798,8 +38959,22 @@
       "date": "2026-11-28",
       "generatedAt": "2026-11-28T16:50:50.316474Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T16:50:50.316474Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "Orlando Magic @ Washington Wizards",
+          "Brooklyn Nets @ Charlotte Hornets",
+          "Indiana Pacers @ Chicago Bulls",
+          "Oklahoma City Thunder @ Milwaukee Bucks",
+          "Philadelphia 76ers @ Houston Rockets"
+        ],
+        "officialMatchups": 5
+      },
+      "lastError": "ForebetNBA: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-11-28T16:50:50.316474Z",
       "meta": {
         "attemptedUrls": 1,
@@ -38817,7 +38992,7 @@
         "updatedAt": "2026-11-28T16:50:50.316474Z"
       },
       "note": "ForebetNBA matched 5 published prediction(s) against 5 official 2026-11-28 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "Orlando Magic",
@@ -39220,43 +39395,65 @@
           "units": 0.0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-11-28T16:50:50.316474Z"
     },
     "forebet_nfl": {
       "date": "2026-11-28",
-      "generatedAt": "2026-11-28T16:50:28.025492Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T16:50:28.025492Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T16:50:28.025492Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-11-28",
         "expectedMatchups": 0,
         "feed": "forebet_nfl",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-11-28T16:50:28.025492Z"
+        "updatedAt": "2026-11-28T20:40:26.714207Z"
       },
       "note": "ForebetNFL has no official 2026-11-28 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-11-28T16:50:28.025492Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "forebet_nhl": {
       "date": "2026-11-28",
       "generatedAt": "2026-11-28T16:50:35.233956Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T16:50:35.233956Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "Montreal Canadiens @ Vegas Golden Knights",
+          "Tampa Bay Lightning @ Florida Panthers",
+          "Nashville Predators @ Detroit Red Wings",
+          "Winnipeg Jets @ New Jersey Devils",
+          "Calgary Flames @ New York Rangers",
+          "Toronto Maple Leafs @ Pittsburgh Penguins",
+          "Ottawa Senators @ Carolina Hurricanes",
+          "Washington Capitals @ St. Louis Blues",
+          "New York Islanders @ Philadelphia Flyers",
+          "Utah Mammoth @ Dallas Stars",
+          "San Jose Sharks @ Colorado Avalanche",
+          "Anaheim Ducks @ Los Angeles Kings",
+          "Edmonton Oilers @ Seattle Kraken"
+        ],
+        "officialMatchups": 13
+      },
+      "lastError": "ForebetNHL: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-11-28T16:50:35.233956Z",
       "meta": {
         "attemptedUrls": 1,
@@ -39274,7 +39471,7 @@
         "updatedAt": "2026-11-28T16:50:35.233956Z"
       },
       "note": "ForebetNHL matched 13 published prediction(s) against 13 official 2026-11-28 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "Montreal Canadiens",
@@ -39719,36 +39916,36 @@
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-11-28T16:50:35.233956Z"
     },
     "forebet_wnba": {
       "date": "2026-11-28",
-      "generatedAt": "2026-11-28T16:49:38.846414Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T16:49:38.846414Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T16:49:38.846414Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-11-28",
         "expectedMatchups": 0,
         "feed": "forebet_wnba",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-11-28T16:49:38.846414Z"
+        "updatedAt": "2026-11-28T20:40:26.714207Z"
       },
       "note": "ForebetWNBA has no official 2026-11-28 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-11-28T16:49:38.846414Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "mlb_first_five": {
       "consensus_gate_version": "mlb_team_consensus_v1.2.0",
@@ -111348,11 +111545,11 @@
     "sportsgambler_cfb": {
       "date": "2026-11-28",
       "errors": [],
-      "generatedAt": "2026-11-28T02:05:15.475653Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportsgambler_cfb",
@@ -111363,570 +111560,20 @@
           "cfb": 25,
           "nba": 5
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        ],
-        "pick_count": 14,
+        "optionalErrors": [],
+        "pick_count": 9,
         "provider": "sportsgambler",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        },
-        "updatedAt": "2026-11-28T02:05:15.475653Z",
+        "sportErrors": {},
+        "updatedAt": "2026-11-28T20:40:26.714207Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
           "nfl"
         ]
       },
-      "note": "Scheduled sportsgambler_cfb refresh returned 14 pick(s).",
+      "note": "Scheduled sportsgambler_cfb refresh returned 9 pick(s).",
       "ok": true,
       "picks": [
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Louisville Cardinals @ Kentucky Wildcats",
-          "market_away_odds": -142,
-          "market_home_odds": 120,
-          "market_no_vig_selected_probability": 0.563492,
-          "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_updated_at": "2026-11-28T02:05:51.557426Z",
-          "matchup": "Louisville Cardinals @ Kentucky Wildcats",
-          "odds": -137,
-          "opposite_odds": 120,
-          "pick": "Louisville Moneyline (Louisville Cardinals @ Kentucky Wildcats)",
-          "pregame_snapshot": {
-            "date": "2026-11-28",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Louisville Cardinals @ Kentucky Wildcats",
-            "market_away_odds": -142,
-            "market_home_odds": 120,
-            "market_no_vig_selected_probability": 0.563492,
-            "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_updated_at": "2026-11-28T02:05:51.557426Z",
-            "matchup": "Louisville Cardinals @ Kentucky Wildcats",
-            "odds": -137,
-            "opposite_odds": 120,
-            "pick": "Louisville Moneyline (Louisville Cardinals @ Kentucky Wildcats)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": -142,
-            "source": "SportsGamblerCFB",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "CFB",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": -142,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Notre Dame Fighting Irish @ Syracuse Orange",
-          "market_away_odds": -2800,
-          "market_home_odds": 1300,
-          "market_no_vig_selected_probability": 0.931116,
-          "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_updated_at": "2026-11-28T02:05:51.557426Z",
-          "matchup": "Notre Dame Fighting Irish @ Syracuse Orange",
-          "odds": -106,
-          "opposite_odds": 1300,
-          "pick": "Notre Dame -25.5 (Notre Dame Fighting Irish @ Syracuse Orange)",
-          "pregame_snapshot": {
-            "date": "2026-11-28",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Notre Dame Fighting Irish @ Syracuse Orange",
-            "market_away_odds": -2800,
-            "market_home_odds": 1300,
-            "market_no_vig_selected_probability": 0.931116,
-            "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_updated_at": "2026-11-28T02:05:51.557426Z",
-            "matchup": "Notre Dame Fighting Irish @ Syracuse Orange",
-            "odds": -106,
-            "opposite_odds": 1300,
-            "pick": "Notre Dame -25.5 (Notre Dame Fighting Irish @ Syracuse Orange)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": -2800,
-            "source": "SportsGamblerCFB",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "CFB",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": -2800,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Boston College Eagles @ Miami Hurricanes",
-          "market_away_odds": 1300,
-          "market_home_odds": -2800,
-          "market_no_vig_selected_probability": 0.931116,
-          "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_updated_at": "2026-11-28T02:05:51.557426Z",
-          "matchup": "Boston College Eagles @ Miami Hurricanes",
-          "odds": -115,
-          "opposite_odds": 1300,
-          "pick": "Miami -24.5 (Boston College Eagles @ Miami Hurricanes)",
-          "pregame_snapshot": {
-            "date": "2026-11-28",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Boston College Eagles @ Miami Hurricanes",
-            "market_away_odds": 1300,
-            "market_home_odds": -2800,
-            "market_no_vig_selected_probability": 0.931116,
-            "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_updated_at": "2026-11-28T02:05:51.557426Z",
-            "matchup": "Boston College Eagles @ Miami Hurricanes",
-            "odds": -115,
-            "opposite_odds": 1300,
-            "pick": "Miami -24.5 (Boston College Eagles @ Miami Hurricanes)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": -2800,
-            "source": "SportsGamblerCFB",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "CFB",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": -2800,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Navy Midshipmen @ Charlotte 49ers",
-          "market_away_odds": -800,
-          "market_home_odds": 550,
-          "market_no_vig_selected_probability": 0.852459,
-          "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_updated_at": "2026-11-28T02:05:51.557426Z",
-          "matchup": "Navy Midshipmen @ Charlotte 49ers",
-          "odds": -115,
-          "opposite_odds": 550,
-          "pick": "Navy -16.5 (Navy Midshipmen @ Charlotte 49ers)",
-          "pregame_snapshot": {
-            "date": "2026-11-28",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Navy Midshipmen @ Charlotte 49ers",
-            "market_away_odds": -800,
-            "market_home_odds": 550,
-            "market_no_vig_selected_probability": 0.852459,
-            "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_updated_at": "2026-11-28T02:05:51.557426Z",
-            "matchup": "Navy Midshipmen @ Charlotte 49ers",
-            "odds": -115,
-            "opposite_odds": 550,
-            "pick": "Navy -16.5 (Navy Midshipmen @ Charlotte 49ers)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": -800,
-            "source": "SportsGamblerCFB",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "CFB",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": -800,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "UConn Huskies @ Wyoming Cowboys",
-          "matchup": "UConn Huskies @ Wyoming Cowboys",
-          "odds": -105,
-          "pick": "Over 45.5 Points (UConn Huskies @ Wyoming Cowboys)",
-          "pregame_snapshot": {
-            "date": "2026-11-28",
-            "decision": "PASS",
-            "edge": null,
-            "game": "UConn Huskies @ Wyoming Cowboys",
-            "matchup": "UConn Huskies @ Wyoming Cowboys",
-            "odds": -105,
-            "pick": "Over 45.5 Points (UConn Huskies @ Wyoming Cowboys)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "source": "SportsGamblerCFB",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "CFB",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Michigan Wolverines @ Ohio State Buckeyes",
-          "market_line": 37.5,
-          "market_no_vig_selected_probability": 0.489166,
-          "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_over_odds": -105,
-          "market_under_odds": -115,
-          "market_updated_at": "2026-11-28T02:05:51.557426Z",
-          "matchup": "Michigan Wolverines @ Ohio State Buckeyes",
-          "odds": -110,
-          "opposite_odds": -115,
-          "pick": "Over 37.5 Points (Michigan Wolverines @ Ohio State Buckeyes)",
-          "pregame_snapshot": {
-            "date": "2026-11-28",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Michigan Wolverines @ Ohio State Buckeyes",
-            "market_line": 37.5,
-            "market_no_vig_selected_probability": 0.489166,
-            "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_over_odds": -105,
-            "market_under_odds": -115,
-            "market_updated_at": "2026-11-28T02:05:51.557426Z",
-            "matchup": "Michigan Wolverines @ Ohio State Buckeyes",
-            "odds": -110,
-            "opposite_odds": -115,
-            "pick": "Over 37.5 Points (Michigan Wolverines @ Ohio State Buckeyes)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": -105,
-            "source": "SportsGamblerCFB",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "CFB",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": -105,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Central Michigan Chippewas @ Ball State Cardinals",
-          "market_away_odds": -180,
-          "market_home_odds": 150,
-          "market_no_vig_selected_probability": 0.383562,
-          "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_updated_at": "2026-11-28T02:05:51.557426Z",
-          "matchup": "Central Michigan Chippewas @ Ball State Cardinals",
-          "odds": -105,
-          "opposite_odds": -180,
-          "pick": "Ball State +3.5 (Central Michigan Chippewas @ Ball State Cardinals)",
-          "pregame_snapshot": {
-            "date": "2026-11-28",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Central Michigan Chippewas @ Ball State Cardinals",
-            "market_away_odds": -180,
-            "market_home_odds": 150,
-            "market_no_vig_selected_probability": 0.383562,
-            "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_updated_at": "2026-11-28T02:05:51.557426Z",
-            "matchup": "Central Michigan Chippewas @ Ball State Cardinals",
-            "odds": -105,
-            "opposite_odds": -180,
-            "pick": "Ball State +3.5 (Central Michigan Chippewas @ Ball State Cardinals)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": 150,
-            "source": "SportsGamblerCFB",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "CFB",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": 150,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Louisiana Tech Bulldogs @ Georgia Southern Eagles",
-          "matchup": "Louisiana Tech Bulldogs @ Georgia Southern Eagles",
-          "odds": -110,
-          "pick": "LA Tech +2.5 (Louisiana Tech Bulldogs @ Georgia Southern Eagles)",
-          "pregame_snapshot": {
-            "date": "2026-11-28",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Louisiana Tech Bulldogs @ Georgia Southern Eagles",
-            "matchup": "Louisiana Tech Bulldogs @ Georgia Southern Eagles",
-            "odds": -110,
-            "pick": "LA Tech +2.5 (Louisiana Tech Bulldogs @ Georgia Southern Eagles)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "source": "SportsGamblerCFB",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "CFB",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Illinois Fighting Illini @ Northwestern Wildcats",
-          "market_away_odds": 130,
-          "market_home_odds": -155,
-          "market_no_vig_selected_probability": 0.582993,
-          "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_updated_at": "2026-11-28T02:05:51.557426Z",
-          "matchup": "Illinois Fighting Illini @ Northwestern Wildcats",
-          "odds": -122,
-          "opposite_odds": 130,
-          "pick": "Northwestern -2.5 (Illinois Fighting Illini @ Northwestern Wildcats)",
-          "pregame_snapshot": {
-            "date": "2026-11-28",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Illinois Fighting Illini @ Northwestern Wildcats",
-            "market_away_odds": 130,
-            "market_home_odds": -155,
-            "market_no_vig_selected_probability": 0.582993,
-            "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_updated_at": "2026-11-28T02:05:51.557426Z",
-            "matchup": "Illinois Fighting Illini @ Northwestern Wildcats",
-            "odds": -122,
-            "opposite_odds": 130,
-            "pick": "Northwestern -2.5 (Illinois Fighting Illini @ Northwestern Wildcats)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": -155,
-            "source": "SportsGamblerCFB",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "CFB",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": -155,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "LSU Tigers @ Arkansas Razorbacks",
-          "market_away_odds": -625,
-          "market_home_odds": 455,
-          "market_no_vig_selected_probability": 0.172876,
-          "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_updated_at": "2026-11-28T02:05:51.557426Z",
-          "matchup": "LSU Tigers @ Arkansas Razorbacks",
-          "odds": -110,
-          "opposite_odds": -625,
-          "pick": "Arkansas +14.5 (LSU Tigers @ Arkansas Razorbacks)",
-          "pregame_snapshot": {
-            "date": "2026-11-28",
-            "decision": "PASS",
-            "edge": null,
-            "game": "LSU Tigers @ Arkansas Razorbacks",
-            "market_away_odds": -625,
-            "market_home_odds": 455,
-            "market_no_vig_selected_probability": 0.172876,
-            "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_updated_at": "2026-11-28T02:05:51.557426Z",
-            "matchup": "LSU Tigers @ Arkansas Razorbacks",
-            "odds": -110,
-            "opposite_odds": -625,
-            "pick": "Arkansas +14.5 (LSU Tigers @ Arkansas Razorbacks)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": 455,
-            "source": "SportsGamblerCFB",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "CFB",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": 455,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Florida Atlantic Owls @ East Carolina Pirates",
-          "market_away_odds": -102,
-          "market_home_odds": -118,
-          "market_no_vig_selected_probability": 0.517364,
-          "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_updated_at": "2026-11-28T02:05:51.557426Z",
-          "matchup": "Florida Atlantic Owls @ East Carolina Pirates",
-          "odds": -118,
-          "opposite_odds": -102,
-          "pick": "East Carolina Moneyline (Florida Atlantic Owls @ East Carolina Pirates)",
-          "pregame_snapshot": {
-            "date": "2026-11-28",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Florida Atlantic Owls @ East Carolina Pirates",
-            "market_away_odds": -102,
-            "market_home_odds": -118,
-            "market_no_vig_selected_probability": 0.517364,
-            "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_updated_at": "2026-11-28T02:05:51.557426Z",
-            "matchup": "Florida Atlantic Owls @ East Carolina Pirates",
-            "odds": -118,
-            "opposite_odds": -102,
-            "pick": "East Carolina Moneyline (Florida Atlantic Owls @ East Carolina Pirates)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": -118,
-            "source": "SportsGamblerCFB",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "CFB",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": -118,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "units": 0
-        },
-        {
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Kennesaw State Owls @ Western Kentucky Hilltoppers",
-          "market_away_odds": -170,
-          "market_home_odds": 142,
-          "market_no_vig_selected_probability": 0.396243,
-          "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_updated_at": "2026-11-28T02:05:51.557426Z",
-          "matchup": "Kennesaw State Owls @ Western Kentucky Hilltoppers",
-          "odds": -116,
-          "opposite_odds": -170,
-          "pick": "Western Kentucky +3.5 (Kennesaw State Owls @ Western Kentucky Hilltoppers)",
-          "pregame_snapshot": {
-            "date": "2026-11-28",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Kennesaw State Owls @ Western Kentucky Hilltoppers",
-            "market_away_odds": -170,
-            "market_home_odds": 142,
-            "market_no_vig_selected_probability": 0.396243,
-            "market_odds_captured_at": "2026-11-28T02:05:51.557426Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_updated_at": "2026-11-28T02:05:51.557426Z",
-            "matchup": "Kennesaw State Owls @ Western Kentucky Hilltoppers",
-            "odds": -116,
-            "opposite_odds": -170,
-            "pick": "Western Kentucky +3.5 (Kennesaw State Owls @ Western Kentucky Hilltoppers)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": 142,
-            "source": "SportsGamblerCFB",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "CFB",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": 142,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "units": 0
-        },
         {
           "date": "2026-11-28",
           "decision": "PASS",
@@ -112024,20 +111671,244 @@
           "source_units": 1,
           "sport": "CFB",
           "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
+          "game": "Army Black Knights @ Rice Owls",
+          "matchup": "Army Black Knights @ Rice Owls",
+          "odds": -110,
+          "pick": "Over 47.5 Points (Army Black Knights @ Rice Owls)",
+          "pregame_snapshot": {
+            "date": "2026-11-28",
+            "decision": "PASS",
+            "edge": null,
+            "game": "Army Black Knights @ Rice Owls",
+            "matchup": "Army Black Knights @ Rice Owls",
+            "odds": -110,
+            "pick": "Over 47.5 Points (Army Black Knights @ Rice Owls)",
+            "probability": null,
+            "scraped_tip_demoted": true,
+            "source": "SportsGamblerCFB",
+            "source_decision": "BET",
+            "source_units": 1,
+            "sport": "CFB",
+            "units": 0
+          },
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "source": "SportsGamblerCFB",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "CFB",
+          "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
+          "game": "Coastal Carolina Chanticleers @ James Madison Dukes",
+          "matchup": "Coastal Carolina Chanticleers @ James Madison Dukes",
+          "odds": -120,
+          "pick": "James Madison -16.5 (Coastal Carolina Chanticleers @ James Madison Dukes)",
+          "pregame_snapshot": {
+            "date": "2026-11-28",
+            "decision": "PASS",
+            "edge": null,
+            "game": "Coastal Carolina Chanticleers @ James Madison Dukes",
+            "matchup": "Coastal Carolina Chanticleers @ James Madison Dukes",
+            "odds": -120,
+            "pick": "James Madison -16.5 (Coastal Carolina Chanticleers @ James Madison Dukes)",
+            "probability": null,
+            "scraped_tip_demoted": true,
+            "source": "SportsGamblerCFB",
+            "source_decision": "BET",
+            "source_units": 1,
+            "sport": "CFB",
+            "units": 0
+          },
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "source": "SportsGamblerCFB",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "CFB",
+          "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
+          "game": "Liberty Flames @ Missouri State Bears",
+          "matchup": "Liberty Flames @ Missouri State Bears",
+          "odds": -114,
+          "pick": "Under 53.5 Points (Liberty Flames @ Missouri State Bears)",
+          "pregame_snapshot": {
+            "date": "2026-11-28",
+            "decision": "PASS",
+            "edge": null,
+            "game": "Liberty Flames @ Missouri State Bears",
+            "matchup": "Liberty Flames @ Missouri State Bears",
+            "odds": -114,
+            "pick": "Under 53.5 Points (Liberty Flames @ Missouri State Bears)",
+            "probability": null,
+            "scraped_tip_demoted": true,
+            "source": "SportsGamblerCFB",
+            "source_decision": "BET",
+            "source_units": 1,
+            "sport": "CFB",
+            "units": 0
+          },
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "source": "SportsGamblerCFB",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "CFB",
+          "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
+          "game": "South Carolina Gamecocks @ Clemson Tigers",
+          "matchup": "South Carolina Gamecocks @ Clemson Tigers",
+          "odds": -105,
+          "pick": "Clemson +5.5 (South Carolina Gamecocks @ Clemson Tigers)",
+          "pregame_snapshot": {
+            "date": "2026-11-28",
+            "decision": "PASS",
+            "edge": null,
+            "game": "South Carolina Gamecocks @ Clemson Tigers",
+            "matchup": "South Carolina Gamecocks @ Clemson Tigers",
+            "odds": -105,
+            "pick": "Clemson +5.5 (South Carolina Gamecocks @ Clemson Tigers)",
+            "probability": null,
+            "scraped_tip_demoted": true,
+            "source": "SportsGamblerCFB",
+            "source_decision": "BET",
+            "source_units": 1,
+            "sport": "CFB",
+            "units": 0
+          },
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "source": "SportsGamblerCFB",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "CFB",
+          "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
+          "game": "Virginia Cavaliers @ Virginia Tech Hokies",
+          "matchup": "Virginia Cavaliers @ Virginia Tech Hokies",
+          "odds": -100,
+          "pick": "Virginia Tech -3.5 (Virginia Cavaliers @ Virginia Tech Hokies)",
+          "pregame_snapshot": {
+            "date": "2026-11-28",
+            "decision": "PASS",
+            "edge": null,
+            "game": "Virginia Cavaliers @ Virginia Tech Hokies",
+            "matchup": "Virginia Cavaliers @ Virginia Tech Hokies",
+            "odds": -100,
+            "pick": "Virginia Tech -3.5 (Virginia Cavaliers @ Virginia Tech Hokies)",
+            "probability": null,
+            "scraped_tip_demoted": true,
+            "source": "SportsGamblerCFB",
+            "source_decision": "BET",
+            "source_units": 1,
+            "sport": "CFB",
+            "units": 0
+          },
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "source": "SportsGamblerCFB",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "CFB",
+          "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
+          "game": "Troy Trojans @ Arkansas State Red Wolves",
+          "matchup": "Troy Trojans @ Arkansas State Red Wolves",
+          "odds": -110,
+          "pick": "Arkansas State -3.5 (Troy Trojans @ Arkansas State Red Wolves)",
+          "pregame_snapshot": {
+            "date": "2026-11-28",
+            "decision": "PASS",
+            "edge": null,
+            "game": "Troy Trojans @ Arkansas State Red Wolves",
+            "matchup": "Troy Trojans @ Arkansas State Red Wolves",
+            "odds": -110,
+            "pick": "Arkansas State -3.5 (Troy Trojans @ Arkansas State Red Wolves)",
+            "probability": null,
+            "scraped_tip_demoted": true,
+            "source": "SportsGamblerCFB",
+            "source_decision": "BET",
+            "source_units": 1,
+            "sport": "CFB",
+            "units": 0
+          },
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "source": "SportsGamblerCFB",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "CFB",
+          "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
+          "game": "Tulane Green Wave @ South Florida Bulls",
+          "matchup": "Tulane Green Wave @ South Florida Bulls",
+          "odds": -110,
+          "pick": "South Florida -6.5 (Tulane Green Wave @ South Florida Bulls)",
+          "pregame_snapshot": {
+            "date": "2026-11-28",
+            "decision": "PASS",
+            "edge": null,
+            "game": "Tulane Green Wave @ South Florida Bulls",
+            "matchup": "Tulane Green Wave @ South Florida Bulls",
+            "odds": -110,
+            "pick": "South Florida -6.5 (Tulane Green Wave @ South Florida Bulls)",
+            "probability": null,
+            "scraped_tip_demoted": true,
+            "source": "SportsGamblerCFB",
+            "source_decision": "BET",
+            "source_units": 1,
+            "sport": "CFB",
+            "units": 0
+          },
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "source": "SportsGamblerCFB",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "CFB",
+          "units": 0
         }
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-11-28T02:05:15.475653Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "sportsgambler_mlb": {
       "date": "2026-11-28",
       "errors": [],
-      "generatedAt": "2026-11-28T02:05:15.475653Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportsgambler_mlb",
@@ -112048,15 +111919,11 @@
           "cfb": 25,
           "nba": 5
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        ],
+        "optionalErrors": [],
         "pick_count": 0,
         "provider": "sportsgambler",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        },
-        "updatedAt": "2026-11-28T02:05:15.475653Z",
+        "sportErrors": {},
+        "updatedAt": "2026-11-28T20:40:26.714207Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -112067,16 +111934,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-11-28T02:05:15.475653Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "sportsgambler_nba": {
       "date": "2026-11-28",
       "errors": [],
-      "generatedAt": "2026-11-28T12:48:58.598385Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T12:48:58.598385Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T12:48:58.598385Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportsgambler_nba",
@@ -112091,7 +111958,7 @@
         "pick_count": 5,
         "provider": "sportsgambler",
         "sportErrors": {},
-        "updatedAt": "2026-11-28T12:48:58.598385Z",
+        "updatedAt": "2026-11-28T20:40:26.714207Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -112106,8 +111973,16 @@
           "decision": "PASS",
           "edge": null,
           "game": "Washington Wizards vs Orlando Magic",
+          "market_line": 217.5,
+          "market_no_vig_selected_probability": 0.49567,
+          "market_odds_captured_at": "2026-11-28T20:41:01.348666Z",
+          "market_odds_provider": "espn_scoreboard:Draft Kings",
+          "market_over_odds": -108,
+          "market_under_odds": -112,
+          "market_updated_at": "2026-11-28T20:41:01.348666Z",
           "matchup": "Washington Wizards vs Orlando Magic",
           "odds": -118,
+          "opposite_odds": -112,
           "pick": "Over 217.5 Points (Washington Wizards vs Orlando Magic)",
           "pregame_snapshot": {
             "date": "2026-11-28",
@@ -112127,6 +112002,7 @@
           },
           "probability": null,
           "scraped_tip_demoted": true,
+          "selected_odds": -108,
           "source": "SportsGamblerNBA",
           "source_decision": "BET",
           "source_units": 1,
@@ -112323,16 +112199,16 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-11-28T12:48:58.598385Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "sportsgambler_nfl": {
       "date": "2026-11-28",
       "errors": [],
-      "generatedAt": "2026-11-28T02:05:15.475653Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportsgambler_nfl",
@@ -112343,15 +112219,11 @@
           "cfb": 25,
           "nba": 5
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        ],
+        "optionalErrors": [],
         "pick_count": 0,
         "provider": "sportsgambler",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        },
-        "updatedAt": "2026-11-28T02:05:15.475653Z",
+        "sportErrors": {},
+        "updatedAt": "2026-11-28T20:40:26.714207Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -112362,16 +112234,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-11-28T02:05:15.475653Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "sportsgambler_wnba": {
       "date": "2026-11-28",
       "errors": [],
-      "generatedAt": "2026-11-28T02:05:15.475653Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportsgambler_wnba",
@@ -112382,15 +112254,11 @@
           "cfb": 25,
           "nba": 5
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        ],
+        "optionalErrors": [],
         "pick_count": 0,
         "provider": "sportsgambler",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        },
-        "updatedAt": "2026-11-28T02:05:15.475653Z",
+        "sportErrors": {},
+        "updatedAt": "2026-11-28T20:40:26.714207Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -112401,21 +112269,24 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-11-28T02:05:15.475653Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "sportytrader_cfb": {
       "date": "2026-11-28",
       "errors": [],
       "generatedAt": "2026-11-28T02:05:15.475653Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
+      "lastError": "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)",
       "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportytrader_cfb",
         "from": "github-actions",
         "leagues": "nba,mlb,wnba,cfb,nfl",
+        "matchedPicks": 1,
+        "missingMatchups": [],
         "noPreviewEvidence": {},
         "officialMatchupCounts": {
           "cfb": 25,
@@ -112437,13 +112308,14 @@
         ]
       },
       "note": "Scheduled sportytrader_cfb refresh returned 1 pick(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "date": "2026-11-28",
           "decision": "PASS",
           "edge": null,
           "game": "Kentucky Wildcats vs Louisville Cardinals",
+          "game_start_time": "2026-11-28T17:00Z",
           "matchup": "Kentucky Wildcats vs Louisville Cardinals",
           "odds": null,
           "pick": "Louisville Cardinals -2.5 Alternate Spread (Wildcats vs Cardinals)",
@@ -112469,21 +112341,22 @@
           "source_decision": "BET",
           "source_units": 1,
           "sport": "CFB",
+          "start_time": "2026-11-28T17:00Z",
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-11-28T02:05:15.475653Z"
     },
     "sportytrader_mlb": {
       "date": "2026-11-28",
       "errors": [],
-      "generatedAt": "2026-11-28T02:05:15.475653Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportytrader_mlb",
@@ -112495,14 +112368,14 @@
           "nba": 5
         },
         "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=4 officialMatchupCards=0.)"
+          "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
         ],
         "pick_count": 0,
         "provider": "sportytrader",
         "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=4 officialMatchupCards=0.)"
+          "cfb": "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
         },
-        "updatedAt": "2026-11-28T02:05:15.475653Z",
+        "updatedAt": "2026-11-28T20:40:26.714207Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -112513,16 +112386,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-11-28T02:05:15.475653Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "sportytrader_nba": {
       "date": "2026-11-28",
       "errors": [],
-      "generatedAt": "2026-11-28T12:48:58.598385Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T12:48:58.598385Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T12:48:58.598385Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportytrader_nba",
@@ -112533,18 +112406,22 @@
           "cfb": 25,
           "nba": 5
         },
-        "optionalErrors": [],
-        "pick_count": 2,
+        "optionalErrors": [
+          "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
+        ],
+        "pick_count": 5,
         "provider": "sportytrader",
-        "sportErrors": {},
-        "updatedAt": "2026-11-28T12:48:58.598385Z",
+        "sportErrors": {
+          "cfb": "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
+        },
+        "updatedAt": "2026-11-28T20:40:26.714207Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
           "nfl"
         ]
       },
-      "note": "Scheduled sportytrader_nba refresh returned 2 pick(s).",
+      "note": "Scheduled sportytrader_nba refresh returned 5 pick(s).",
       "ok": true,
       "picks": [
         {
@@ -112599,6 +112476,150 @@
           "date": "2026-11-28",
           "decision": "PASS",
           "edge": null,
+          "game": "Charlotte Hornets vs Brooklyn Nets",
+          "market_away_odds": 216,
+          "market_home_odds": -263,
+          "market_no_vig_selected_probability": 0.304,
+          "market_odds_captured_at": "2026-11-28T20:41:01.348666Z",
+          "market_odds_provider": "espn_scoreboard:Draft Kings",
+          "market_updated_at": "2026-11-28T20:41:01.348666Z",
+          "matchup": "Charlotte Hornets vs Brooklyn Nets",
+          "odds": null,
+          "opposite_odds": -263,
+          "pick": "Nets +5.5 (Hornets vs Nets)",
+          "pregame_snapshot": {
+            "date": "2026-11-28",
+            "decision": "PASS",
+            "edge": null,
+            "game": "Charlotte Hornets vs Brooklyn Nets",
+            "market_away_odds": 216,
+            "market_home_odds": -263,
+            "market_no_vig_selected_probability": 0.304,
+            "market_odds_captured_at": "2026-11-28T20:41:01.348666Z",
+            "market_odds_provider": "espn_scoreboard:Draft Kings",
+            "market_updated_at": "2026-11-28T20:41:01.348666Z",
+            "matchup": "Charlotte Hornets vs Brooklyn Nets",
+            "odds": null,
+            "opposite_odds": -263,
+            "pick": "Nets +5.5 (Hornets vs Nets)",
+            "probability": null,
+            "scraped_tip_demoted": true,
+            "selected_odds": 216,
+            "source": "SportyTraderNBA",
+            "source_decision": "BET",
+            "source_units": 1,
+            "sport": "NBA",
+            "units": 0
+          },
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "selected_odds": 216,
+          "source": "SportyTraderNBA",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "NBA",
+          "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
+          "game": "Chicago Bulls vs Indiana Pacers",
+          "market_away_odds": -120,
+          "market_home_odds": 102,
+          "market_no_vig_selected_probability": 0.475779,
+          "market_odds_captured_at": "2026-11-28T20:41:01.348666Z",
+          "market_odds_provider": "espn_scoreboard:Draft Kings",
+          "market_updated_at": "2026-11-28T20:41:01.348666Z",
+          "matchup": "Chicago Bulls vs Indiana Pacers",
+          "odds": null,
+          "opposite_odds": -120,
+          "pick": "Chicago Bulls win the match (Bulls vs Pacers)",
+          "pregame_snapshot": {
+            "date": "2026-11-28",
+            "decision": "PASS",
+            "edge": null,
+            "game": "Chicago Bulls vs Indiana Pacers",
+            "market_away_odds": -120,
+            "market_home_odds": 102,
+            "market_no_vig_selected_probability": 0.475779,
+            "market_odds_captured_at": "2026-11-28T20:41:01.348666Z",
+            "market_odds_provider": "espn_scoreboard:Draft Kings",
+            "market_updated_at": "2026-11-28T20:41:01.348666Z",
+            "matchup": "Chicago Bulls vs Indiana Pacers",
+            "odds": null,
+            "opposite_odds": -120,
+            "pick": "Chicago Bulls win the match (Bulls vs Pacers)",
+            "probability": null,
+            "scraped_tip_demoted": true,
+            "selected_odds": 102,
+            "source": "SportyTraderNBA",
+            "source_decision": "BET",
+            "source_units": 1,
+            "sport": "NBA",
+            "units": 0
+          },
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "selected_odds": 102,
+          "source": "SportyTraderNBA",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "NBA",
+          "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
+          "game": "Milwaukee Bucks vs Oklahoma City Thunder",
+          "market_away_odds": -670,
+          "market_home_odds": 483,
+          "market_no_vig_selected_probability": 0.835333,
+          "market_odds_captured_at": "2026-11-28T20:41:01.348666Z",
+          "market_odds_provider": "espn_scoreboard:Draft Kings",
+          "market_updated_at": "2026-11-28T20:41:01.348666Z",
+          "matchup": "Milwaukee Bucks vs Oklahoma City Thunder",
+          "odds": null,
+          "opposite_odds": 483,
+          "pick": "Thunder -12.5 (Bucks vs Thunder)",
+          "pregame_snapshot": {
+            "date": "2026-11-28",
+            "decision": "PASS",
+            "edge": null,
+            "game": "Milwaukee Bucks vs Oklahoma City Thunder",
+            "market_away_odds": -670,
+            "market_home_odds": 483,
+            "market_no_vig_selected_probability": 0.835333,
+            "market_odds_captured_at": "2026-11-28T20:41:01.348666Z",
+            "market_odds_provider": "espn_scoreboard:Draft Kings",
+            "market_updated_at": "2026-11-28T20:41:01.348666Z",
+            "matchup": "Milwaukee Bucks vs Oklahoma City Thunder",
+            "odds": null,
+            "opposite_odds": 483,
+            "pick": "Thunder -12.5 (Bucks vs Thunder)",
+            "probability": null,
+            "scraped_tip_demoted": true,
+            "selected_odds": -670,
+            "source": "SportyTraderNBA",
+            "source_decision": "BET",
+            "source_units": 1,
+            "sport": "NBA",
+            "units": 0
+          },
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "selected_odds": -670,
+          "source": "SportyTraderNBA",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "NBA",
+          "units": 0
+        },
+        {
+          "date": "2026-11-28",
+          "decision": "PASS",
+          "edge": null,
           "game": "Houston Rockets vs Philadelphia 76ers",
           "matchup": "Houston Rockets vs Philadelphia 76ers",
           "odds": null,
@@ -112630,16 +112651,16 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-11-28T12:48:58.598385Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "sportytrader_nfl": {
       "date": "2026-11-28",
       "errors": [],
-      "generatedAt": "2026-11-28T02:05:15.475653Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportytrader_nfl",
@@ -112651,14 +112672,14 @@
           "nba": 5
         },
         "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=4 officialMatchupCards=0.)"
+          "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
         ],
         "pick_count": 0,
         "provider": "sportytrader",
         "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=4 officialMatchupCards=0.)"
+          "cfb": "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
         },
-        "updatedAt": "2026-11-28T02:05:15.475653Z",
+        "updatedAt": "2026-11-28T20:40:26.714207Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -112669,16 +112690,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-11-28T02:05:15.475653Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "sportytrader_wnba": {
       "date": "2026-11-28",
       "errors": [],
-      "generatedAt": "2026-11-28T02:05:15.475653Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
         "date": "2026-11-28",
         "feed": "sportytrader_wnba",
@@ -112690,14 +112711,14 @@
           "nba": 5
         },
         "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=4 officialMatchupCards=0.)"
+          "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
         ],
         "pick_count": 0,
         "provider": "sportytrader",
         "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=4 officialMatchupCards=0.)"
+          "cfb": "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
         },
-        "updatedAt": "2026-11-28T02:05:15.475653Z",
+        "updatedAt": "2026-11-28T20:40:26.714207Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -112708,7 +112729,7 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-11-28T02:05:15.475653Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "tennis": {
       "date": "2026-11-28",
@@ -112946,67 +112967,38 @@
     },
     "tennistonic_tennis": {
       "date": "2026-11-28",
-      "generatedAt": "2026-11-28T16:53:21.330884Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-11-28T16:53:21.330884Z",
+      "generatedAt": "2026-11-28T20:40:26.714207Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
       "lastAttemptDate": "2026-11-28",
-      "lastSuccessAt": "2026-11-28T16:53:21.330884Z",
+      "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
       "meta": {
-        "attemptedUrls": 3,
+        "attemptedUrls": 4,
         "blockedUrls": 0,
         "date": "2026-11-28",
-        "expectedMatchups": 1,
+        "expectedMatchups": 0,
         "failedUrls": 0,
         "feed": "tennistonic_tennis",
-        "from": "local",
+        "from": "github-actions",
         "interrupted": false,
-        "leagues": "tennis",
-        "matchedPicks": 1,
+        "leagues": "nba,mlb,wnba,cfb,nfl",
+        "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 2,
         "timedOut": false,
         "unattemptedMatchups": [],
         "unavailableMatchups": [],
         "unpublishedMatchups": [
-          "Varvara Lepchenko vs Guiomar Maristany Zuleta De Reales"
+          "Varvara Lepchenko vs Guiomar Maristany Zuleta De Reales",
+          "Julia Riera vs Veronika Erjavec"
         ],
-        "updatedAt": "2026-11-28T16:53:21.330884Z"
+        "updatedAt": "2026-11-28T20:40:26.714207Z"
       },
-      "note": "TennisTonic matched 1 tennis prediction(s) against 2 official 2026-11-28 singles matchup(s).",
+      "note": "TennisTonic matched 0 tennis prediction(s) against 2 official 2026-11-28 singles matchup(s).",
       "ok": true,
-      "picks": [
-        {
-          "away_team": "Julia Riera",
-          "calibration_excluded": true,
-          "date": "2026-11-28",
-          "decision": "PASS",
-          "edge": null,
-          "espn_league": "wta",
-          "game": "Julia Riera vs Veronika Erjavec",
-          "grade_supported": true,
-          "home_team": "Veronika Erjavec",
-          "league": "WTA",
-          "market_type": "tennis_moneyline",
-          "matchup": "Julia Riera vs Veronika Erjavec",
-          "odds": null,
-          "pick": "Julia Riera ML (Julia Riera vs Veronika Erjavec)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_player": "Julia Riera",
-          "source": "TennisTonic",
-          "source_decision": "BET",
-          "source_units": 1,
-          "source_url": "https://tennistonic.com/head-to-head-compare/Julia-Riera-Vs-Veronika-Erjavec/",
-          "sport": "Tennis",
-          "start_time": "2026-11-28T17:00Z",
-          "tennis_sets_prediction": 3,
-          "tip": "Julia Riera to win",
-          "units": 0
-        }
-      ],
+      "picks": [],
       "refreshStatus": "ok",
-      "scraped_tip_feed": true,
-      "updatedAt": "2026-11-28T16:53:21.330884Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
     "wnba": {
       "date": "2026-11-28",
@@ -180495,7 +180487,7 @@
     "standings_date": "2026-04-17",
     "team_totals_without_mean": 0
   },
-  "publishedAt": "2026-11-28T20:31:27.266998Z",
+  "publishedAt": "2026-11-28T20:41:03.945033Z",
   "scores24_cfb": {
     "date": "2026-11-28",
     "generatedAt": "2026-11-28T16:43:42.744542Z",
@@ -181320,11 +181312,11 @@
   "sportsgambler_cfb": {
     "date": "2026-11-28",
     "errors": [],
-    "generatedAt": "2026-11-28T02:05:15.475653Z",
+    "generatedAt": "2026-11-28T20:40:26.714207Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+    "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
     "lastAttemptDate": "2026-11-28",
-    "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+    "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
     "meta": {
       "date": "2026-11-28",
       "feed": "sportsgambler_cfb",
@@ -181335,216 +181327,20 @@
         "cfb": 25,
         "nba": 5
       },
-      "optionalErrors": [
-        "nba: empty parse despite nonempty official whitelist (No picks found.)"
-      ],
-      "pick_count": 14,
+      "optionalErrors": [],
+      "pick_count": 9,
       "provider": "sportsgambler",
-      "sportErrors": {
-        "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-      },
-      "updatedAt": "2026-11-28T02:05:15.475653Z",
+      "sportErrors": {},
+      "updatedAt": "2026-11-28T20:40:26.714207Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
         "nfl"
       ]
     },
-    "note": "Scheduled sportsgambler_cfb refresh returned 14 pick(s).",
+    "note": "Scheduled sportsgambler_cfb refresh returned 9 pick(s).",
     "ok": true,
     "picks": [
-      {
-        "date": "2026-11-28",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Louisville Cardinals @ Kentucky Wildcats",
-        "matchup": "Louisville Cardinals @ Kentucky Wildcats",
-        "odds": -137,
-        "pick": "Louisville Moneyline (Louisville Cardinals @ Kentucky Wildcats)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerCFB",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "CFB",
-        "units": 0
-      },
-      {
-        "date": "2026-11-28",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Notre Dame Fighting Irish @ Syracuse Orange",
-        "matchup": "Notre Dame Fighting Irish @ Syracuse Orange",
-        "odds": -106,
-        "pick": "Notre Dame -25.5 (Notre Dame Fighting Irish @ Syracuse Orange)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerCFB",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "CFB",
-        "units": 0
-      },
-      {
-        "date": "2026-11-28",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Boston College Eagles @ Miami Hurricanes",
-        "matchup": "Boston College Eagles @ Miami Hurricanes",
-        "odds": -115,
-        "pick": "Miami -24.5 (Boston College Eagles @ Miami Hurricanes)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerCFB",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "CFB",
-        "units": 0
-      },
-      {
-        "date": "2026-11-28",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Navy Midshipmen @ Charlotte 49ers",
-        "matchup": "Navy Midshipmen @ Charlotte 49ers",
-        "odds": -115,
-        "pick": "Navy -16.5 (Navy Midshipmen @ Charlotte 49ers)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerCFB",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "CFB",
-        "units": 0
-      },
-      {
-        "date": "2026-11-28",
-        "decision": "PASS",
-        "edge": null,
-        "game": "UConn Huskies @ Wyoming Cowboys",
-        "matchup": "UConn Huskies @ Wyoming Cowboys",
-        "odds": -105,
-        "pick": "Over 45.5 Points (UConn Huskies @ Wyoming Cowboys)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerCFB",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "CFB",
-        "units": 0
-      },
-      {
-        "date": "2026-11-28",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Michigan Wolverines @ Ohio State Buckeyes",
-        "matchup": "Michigan Wolverines @ Ohio State Buckeyes",
-        "odds": -110,
-        "pick": "Over 37.5 Points (Michigan Wolverines @ Ohio State Buckeyes)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerCFB",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "CFB",
-        "units": 0
-      },
-      {
-        "date": "2026-11-28",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Central Michigan Chippewas @ Ball State Cardinals",
-        "matchup": "Central Michigan Chippewas @ Ball State Cardinals",
-        "odds": -105,
-        "pick": "Ball State +3.5 (Central Michigan Chippewas @ Ball State Cardinals)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerCFB",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "CFB",
-        "units": 0
-      },
-      {
-        "date": "2026-11-28",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Louisiana Tech Bulldogs @ Georgia Southern Eagles",
-        "matchup": "Louisiana Tech Bulldogs @ Georgia Southern Eagles",
-        "odds": -110,
-        "pick": "LA Tech +2.5 (Louisiana Tech Bulldogs @ Georgia Southern Eagles)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerCFB",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "CFB",
-        "units": 0
-      },
-      {
-        "date": "2026-11-28",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Illinois Fighting Illini @ Northwestern Wildcats",
-        "matchup": "Illinois Fighting Illini @ Northwestern Wildcats",
-        "odds": -122,
-        "pick": "Northwestern -2.5 (Illinois Fighting Illini @ Northwestern Wildcats)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerCFB",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "CFB",
-        "units": 0
-      },
-      {
-        "date": "2026-11-28",
-        "decision": "PASS",
-        "edge": null,
-        "game": "LSU Tigers @ Arkansas Razorbacks",
-        "matchup": "LSU Tigers @ Arkansas Razorbacks",
-        "odds": -110,
-        "pick": "Arkansas +14.5 (LSU Tigers @ Arkansas Razorbacks)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerCFB",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "CFB",
-        "units": 0
-      },
-      {
-        "date": "2026-11-28",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Florida Atlantic Owls @ East Carolina Pirates",
-        "matchup": "Florida Atlantic Owls @ East Carolina Pirates",
-        "odds": -118,
-        "pick": "East Carolina Moneyline (Florida Atlantic Owls @ East Carolina Pirates)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerCFB",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "CFB",
-        "units": 0
-      },
-      {
-        "date": "2026-11-28",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Kennesaw State Owls @ Western Kentucky Hilltoppers",
-        "matchup": "Kennesaw State Owls @ Western Kentucky Hilltoppers",
-        "odds": -116,
-        "pick": "Western Kentucky +3.5 (Kennesaw State Owls @ Western Kentucky Hilltoppers)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerCFB",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "CFB",
-        "units": 0
-      },
       {
         "date": "2026-11-28",
         "decision": "PASS",
@@ -181576,20 +181372,132 @@
         "source_units": 1,
         "sport": "CFB",
         "units": 0
+      },
+      {
+        "date": "2026-11-28",
+        "decision": "PASS",
+        "edge": null,
+        "game": "Army Black Knights @ Rice Owls",
+        "matchup": "Army Black Knights @ Rice Owls",
+        "odds": -110,
+        "pick": "Over 47.5 Points (Army Black Knights @ Rice Owls)",
+        "probability": null,
+        "scraped_tip_demoted": true,
+        "source": "SportsGamblerCFB",
+        "source_decision": "BET",
+        "source_units": 1,
+        "sport": "CFB",
+        "units": 0
+      },
+      {
+        "date": "2026-11-28",
+        "decision": "PASS",
+        "edge": null,
+        "game": "Coastal Carolina Chanticleers @ James Madison Dukes",
+        "matchup": "Coastal Carolina Chanticleers @ James Madison Dukes",
+        "odds": -120,
+        "pick": "James Madison -16.5 (Coastal Carolina Chanticleers @ James Madison Dukes)",
+        "probability": null,
+        "scraped_tip_demoted": true,
+        "source": "SportsGamblerCFB",
+        "source_decision": "BET",
+        "source_units": 1,
+        "sport": "CFB",
+        "units": 0
+      },
+      {
+        "date": "2026-11-28",
+        "decision": "PASS",
+        "edge": null,
+        "game": "Liberty Flames @ Missouri State Bears",
+        "matchup": "Liberty Flames @ Missouri State Bears",
+        "odds": -114,
+        "pick": "Under 53.5 Points (Liberty Flames @ Missouri State Bears)",
+        "probability": null,
+        "scraped_tip_demoted": true,
+        "source": "SportsGamblerCFB",
+        "source_decision": "BET",
+        "source_units": 1,
+        "sport": "CFB",
+        "units": 0
+      },
+      {
+        "date": "2026-11-28",
+        "decision": "PASS",
+        "edge": null,
+        "game": "South Carolina Gamecocks @ Clemson Tigers",
+        "matchup": "South Carolina Gamecocks @ Clemson Tigers",
+        "odds": -105,
+        "pick": "Clemson +5.5 (South Carolina Gamecocks @ Clemson Tigers)",
+        "probability": null,
+        "scraped_tip_demoted": true,
+        "source": "SportsGamblerCFB",
+        "source_decision": "BET",
+        "source_units": 1,
+        "sport": "CFB",
+        "units": 0
+      },
+      {
+        "date": "2026-11-28",
+        "decision": "PASS",
+        "edge": null,
+        "game": "Virginia Cavaliers @ Virginia Tech Hokies",
+        "matchup": "Virginia Cavaliers @ Virginia Tech Hokies",
+        "odds": -100,
+        "pick": "Virginia Tech -3.5 (Virginia Cavaliers @ Virginia Tech Hokies)",
+        "probability": null,
+        "scraped_tip_demoted": true,
+        "source": "SportsGamblerCFB",
+        "source_decision": "BET",
+        "source_units": 1,
+        "sport": "CFB",
+        "units": 0
+      },
+      {
+        "date": "2026-11-28",
+        "decision": "PASS",
+        "edge": null,
+        "game": "Troy Trojans @ Arkansas State Red Wolves",
+        "matchup": "Troy Trojans @ Arkansas State Red Wolves",
+        "odds": -110,
+        "pick": "Arkansas State -3.5 (Troy Trojans @ Arkansas State Red Wolves)",
+        "probability": null,
+        "scraped_tip_demoted": true,
+        "source": "SportsGamblerCFB",
+        "source_decision": "BET",
+        "source_units": 1,
+        "sport": "CFB",
+        "units": 0
+      },
+      {
+        "date": "2026-11-28",
+        "decision": "PASS",
+        "edge": null,
+        "game": "Tulane Green Wave @ South Florida Bulls",
+        "matchup": "Tulane Green Wave @ South Florida Bulls",
+        "odds": -110,
+        "pick": "South Florida -6.5 (Tulane Green Wave @ South Florida Bulls)",
+        "probability": null,
+        "scraped_tip_demoted": true,
+        "source": "SportsGamblerCFB",
+        "source_decision": "BET",
+        "source_units": 1,
+        "sport": "CFB",
+        "units": 0
       }
     ],
     "refreshStatus": "ok",
     "scraped_tip_feed": true,
-    "updatedAt": "2026-11-28T02:05:15.475653Z"
+    "updatedAt": "2026-11-28T20:40:26.714207Z"
   },
   "sportsgambler_mlb": {
     "date": "2026-11-28",
     "errors": [],
-    "generatedAt": "2026-11-28T02:05:15.475653Z",
+    "generatedAt": "2026-11-28T20:40:26.714207Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+    "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
     "lastAttemptDate": "2026-11-28",
-    "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+    "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
     "meta": {
       "date": "2026-11-28",
       "feed": "sportsgambler_mlb",
@@ -181600,15 +181508,11 @@
         "cfb": 25,
         "nba": 5
       },
-      "optionalErrors": [
-        "nba: empty parse despite nonempty official whitelist (No picks found.)"
-      ],
+      "optionalErrors": [],
       "pick_count": 0,
       "provider": "sportsgambler",
-      "sportErrors": {
-        "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-      },
-      "updatedAt": "2026-11-28T02:05:15.475653Z",
+      "sportErrors": {},
+      "updatedAt": "2026-11-28T20:40:26.714207Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -181619,16 +181523,16 @@
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-11-28T02:05:15.475653Z"
+    "updatedAt": "2026-11-28T20:40:26.714207Z"
   },
   "sportsgambler_nba": {
     "date": "2026-11-28",
     "errors": [],
-    "generatedAt": "2026-11-28T12:48:58.598385Z",
+    "generatedAt": "2026-11-28T20:40:26.714207Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-11-28T12:48:58.598385Z",
+    "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
     "lastAttemptDate": "2026-11-28",
-    "lastSuccessAt": "2026-11-28T12:48:58.598385Z",
+    "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
     "meta": {
       "date": "2026-11-28",
       "feed": "sportsgambler_nba",
@@ -181643,7 +181547,7 @@
       "pick_count": 5,
       "provider": "sportsgambler",
       "sportErrors": {},
-      "updatedAt": "2026-11-28T12:48:58.598385Z",
+      "updatedAt": "2026-11-28T20:40:26.714207Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -181736,16 +181640,16 @@
     ],
     "refreshStatus": "ok",
     "scraped_tip_feed": true,
-    "updatedAt": "2026-11-28T12:48:58.598385Z"
+    "updatedAt": "2026-11-28T20:40:26.714207Z"
   },
   "sportsgambler_nfl": {
     "date": "2026-11-28",
     "errors": [],
-    "generatedAt": "2026-11-28T02:05:15.475653Z",
+    "generatedAt": "2026-11-28T20:40:26.714207Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+    "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
     "lastAttemptDate": "2026-11-28",
-    "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+    "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
     "meta": {
       "date": "2026-11-28",
       "feed": "sportsgambler_nfl",
@@ -181756,15 +181660,11 @@
         "cfb": 25,
         "nba": 5
       },
-      "optionalErrors": [
-        "nba: empty parse despite nonempty official whitelist (No picks found.)"
-      ],
+      "optionalErrors": [],
       "pick_count": 0,
       "provider": "sportsgambler",
-      "sportErrors": {
-        "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-      },
-      "updatedAt": "2026-11-28T02:05:15.475653Z",
+      "sportErrors": {},
+      "updatedAt": "2026-11-28T20:40:26.714207Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -181775,16 +181675,16 @@
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-11-28T02:05:15.475653Z"
+    "updatedAt": "2026-11-28T20:40:26.714207Z"
   },
   "sportsgambler_wnba": {
     "date": "2026-11-28",
     "errors": [],
-    "generatedAt": "2026-11-28T02:05:15.475653Z",
+    "generatedAt": "2026-11-28T20:40:26.714207Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+    "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
     "lastAttemptDate": "2026-11-28",
-    "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+    "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
     "meta": {
       "date": "2026-11-28",
       "feed": "sportsgambler_wnba",
@@ -181795,15 +181695,11 @@
         "cfb": 25,
         "nba": 5
       },
-      "optionalErrors": [
-        "nba: empty parse despite nonempty official whitelist (No picks found.)"
-      ],
+      "optionalErrors": [],
       "pick_count": 0,
       "provider": "sportsgambler",
-      "sportErrors": {
-        "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-      },
-      "updatedAt": "2026-11-28T02:05:15.475653Z",
+      "sportErrors": {},
+      "updatedAt": "2026-11-28T20:40:26.714207Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -181814,21 +181710,24 @@
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-11-28T02:05:15.475653Z"
+    "updatedAt": "2026-11-28T20:40:26.714207Z"
   },
   "sportytrader_cfb": {
     "date": "2026-11-28",
     "errors": [],
     "generatedAt": "2026-11-28T02:05:15.475653Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+    "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
     "lastAttemptDate": "2026-11-28",
+    "lastError": "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)",
     "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
     "meta": {
       "date": "2026-11-28",
       "feed": "sportytrader_cfb",
       "from": "github-actions",
       "leagues": "nba,mlb,wnba,cfb,nfl",
+      "matchedPicks": 1,
+      "missingMatchups": [],
       "noPreviewEvidence": {},
       "officialMatchupCounts": {
         "cfb": 25,
@@ -181850,13 +181749,14 @@
       ]
     },
     "note": "Scheduled sportytrader_cfb refresh returned 1 pick(s).",
-    "ok": true,
+    "ok": false,
     "picks": [
       {
         "date": "2026-11-28",
         "decision": "PASS",
         "edge": null,
         "game": "Kentucky Wildcats vs Louisville Cardinals",
+        "game_start_time": "2026-11-28T17:00Z",
         "matchup": "Kentucky Wildcats vs Louisville Cardinals",
         "odds": null,
         "pick": "Louisville Cardinals -2.5 Alternate Spread (Wildcats vs Cardinals)",
@@ -181866,21 +181766,22 @@
         "source_decision": "BET",
         "source_units": 1,
         "sport": "CFB",
+        "start_time": "2026-11-28T17:00Z",
         "units": 0
       }
     ],
-    "refreshStatus": "ok",
+    "refreshStatus": "error",
     "scraped_tip_feed": true,
     "updatedAt": "2026-11-28T02:05:15.475653Z"
   },
   "sportytrader_mlb": {
     "date": "2026-11-28",
     "errors": [],
-    "generatedAt": "2026-11-28T02:05:15.475653Z",
+    "generatedAt": "2026-11-28T20:40:26.714207Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+    "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
     "lastAttemptDate": "2026-11-28",
-    "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+    "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
     "meta": {
       "date": "2026-11-28",
       "feed": "sportytrader_mlb",
@@ -181892,14 +181793,14 @@
         "nba": 5
       },
       "optionalErrors": [
-        "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=4 officialMatchupCards=0.)"
+        "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
       ],
       "pick_count": 0,
       "provider": "sportytrader",
       "sportErrors": {
-        "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=4 officialMatchupCards=0.)"
+        "cfb": "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
       },
-      "updatedAt": "2026-11-28T02:05:15.475653Z",
+      "updatedAt": "2026-11-28T20:40:26.714207Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -181910,16 +181811,16 @@
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-11-28T02:05:15.475653Z"
+    "updatedAt": "2026-11-28T20:40:26.714207Z"
   },
   "sportytrader_nba": {
     "date": "2026-11-28",
     "errors": [],
-    "generatedAt": "2026-11-28T12:48:58.598385Z",
+    "generatedAt": "2026-11-28T20:40:26.714207Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-11-28T12:48:58.598385Z",
+    "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
     "lastAttemptDate": "2026-11-28",
-    "lastSuccessAt": "2026-11-28T12:48:58.598385Z",
+    "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
     "meta": {
       "date": "2026-11-28",
       "feed": "sportytrader_nba",
@@ -181930,18 +181831,22 @@
         "cfb": 25,
         "nba": 5
       },
-      "optionalErrors": [],
-      "pick_count": 2,
+      "optionalErrors": [
+        "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
+      ],
+      "pick_count": 5,
       "provider": "sportytrader",
-      "sportErrors": {},
-      "updatedAt": "2026-11-28T12:48:58.598385Z",
+      "sportErrors": {
+        "cfb": "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
+      },
+      "updatedAt": "2026-11-28T20:40:26.714207Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
         "nfl"
       ]
     },
-    "note": "Scheduled sportytrader_nba refresh returned 2 pick(s).",
+    "note": "Scheduled sportytrader_nba refresh returned 5 pick(s).",
     "ok": true,
     "picks": [
       {
@@ -181952,6 +181857,54 @@
         "matchup": "Washington Wizards vs Orlando Magic",
         "odds": 137,
         "pick": "Wizards ML (Wizards vs Magic)",
+        "probability": null,
+        "scraped_tip_demoted": true,
+        "source": "SportyTraderNBA",
+        "source_decision": "BET",
+        "source_units": 1,
+        "sport": "NBA",
+        "units": 0
+      },
+      {
+        "date": "2026-11-28",
+        "decision": "PASS",
+        "edge": null,
+        "game": "Charlotte Hornets vs Brooklyn Nets",
+        "matchup": "Charlotte Hornets vs Brooklyn Nets",
+        "odds": null,
+        "pick": "Nets +5.5 (Hornets vs Nets)",
+        "probability": null,
+        "scraped_tip_demoted": true,
+        "source": "SportyTraderNBA",
+        "source_decision": "BET",
+        "source_units": 1,
+        "sport": "NBA",
+        "units": 0
+      },
+      {
+        "date": "2026-11-28",
+        "decision": "PASS",
+        "edge": null,
+        "game": "Chicago Bulls vs Indiana Pacers",
+        "matchup": "Chicago Bulls vs Indiana Pacers",
+        "odds": null,
+        "pick": "Chicago Bulls win the match (Bulls vs Pacers)",
+        "probability": null,
+        "scraped_tip_demoted": true,
+        "source": "SportyTraderNBA",
+        "source_decision": "BET",
+        "source_units": 1,
+        "sport": "NBA",
+        "units": 0
+      },
+      {
+        "date": "2026-11-28",
+        "decision": "PASS",
+        "edge": null,
+        "game": "Milwaukee Bucks vs Oklahoma City Thunder",
+        "matchup": "Milwaukee Bucks vs Oklahoma City Thunder",
+        "odds": null,
+        "pick": "Thunder -12.5 (Bucks vs Thunder)",
         "probability": null,
         "scraped_tip_demoted": true,
         "source": "SportyTraderNBA",
@@ -181979,16 +181932,16 @@
     ],
     "refreshStatus": "ok",
     "scraped_tip_feed": true,
-    "updatedAt": "2026-11-28T12:48:58.598385Z"
+    "updatedAt": "2026-11-28T20:40:26.714207Z"
   },
   "sportytrader_nfl": {
     "date": "2026-11-28",
     "errors": [],
-    "generatedAt": "2026-11-28T02:05:15.475653Z",
+    "generatedAt": "2026-11-28T20:40:26.714207Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+    "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
     "lastAttemptDate": "2026-11-28",
-    "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+    "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
     "meta": {
       "date": "2026-11-28",
       "feed": "sportytrader_nfl",
@@ -182000,14 +181953,14 @@
         "nba": 5
       },
       "optionalErrors": [
-        "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=4 officialMatchupCards=0.)"
+        "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
       ],
       "pick_count": 0,
       "provider": "sportytrader",
       "sportErrors": {
-        "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=4 officialMatchupCards=0.)"
+        "cfb": "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
       },
-      "updatedAt": "2026-11-28T02:05:15.475653Z",
+      "updatedAt": "2026-11-28T20:40:26.714207Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -182018,16 +181971,16 @@
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-11-28T02:05:15.475653Z"
+    "updatedAt": "2026-11-28T20:40:26.714207Z"
   },
   "sportytrader_wnba": {
     "date": "2026-11-28",
     "errors": [],
-    "generatedAt": "2026-11-28T02:05:15.475653Z",
+    "generatedAt": "2026-11-28T20:40:26.714207Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-11-28T02:05:15.475653Z",
+    "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
     "lastAttemptDate": "2026-11-28",
-    "lastSuccessAt": "2026-11-28T02:05:15.475653Z",
+    "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
     "meta": {
       "date": "2026-11-28",
       "feed": "sportytrader_wnba",
@@ -182039,14 +181992,14 @@
         "nba": 5
       },
       "optionalErrors": [
-        "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=4 officialMatchupCards=0.)"
+        "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
       ],
       "pick_count": 0,
       "provider": "sportytrader",
       "sportErrors": {
-        "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=4 officialMatchupCards=0.)"
+        "cfb": "cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=2 officialMatchupCards=0.)"
       },
-      "updatedAt": "2026-11-28T02:05:15.475653Z",
+      "updatedAt": "2026-11-28T20:40:26.714207Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -182057,73 +182010,44 @@
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-11-28T02:05:15.475653Z"
+    "updatedAt": "2026-11-28T20:40:26.714207Z"
   },
   "tennistonic_tennis": {
     "date": "2026-11-28",
-    "generatedAt": "2026-11-28T16:53:21.330884Z",
-    "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-11-28T16:53:21.330884Z",
+    "generatedAt": "2026-11-28T20:40:26.714207Z",
+    "generatedBy": "github-actions:external-feed-refresh",
+    "lastAttemptAt": "2026-11-28T20:40:26.714207Z",
     "lastAttemptDate": "2026-11-28",
-    "lastSuccessAt": "2026-11-28T16:53:21.330884Z",
+    "lastSuccessAt": "2026-11-28T20:40:26.714207Z",
     "meta": {
-      "attemptedUrls": 3,
+      "attemptedUrls": 4,
       "blockedUrls": 0,
       "date": "2026-11-28",
-      "expectedMatchups": 1,
+      "expectedMatchups": 0,
       "failedUrls": 0,
       "feed": "tennistonic_tennis",
-      "from": "local",
+      "from": "github-actions",
       "interrupted": false,
-      "leagues": "tennis",
-      "matchedPicks": 1,
+      "leagues": "nba,mlb,wnba,cfb,nfl",
+      "matchedPicks": 0,
       "missingMatchups": [],
       "officialMatchups": 2,
       "timedOut": false,
       "unattemptedMatchups": [],
       "unavailableMatchups": [],
       "unpublishedMatchups": [
-        "Varvara Lepchenko vs Guiomar Maristany Zuleta De Reales"
+        "Varvara Lepchenko vs Guiomar Maristany Zuleta De Reales",
+        "Julia Riera vs Veronika Erjavec"
       ],
-      "updatedAt": "2026-11-28T16:53:21.330884Z"
+      "updatedAt": "2026-11-28T20:40:26.714207Z"
     },
-    "note": "TennisTonic matched 1 tennis prediction(s) against 2 official 2026-11-28 singles matchup(s).",
+    "note": "TennisTonic matched 0 tennis prediction(s) against 2 official 2026-11-28 singles matchup(s).",
     "ok": true,
-    "picks": [
-      {
-        "away_team": "Julia Riera",
-        "calibration_excluded": true,
-        "date": "2026-11-28",
-        "decision": "PASS",
-        "edge": null,
-        "espn_league": "wta",
-        "game": "Julia Riera vs Veronika Erjavec",
-        "grade_supported": true,
-        "home_team": "Veronika Erjavec",
-        "league": "WTA",
-        "market_type": "tennis_moneyline",
-        "matchup": "Julia Riera vs Veronika Erjavec",
-        "odds": null,
-        "pick": "Julia Riera ML (Julia Riera vs Veronika Erjavec)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "selected_player": "Julia Riera",
-        "source": "TennisTonic",
-        "source_decision": "BET",
-        "source_units": 1,
-        "source_url": "https://tennistonic.com/head-to-head-compare/Julia-Riera-Vs-Veronika-Erjavec/",
-        "sport": "Tennis",
-        "start_time": "2026-11-28T17:00Z",
-        "tennis_sets_prediction": 3,
-        "tip": "Julia Riera to win",
-        "units": 0
-      }
-    ],
+    "picks": [],
     "refreshStatus": "ok",
-    "scraped_tip_feed": true,
-    "updatedAt": "2026-11-28T16:53:21.330884Z"
+    "updatedAt": "2026-11-28T20:40:26.714207Z"
   },
-  "updatedAt": "2026-11-28T20:30:22.339848Z",
+  "updatedAt": "2026-11-28T20:40:26.714207Z",
   "wnba": {
     "date": "2026-11-28",
     "note": "No WNBA picks today \u2014 off-season or no edge found.",
