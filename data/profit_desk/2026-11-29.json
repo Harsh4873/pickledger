@@ -1,0 +1,3031 @@
+{
+  "candidates": [
+    {
+      "blockers": [
+        "edge_insufficient_source_samples",
+        "edge_insufficient_segment_samples",
+        "edge_insufficient_distinct_prior_dates",
+        "edge_negative_chronological_evidence_half",
+        "edge_probability_positive_ev_below_0.80",
+        "edge_conservative_probability_margin_below_0.02",
+        "edge_non_positive_conservative_ev",
+        "value_insufficient_source_samples",
+        "value_negative_chronological_evidence_half",
+        "value_non_positive_flat_roi",
+        "value_probability_positive_ev_below_0.70",
+        "value_insufficient_market_family_samples",
+        "value_negative_market_family_half",
+        "value_non_positive_market_family_roi",
+        "value_market_family_probability_positive_ev_below_0.70",
+        "awaiting_approved_holdout"
+      ],
+      "canonicalGame": "2026-11-29:nfl:ind|nyg",
+      "consensusSources": [],
+      "date": "2026-11-29",
+      "decimalOdds": 1.925926,
+      "decision": "BET",
+      "dedupeRule": "exact_market_identity_best_executable_price",
+      "direction": "under",
+      "duplicateCount": 1,
+      "duplicateSources": [
+        "NFL Model"
+      ],
+      "edgeQualified": false,
+      "estimate": {
+        "alpha": -0.042715,
+        "alphaStdError": 0.087538,
+        "breakEvenProbability": 0.519231,
+        "conservativeExpectedValue": -0.34166,
+        "expectedValue": -0.125601,
+        "lowerProbability": 0.34183,
+        "marketProbability": 0.49673,
+        "method": "market_baseline_plus_hierarchically_shrunk_prior_residual",
+        "probability": 0.454015,
+        "probabilityPositiveEv": 0.228135,
+        "sourceAlpha": -0.037141,
+        "value": {
+          "alpha": -0.037141,
+          "alphaStdError": 0.061238,
+          "conservativeExpectedValue": -0.222678,
+          "expectedValue": -0.071531,
+          "lowerProbability": 0.40361,
+          "method": "source_flat_roi_shrunk_residual_vs_break_even",
+          "probability": 0.48209,
+          "probabilityPositiveEv": 0.27209
+        }
+      },
+      "evidence": {
+        "chronologicalHalvesNonnegative": false,
+        "cutoffExclusive": "2026-11-29",
+        "distinctDates": 6,
+        "firstHalfFlatNetUnits": 0.9063,
+        "flatNetUnits": -1.1678,
+        "flatRoi": -0.166822,
+        "losses": 4,
+        "marketFamilyChronologicalHalvesNonnegative": false,
+        "marketFamilyDistinctDates": 15,
+        "marketFamilyFirstHalfFlatNetUnits": 1.5264,
+        "marketFamilyFlatRoi": -0.143686,
+        "marketFamilyProbabilityPositiveEv": 0.39403,
+        "marketFamilySamples": 20,
+        "marketFamilySecondHalfFlatNetUnits": -4.4002,
+        "modelVersion": "nfl_v1_epa_elo_market_anchored",
+        "policyVersion": "profit_desk_policy_v2",
+        "priorOnly": true,
+        "pushes": 0,
+        "secondHalfFlatNetUnits": -2.0741,
+        "segmentDistinctDates": 6,
+        "segmentEvidenceKey": "team|nfl|nfl|nfl_v1_epa_elo_market_anchored|totals|under|0.45_0.50",
+        "segmentSamples": 7,
+        "sourceChronologicalHalvesNonnegative": false,
+        "sourceDistinctDates": 15,
+        "sourceEvidenceKey": "team|nfl|nfl",
+        "sourceFirstHalfFlatNetUnits": -3.3086,
+        "sourceFlatNetUnits": -5.8737,
+        "sourceFlatRoi": -0.255379,
+        "sourceLosses": 14,
+        "sourceSamples": 23,
+        "sourceSecondHalfFlatNetUnits": -2.5652,
+        "sourceWins": 9,
+        "wins": 3
+      },
+      "game": "NYG @ IND",
+      "gradeSupportSource": "explicit_true",
+      "gradeSupported": true,
+      "id": "profit-d47904cb063622b858ec3d08",
+      "lane": null,
+      "laneBlockers": {
+        "edge": [
+          "edge_insufficient_source_samples",
+          "edge_insufficient_segment_samples",
+          "edge_insufficient_distinct_prior_dates",
+          "edge_negative_chronological_evidence_half",
+          "edge_probability_positive_ev_below_0.80",
+          "edge_conservative_probability_margin_below_0.02",
+          "edge_non_positive_conservative_ev"
+        ],
+        "structural": [],
+        "value": [
+          "value_insufficient_source_samples",
+          "value_negative_chronological_evidence_half",
+          "value_non_positive_flat_roi",
+          "value_probability_positive_ev_below_0.70",
+          "value_insufficient_market_family_samples",
+          "value_negative_market_family_half",
+          "value_non_positive_market_family_roi",
+          "value_market_family_probability_positive_ev_below_0.70"
+        ]
+      },
+      "line": 41.5,
+      "liveQualified": false,
+      "market": "totals",
+      "marketFamily": "totals",
+      "marketIdentity": "market:9b86a9d38c42fa7815a9d81f",
+      "mode": "team",
+      "modelVersion": "nfl_v1_epa_elo_market_anchored",
+      "oddsAmerican": -108,
+      "pick": "Under 41.5 (NYG @ IND)",
+      "player": null,
+      "policyVersion": "profit_desk_policy_v2",
+      "price": {
+        "ageHours": 0.014,
+        "breakEvenProbability": 0.519231,
+        "decimalOdds": 1.925926,
+        "eligibleForAlphaEstimate": true,
+        "fresh": true,
+        "freshPregame": true,
+        "maxAgeHours": 24.0,
+        "noVigInputs": {
+          "field": "market_no_vig_selected_probability"
+        },
+        "noVigMethod": "explicit:pick.market_no_vig_selected_probability",
+        "noVigProbability": 0.49673,
+        "noVigVerified": true,
+        "observedExecutable": true,
+        "oddsAmerican": -108,
+        "publishTime": "2026-11-29T00:26:55.877872Z",
+        "quality": "verified_no_vig",
+        "source": "espn_scoreboard:Draft Kings",
+        "sourceField": "pick.price_source",
+        "startLeadHours": 17.565,
+        "startTime": "2026-11-29T18:00:00Z",
+        "tier": "A",
+        "tierLabel": "certified_executable",
+        "timestamp": "2026-11-29T00:26:06.063693Z",
+        "timestampField": "pick.market_updated_at",
+        "twoSided": true,
+        "updatedAt": "2026-11-29T00:26:06.063693Z"
+      },
+      "rawModelProbabilityIgnored": 0.5451,
+      "result": "pending",
+      "shadowDecision": "BET",
+      "shadowOnly": true,
+      "shadowQualified": false,
+      "source": "NFL Model",
+      "sourceKey": "nfl",
+      "sport": "NFL",
+      "stakeUnits": 0.0,
+      "tier": "watch",
+      "valueQualified": false
+    },
+    {
+      "blockers": [
+        "edge_insufficient_source_samples",
+        "edge_insufficient_segment_samples",
+        "edge_insufficient_distinct_prior_dates",
+        "edge_negative_chronological_evidence_half",
+        "edge_probability_positive_ev_below_0.80",
+        "edge_conservative_probability_margin_below_0.02",
+        "edge_non_positive_conservative_ev",
+        "value_insufficient_source_samples",
+        "value_negative_chronological_evidence_half",
+        "value_non_positive_flat_roi",
+        "value_probability_positive_ev_below_0.70",
+        "value_insufficient_market_family_samples",
+        "value_negative_market_family_half",
+        "value_non_positive_market_family_roi",
+        "value_market_family_probability_positive_ev_below_0.70",
+        "awaiting_approved_holdout"
+      ],
+      "canonicalGame": "2026-11-29:nfl:sea|sf",
+      "consensusSources": [],
+      "date": "2026-11-29",
+      "decimalOdds": 1.934579,
+      "decision": "BET",
+      "dedupeRule": "exact_market_identity_best_executable_price",
+      "direction": "under",
+      "duplicateCount": 1,
+      "duplicateSources": [
+        "NFL Model"
+      ],
+      "edgeQualified": false,
+      "estimate": {
+        "alpha": -0.042715,
+        "alphaStdError": 0.087538,
+        "breakEvenProbability": 0.516908,
+        "conservativeExpectedValue": -0.34292,
+        "expectedValue": -0.12589,
+        "lowerProbability": 0.33965,
+        "marketProbability": 0.49455,
+        "method": "market_baseline_plus_hierarchically_shrunk_prior_residual",
+        "probability": 0.451835,
+        "probabilityPositiveEv": 0.228627,
+        "sourceAlpha": -0.037141,
+        "value": {
+          "alpha": -0.037141,
+          "alphaStdError": 0.061238,
+          "conservativeExpectedValue": -0.223678,
+          "expectedValue": -0.071853,
+          "lowerProbability": 0.401287,
+          "method": "source_flat_roi_shrunk_residual_vs_break_even",
+          "probability": 0.479767,
+          "probabilityPositiveEv": 0.27209
+        }
+      },
+      "evidence": {
+        "chronologicalHalvesNonnegative": false,
+        "cutoffExclusive": "2026-11-29",
+        "distinctDates": 6,
+        "firstHalfFlatNetUnits": 0.9063,
+        "flatNetUnits": -1.1678,
+        "flatRoi": -0.166822,
+        "losses": 4,
+        "marketFamilyChronologicalHalvesNonnegative": false,
+        "marketFamilyDistinctDates": 15,
+        "marketFamilyFirstHalfFlatNetUnits": 1.5264,
+        "marketFamilyFlatRoi": -0.143686,
+        "marketFamilyProbabilityPositiveEv": 0.39403,
+        "marketFamilySamples": 20,
+        "marketFamilySecondHalfFlatNetUnits": -4.4002,
+        "modelVersion": "nfl_v1_epa_elo_market_anchored",
+        "policyVersion": "profit_desk_policy_v2",
+        "priorOnly": true,
+        "pushes": 0,
+        "secondHalfFlatNetUnits": -2.0741,
+        "segmentDistinctDates": 6,
+        "segmentEvidenceKey": "team|nfl|nfl|nfl_v1_epa_elo_market_anchored|totals|under|0.45_0.50",
+        "segmentSamples": 7,
+        "sourceChronologicalHalvesNonnegative": false,
+        "sourceDistinctDates": 15,
+        "sourceEvidenceKey": "team|nfl|nfl",
+        "sourceFirstHalfFlatNetUnits": -3.3086,
+        "sourceFlatNetUnits": -5.8737,
+        "sourceFlatRoi": -0.255379,
+        "sourceLosses": 14,
+        "sourceSamples": 23,
+        "sourceSecondHalfFlatNetUnits": -2.5652,
+        "sourceWins": 9,
+        "wins": 3
+      },
+      "game": "SEA @ SF",
+      "gradeSupportSource": "explicit_true",
+      "gradeSupported": true,
+      "id": "profit-d589494409bd99dd06f51e18",
+      "lane": null,
+      "laneBlockers": {
+        "edge": [
+          "edge_insufficient_source_samples",
+          "edge_insufficient_segment_samples",
+          "edge_insufficient_distinct_prior_dates",
+          "edge_negative_chronological_evidence_half",
+          "edge_probability_positive_ev_below_0.80",
+          "edge_conservative_probability_margin_below_0.02",
+          "edge_non_positive_conservative_ev"
+        ],
+        "structural": [],
+        "value": [
+          "value_insufficient_source_samples",
+          "value_negative_chronological_evidence_half",
+          "value_non_positive_flat_roi",
+          "value_probability_positive_ev_below_0.70",
+          "value_insufficient_market_family_samples",
+          "value_negative_market_family_half",
+          "value_non_positive_market_family_roi",
+          "value_market_family_probability_positive_ev_below_0.70"
+        ]
+      },
+      "line": 41.5,
+      "liveQualified": false,
+      "market": "totals",
+      "marketFamily": "totals",
+      "marketIdentity": "market:465bebc8a77784221de45119",
+      "mode": "team",
+      "modelVersion": "nfl_v1_epa_elo_market_anchored",
+      "oddsAmerican": -107,
+      "pick": "Under 41.5 (SEA @ SF)",
+      "player": null,
+      "policyVersion": "profit_desk_policy_v2",
+      "price": {
+        "ageHours": 0.014,
+        "breakEvenProbability": 0.516908,
+        "decimalOdds": 1.934579,
+        "eligibleForAlphaEstimate": true,
+        "fresh": true,
+        "freshPregame": true,
+        "maxAgeHours": 24.0,
+        "noVigInputs": {
+          "field": "market_no_vig_selected_probability"
+        },
+        "noVigMethod": "explicit:pick.market_no_vig_selected_probability",
+        "noVigProbability": 0.49455,
+        "noVigVerified": true,
+        "observedExecutable": true,
+        "oddsAmerican": -107,
+        "publishTime": "2026-11-29T00:26:55.877872Z",
+        "quality": "verified_no_vig",
+        "source": "espn_scoreboard:Draft Kings",
+        "sourceField": "pick.price_source",
+        "startLeadHours": 20.982,
+        "startTime": "2026-11-29T21:25:00Z",
+        "tier": "A",
+        "tierLabel": "certified_executable",
+        "timestamp": "2026-11-29T00:26:06.063693Z",
+        "timestampField": "pick.market_updated_at",
+        "twoSided": true,
+        "updatedAt": "2026-11-29T00:26:06.063693Z"
+      },
+      "rawModelProbabilityIgnored": 0.5478,
+      "result": "pending",
+      "shadowDecision": "BET",
+      "shadowOnly": true,
+      "shadowQualified": false,
+      "source": "NFL Model",
+      "sourceKey": "nfl",
+      "sport": "NFL",
+      "stakeUnits": 0.0,
+      "tier": "watch",
+      "valueQualified": false
+    },
+    {
+      "blockers": [
+        "edge_insufficient_segment_samples",
+        "edge_insufficient_distinct_prior_dates",
+        "edge_negative_chronological_evidence_half",
+        "edge_probability_positive_ev_below_0.80",
+        "edge_conservative_probability_margin_below_0.02",
+        "edge_non_positive_conservative_ev",
+        "value_negative_chronological_evidence_half",
+        "value_non_positive_flat_roi",
+        "value_probability_positive_ev_below_0.70",
+        "value_insufficient_market_family_samples",
+        "value_negative_market_family_half",
+        "value_market_family_probability_positive_ev_below_0.70",
+        "awaiting_approved_holdout"
+      ],
+      "canonicalGame": "2026-11-29:nhl:chicago blackhawks|minnesota wild",
+      "consensusSources": [],
+      "date": "2026-11-29",
+      "decimalOdds": 1.833333,
+      "decision": "PASS",
+      "dedupeRule": "exact_market_identity_best_executable_price",
+      "direction": "side",
+      "duplicateCount": 1,
+      "duplicateSources": [
+        "NHL Model"
+      ],
+      "edgeQualified": false,
+      "estimate": {
+        "alpha": -0.065924,
+        "alphaStdError": 0.082035,
+        "breakEvenProbability": 0.545455,
+        "conservativeExpectedValue": -0.357082,
+        "expectedValue": -0.164338,
+        "lowerProbability": 0.350683,
+        "marketProbability": 0.521739,
+        "method": "market_baseline_plus_hierarchically_shrunk_prior_residual",
+        "probability": 0.455816,
+        "probabilityPositiveEv": 0.137266,
+        "sourceAlpha": 0.000226,
+        "value": {
+          "alpha": 0.000226,
+          "alphaStdError": 0.023643,
+          "conservativeExpectedValue": -0.055134,
+          "expectedValue": 0.000414,
+          "lowerProbability": 0.515381,
+          "method": "source_flat_roi_shrunk_residual_vs_break_even",
+          "probability": 0.54568,
+          "probabilityPositiveEv": 0.503812
+        }
+      },
+      "evidence": {
+        "chronologicalHalvesNonnegative": false,
+        "cutoffExclusive": "2026-11-29",
+        "distinctDates": 8,
+        "firstHalfFlatNetUnits": -2.2,
+        "flatNetUnits": -4.3803,
+        "flatRoi": -0.547541,
+        "losses": 6,
+        "marketFamilyChronologicalHalvesNonnegative": false,
+        "marketFamilyDistinctDates": 40,
+        "marketFamilyFirstHalfFlatNetUnits": 10.0921,
+        "marketFamilyFlatRoi": 0.063228,
+        "marketFamilyProbabilityPositiveEv": 0.613386,
+        "marketFamilySamples": 72,
+        "marketFamilySecondHalfFlatNetUnits": -5.5396,
+        "modelVersion": "nhl_poisson_v2_20252026_shadow_ev_v1",
+        "policyVersion": "profit_desk_policy_v2",
+        "priorOnly": true,
+        "pushes": 0,
+        "secondHalfFlatNetUnits": -2.1803,
+        "segmentDistinctDates": 8,
+        "segmentEvidenceKey": "team|nhl|nhl|nhl_poisson_v2_20252026_shadow_ev_v1|spread|side|0.50_0.55",
+        "segmentSamples": 8,
+        "sourceChronologicalHalvesNonnegative": false,
+        "sourceDistinctDates": 56,
+        "sourceEvidenceKey": "team|nhl|nhl",
+        "sourceFirstHalfFlatNetUnits": 0.4868,
+        "sourceFlatNetUnits": -13.6163,
+        "sourceFlatRoi": -0.034559,
+        "sourceLosses": 220,
+        "sourceSamples": 394,
+        "sourceSecondHalfFlatNetUnits": -14.1031,
+        "sourceWins": 174,
+        "wins": 2
+      },
+      "game": "Minnesota Wild @ Chicago Blackhawks",
+      "gradeSupportSource": "explicit_true",
+      "gradeSupported": true,
+      "id": "profit-e06bc04b041ac8d43d03319d",
+      "lane": null,
+      "laneBlockers": {
+        "edge": [
+          "edge_insufficient_segment_samples",
+          "edge_insufficient_distinct_prior_dates",
+          "edge_negative_chronological_evidence_half",
+          "edge_probability_positive_ev_below_0.80",
+          "edge_conservative_probability_margin_below_0.02",
+          "edge_non_positive_conservative_ev"
+        ],
+        "structural": [],
+        "value": [
+          "value_negative_chronological_evidence_half",
+          "value_non_positive_flat_roi",
+          "value_probability_positive_ev_below_0.70",
+          "value_insufficient_market_family_samples",
+          "value_negative_market_family_half",
+          "value_market_family_probability_positive_ev_below_0.70"
+        ]
+      },
+      "line": 1.5,
+      "liveQualified": false,
+      "market": "spread",
+      "marketFamily": "spread",
+      "marketIdentity": "market:e39669a002229dc83405c3b7",
+      "mode": "team",
+      "modelVersion": "nhl_poisson_v2_20252026_shadow_ev_v1",
+      "oddsAmerican": -120,
+      "pick": "Chicago Blackhawks +1.5 (Minnesota Wild @ Chicago Blackhawks)",
+      "player": null,
+      "policyVersion": "profit_desk_policy_v2",
+      "price": {
+        "ageHours": 0.095,
+        "breakEvenProbability": 0.545455,
+        "decimalOdds": 1.833333,
+        "eligibleForAlphaEstimate": true,
+        "fresh": true,
+        "freshPregame": true,
+        "maxAgeHours": 24.0,
+        "noVigInputs": {
+          "hold": 1.045455,
+          "oppositeOdds": 100,
+          "selectedOdds": -120
+        },
+        "noVigMethod": "derived_two_sided:pick.selected_opposite",
+        "noVigProbability": 0.521739,
+        "noVigVerified": true,
+        "observedExecutable": true,
+        "oddsAmerican": -120,
+        "publishTime": "2026-11-29T00:26:55.877872Z",
+        "quality": "verified_no_vig",
+        "source": "draftkings",
+        "sourceField": "pick.odds_source",
+        "startLeadHours": 18.647,
+        "startTime": "2026-11-29T19:00Z",
+        "tier": "A",
+        "tierLabel": "certified_executable",
+        "timestamp": "2026-11-29T00:21:12.247321Z",
+        "timestampField": "pick.certification_timing.data_as_of",
+        "twoSided": true,
+        "updatedAt": "2026-11-29T00:21:12.247321Z"
+      },
+      "rawModelProbabilityIgnored": 0.588,
+      "result": "pending",
+      "shadowDecision": "LEAN",
+      "shadowOnly": true,
+      "shadowQualified": false,
+      "source": "NHL Model",
+      "sourceKey": "nhl",
+      "sport": "NHL",
+      "stakeUnits": 0.0,
+      "tier": "watch",
+      "valueQualified": false
+    },
+    {
+      "blockers": [
+        "missing_or_invalid_game_start_time",
+        "edge_negative_chronological_evidence_half",
+        "edge_probability_positive_ev_below_0.80",
+        "edge_conservative_probability_margin_below_0.02",
+        "edge_non_positive_conservative_ev",
+        "value_insufficient_source_samples",
+        "value_negative_chronological_evidence_half",
+        "value_non_positive_flat_roi",
+        "value_probability_positive_ev_below_0.70",
+        "value_insufficient_market_family_samples",
+        "value_negative_market_family_half",
+        "value_non_positive_market_family_roi",
+        "value_market_family_probability_positive_ev_below_0.70",
+        "awaiting_approved_holdout"
+      ],
+      "canonicalGame": "2026-11-29:nba:hawks|knicks",
+      "consensusSources": [],
+      "date": "2026-11-29",
+      "decimalOdds": 1.406504,
+      "decision": "LEAN",
+      "dedupeRule": "exact_market_identity_best_executable_price",
+      "direction": "side",
+      "duplicateCount": 1,
+      "duplicateSources": [
+        "NBA New"
+      ],
+      "edgeQualified": false,
+      "estimate": {
+        "alpha": -0.033636,
+        "alphaStdError": 0.041378,
+        "breakEvenProbability": 0.710983,
+        "conservativeExpectedValue": -0.161294,
+        "expectedValue": -0.086709,
+        "lowerProbability": 0.596305,
+        "marketProbability": 0.68297,
+        "method": "market_baseline_plus_hierarchically_shrunk_prior_residual",
+        "probability": 0.649334,
+        "probabilityPositiveEv": 0.068127,
+        "sourceAlpha": -0.01572,
+        "value": {
+          "alpha": -0.01572,
+          "alphaStdError": 0.035342,
+          "conservativeExpectedValue": -0.085815,
+          "expectedValue": -0.02211,
+          "lowerProbability": 0.64997,
+          "method": "source_flat_roi_shrunk_residual_vs_break_even",
+          "probability": 0.695263,
+          "probabilityPositiveEv": 0.32824
+        }
+      },
+      "evidence": {
+        "chronologicalHalvesNonnegative": false,
+        "cutoffExclusive": "2026-11-29",
+        "distinctDates": 25,
+        "firstHalfFlatNetUnits": -3.3239,
+        "flatNetUnits": -8.7586,
+        "flatRoi": -0.093176,
+        "losses": 29,
+        "marketFamilyChronologicalHalvesNonnegative": false,
+        "marketFamilyDistinctDates": 29,
+        "marketFamilyFirstHalfFlatNetUnits": -1.4969,
+        "marketFamilyFlatRoi": -0.06817,
+        "marketFamilyProbabilityPositiveEv": 0.32824,
+        "marketFamilySamples": 133,
+        "marketFamilySecondHalfFlatNetUnits": -7.5696,
+        "modelVersion": "source_identity:nba",
+        "policyVersion": "profit_desk_policy_v2",
+        "priorOnly": true,
+        "pushes": 0,
+        "secondHalfFlatNetUnits": -5.4346,
+        "segmentDistinctDates": 25,
+        "segmentEvidenceKey": "team|nba|nba|source_identity:nba|market|side|gte_0.60",
+        "segmentSamples": 94,
+        "sourceChronologicalHalvesNonnegative": false,
+        "sourceDistinctDates": 29,
+        "sourceEvidenceKey": "team|nba|nba",
+        "sourceFirstHalfFlatNetUnits": -1.4969,
+        "sourceFlatNetUnits": -9.0665,
+        "sourceFlatRoi": -0.06817,
+        "sourceLosses": 47,
+        "sourceSamples": 133,
+        "sourceSecondHalfFlatNetUnits": -7.5696,
+        "sourceWins": 86,
+        "wins": 65
+      },
+      "game": "Hawks @ Knicks",
+      "gradeSupportSource": "repository_grader_default",
+      "gradeSupported": true,
+      "id": "profit-2c498079edd61e6b7e46ec72",
+      "lane": null,
+      "laneBlockers": {
+        "edge": [
+          "edge_negative_chronological_evidence_half",
+          "edge_probability_positive_ev_below_0.80",
+          "edge_conservative_probability_margin_below_0.02",
+          "edge_non_positive_conservative_ev"
+        ],
+        "structural": [
+          "missing_or_invalid_game_start_time"
+        ],
+        "value": [
+          "value_insufficient_source_samples",
+          "value_negative_chronological_evidence_half",
+          "value_non_positive_flat_roi",
+          "value_probability_positive_ev_below_0.70",
+          "value_insufficient_market_family_samples",
+          "value_negative_market_family_half",
+          "value_non_positive_market_family_roi",
+          "value_market_family_probability_positive_ev_below_0.70"
+        ]
+      },
+      "line": null,
+      "liveQualified": false,
+      "market": "market",
+      "marketFamily": "market",
+      "marketIdentity": "market:67a94e091f10455c1d7a398d",
+      "mode": "team",
+      "modelVersion": "source_identity:nba",
+      "oddsAmerican": -246,
+      "pick": "Knicks ML (Hawks @ Knicks)",
+      "player": null,
+      "policyVersion": "profit_desk_policy_v2",
+      "price": {
+        "ageHours": 0.014,
+        "breakEvenProbability": 0.710983,
+        "decimalOdds": 1.406504,
+        "eligibleForAlphaEstimate": true,
+        "fresh": false,
+        "freshPregame": false,
+        "maxAgeHours": 24.0,
+        "noVigInputs": {
+          "field": "market_no_vig_selected_probability"
+        },
+        "noVigMethod": "explicit:pick.market_no_vig_selected_probability",
+        "noVigProbability": 0.68297,
+        "noVigVerified": true,
+        "observedExecutable": true,
+        "oddsAmerican": -246,
+        "publishTime": "2026-11-29T00:26:55.877872Z",
+        "quality": "verified_no_vig",
+        "source": "espn_scoreboard:Draft Kings",
+        "sourceField": "pick.price_source",
+        "startLeadHours": null,
+        "startTime": null,
+        "tier": "A",
+        "tierLabel": "certified_executable",
+        "timestamp": "2026-11-29T00:26:06.063693Z",
+        "timestampField": "pick.market_updated_at",
+        "twoSided": true,
+        "updatedAt": "2026-11-29T00:26:06.063693Z"
+      },
+      "rawModelProbabilityIgnored": 0.583,
+      "result": "pending",
+      "shadowDecision": "LEAN",
+      "shadowOnly": true,
+      "shadowQualified": false,
+      "source": "NBA New",
+      "sourceKey": "nba",
+      "sport": "NBA",
+      "stakeUnits": 0.0,
+      "tier": "avoid",
+      "valueQualified": false
+    },
+    {
+      "blockers": [
+        "missing_or_invalid_game_start_time",
+        "edge_negative_chronological_evidence_half",
+        "edge_probability_positive_ev_below_0.80",
+        "edge_conservative_probability_margin_below_0.02",
+        "edge_non_positive_conservative_ev",
+        "value_insufficient_source_samples",
+        "value_negative_chronological_evidence_half",
+        "value_non_positive_flat_roi",
+        "value_probability_positive_ev_below_0.70",
+        "value_insufficient_market_family_samples",
+        "value_negative_market_family_half",
+        "value_non_positive_market_family_roi",
+        "value_market_family_probability_positive_ev_below_0.70",
+        "awaiting_approved_holdout"
+      ],
+      "canonicalGame": "2026-11-29:nba:celtics|spurs",
+      "consensusSources": [],
+      "date": "2026-11-29",
+      "decimalOdds": 1.502513,
+      "decision": "LEAN",
+      "dedupeRule": "exact_market_identity_best_executable_price",
+      "direction": "side",
+      "duplicateCount": 1,
+      "duplicateSources": [
+        "NBA New"
+      ],
+      "edgeQualified": false,
+      "estimate": {
+        "alpha": -0.033636,
+        "alphaStdError": 0.041378,
+        "breakEvenProbability": 0.665552,
+        "conservativeExpectedValue": -0.170053,
+        "expectedValue": -0.090378,
+        "lowerProbability": 0.552372,
+        "marketProbability": 0.639037,
+        "method": "market_baseline_plus_hierarchically_shrunk_prior_residual",
+        "probability": 0.605401,
+        "probabilityPositiveEv": 0.073017,
+        "sourceAlpha": -0.01572,
+        "value": {
+          "alpha": -0.01572,
+          "alphaStdError": 0.035342,
+          "conservativeExpectedValue": -0.091672,
+          "expectedValue": -0.023619,
+          "lowerProbability": 0.604539,
+          "method": "source_flat_roi_shrunk_residual_vs_break_even",
+          "probability": 0.649832,
+          "probabilityPositiveEv": 0.32824
+        }
+      },
+      "evidence": {
+        "chronologicalHalvesNonnegative": false,
+        "cutoffExclusive": "2026-11-29",
+        "distinctDates": 25,
+        "firstHalfFlatNetUnits": -3.3239,
+        "flatNetUnits": -8.7586,
+        "flatRoi": -0.093176,
+        "losses": 29,
+        "marketFamilyChronologicalHalvesNonnegative": false,
+        "marketFamilyDistinctDates": 29,
+        "marketFamilyFirstHalfFlatNetUnits": -1.4969,
+        "marketFamilyFlatRoi": -0.06817,
+        "marketFamilyProbabilityPositiveEv": 0.32824,
+        "marketFamilySamples": 133,
+        "marketFamilySecondHalfFlatNetUnits": -7.5696,
+        "modelVersion": "source_identity:nba",
+        "policyVersion": "profit_desk_policy_v2",
+        "priorOnly": true,
+        "pushes": 0,
+        "secondHalfFlatNetUnits": -5.4346,
+        "segmentDistinctDates": 25,
+        "segmentEvidenceKey": "team|nba|nba|source_identity:nba|market|side|gte_0.60",
+        "segmentSamples": 94,
+        "sourceChronologicalHalvesNonnegative": false,
+        "sourceDistinctDates": 29,
+        "sourceEvidenceKey": "team|nba|nba",
+        "sourceFirstHalfFlatNetUnits": -1.4969,
+        "sourceFlatNetUnits": -9.0665,
+        "sourceFlatRoi": -0.06817,
+        "sourceLosses": 47,
+        "sourceSamples": 133,
+        "sourceSecondHalfFlatNetUnits": -7.5696,
+        "sourceWins": 86,
+        "wins": 65
+      },
+      "game": "Celtics @ Spurs",
+      "gradeSupportSource": "repository_grader_default",
+      "gradeSupported": true,
+      "id": "profit-6a7013b70139a969deeae032",
+      "lane": null,
+      "laneBlockers": {
+        "edge": [
+          "edge_negative_chronological_evidence_half",
+          "edge_probability_positive_ev_below_0.80",
+          "edge_conservative_probability_margin_below_0.02",
+          "edge_non_positive_conservative_ev"
+        ],
+        "structural": [
+          "missing_or_invalid_game_start_time"
+        ],
+        "value": [
+          "value_insufficient_source_samples",
+          "value_negative_chronological_evidence_half",
+          "value_non_positive_flat_roi",
+          "value_probability_positive_ev_below_0.70",
+          "value_insufficient_market_family_samples",
+          "value_negative_market_family_half",
+          "value_non_positive_market_family_roi",
+          "value_market_family_probability_positive_ev_below_0.70"
+        ]
+      },
+      "line": null,
+      "liveQualified": false,
+      "market": "market",
+      "marketFamily": "market",
+      "marketIdentity": "market:3a14613b2690869833eff152",
+      "mode": "team",
+      "modelVersion": "source_identity:nba",
+      "oddsAmerican": -199,
+      "pick": "Spurs ML (Celtics @ Spurs)",
+      "player": null,
+      "policyVersion": "profit_desk_policy_v2",
+      "price": {
+        "ageHours": 0.014,
+        "breakEvenProbability": 0.665552,
+        "decimalOdds": 1.502513,
+        "eligibleForAlphaEstimate": true,
+        "fresh": false,
+        "freshPregame": false,
+        "maxAgeHours": 24.0,
+        "noVigInputs": {
+          "field": "market_no_vig_selected_probability"
+        },
+        "noVigMethod": "explicit:pick.market_no_vig_selected_probability",
+        "noVigProbability": 0.639037,
+        "noVigVerified": true,
+        "observedExecutable": true,
+        "oddsAmerican": -199,
+        "publishTime": "2026-11-29T00:26:55.877872Z",
+        "quality": "verified_no_vig",
+        "source": "espn_scoreboard:Draft Kings",
+        "sourceField": "pick.price_source",
+        "startLeadHours": null,
+        "startTime": null,
+        "tier": "A",
+        "tierLabel": "certified_executable",
+        "timestamp": "2026-11-29T00:26:06.063693Z",
+        "timestampField": "pick.market_updated_at",
+        "twoSided": true,
+        "updatedAt": "2026-11-29T00:26:06.063693Z"
+      },
+      "rawModelProbabilityIgnored": 0.581,
+      "result": "pending",
+      "shadowDecision": "LEAN",
+      "shadowOnly": true,
+      "shadowQualified": false,
+      "source": "NBA New",
+      "sourceKey": "nba",
+      "sport": "NBA",
+      "stakeUnits": 0.0,
+      "tier": "avoid",
+      "valueQualified": false
+    },
+    {
+      "blockers": [
+        "missing_or_invalid_game_start_time",
+        "edge_negative_chronological_evidence_half",
+        "edge_probability_positive_ev_below_0.80",
+        "edge_conservative_probability_margin_below_0.02",
+        "edge_non_positive_conservative_ev",
+        "value_insufficient_source_samples",
+        "value_negative_chronological_evidence_half",
+        "value_non_positive_flat_roi",
+        "value_probability_positive_ev_below_0.70",
+        "value_insufficient_market_family_samples",
+        "value_negative_market_family_half",
+        "value_non_positive_market_family_roi",
+        "value_market_family_probability_positive_ev_below_0.70",
+        "awaiting_approved_holdout"
+      ],
+      "canonicalGame": "2026-11-29:nba:nuggets|raptors",
+      "consensusSources": [],
+      "date": "2026-11-29",
+      "decimalOdds": 1.591716,
+      "decision": "LEAN",
+      "dedupeRule": "exact_market_identity_best_executable_price",
+      "direction": "side",
+      "duplicateCount": 1,
+      "duplicateSources": [
+        "NBA New"
+      ],
+      "edgeQualified": false,
+      "estimate": {
+        "alpha": -0.033636,
+        "alphaStdError": 0.041378,
+        "breakEvenProbability": 0.628253,
+        "conservativeExpectedValue": -0.17777,
+        "expectedValue": -0.093364,
+        "lowerProbability": 0.516568,
+        "marketProbability": 0.603233,
+        "method": "market_baseline_plus_hierarchically_shrunk_prior_residual",
+        "probability": 0.569597,
+        "probabilityPositiveEv": 0.078161,
+        "sourceAlpha": -0.01572,
+        "value": {
+          "alpha": -0.01572,
+          "alphaStdError": 0.035342,
+          "conservativeExpectedValue": -0.097115,
+          "expectedValue": -0.025021,
+          "lowerProbability": 0.56724,
+          "method": "source_flat_roi_shrunk_residual_vs_break_even",
+          "probability": 0.612533,
+          "probabilityPositiveEv": 0.32824
+        }
+      },
+      "evidence": {
+        "chronologicalHalvesNonnegative": false,
+        "cutoffExclusive": "2026-11-29",
+        "distinctDates": 25,
+        "firstHalfFlatNetUnits": -3.3239,
+        "flatNetUnits": -8.7586,
+        "flatRoi": -0.093176,
+        "losses": 29,
+        "marketFamilyChronologicalHalvesNonnegative": false,
+        "marketFamilyDistinctDates": 29,
+        "marketFamilyFirstHalfFlatNetUnits": -1.4969,
+        "marketFamilyFlatRoi": -0.06817,
+        "marketFamilyProbabilityPositiveEv": 0.32824,
+        "marketFamilySamples": 133,
+        "marketFamilySecondHalfFlatNetUnits": -7.5696,
+        "modelVersion": "source_identity:nba",
+        "policyVersion": "profit_desk_policy_v2",
+        "priorOnly": true,
+        "pushes": 0,
+        "secondHalfFlatNetUnits": -5.4346,
+        "segmentDistinctDates": 25,
+        "segmentEvidenceKey": "team|nba|nba|source_identity:nba|market|side|gte_0.60",
+        "segmentSamples": 94,
+        "sourceChronologicalHalvesNonnegative": false,
+        "sourceDistinctDates": 29,
+        "sourceEvidenceKey": "team|nba|nba",
+        "sourceFirstHalfFlatNetUnits": -1.4969,
+        "sourceFlatNetUnits": -9.0665,
+        "sourceFlatRoi": -0.06817,
+        "sourceLosses": 47,
+        "sourceSamples": 133,
+        "sourceSecondHalfFlatNetUnits": -7.5696,
+        "sourceWins": 86,
+        "wins": 65
+      },
+      "game": "Nuggets @ Raptors",
+      "gradeSupportSource": "repository_grader_default",
+      "gradeSupported": true,
+      "id": "profit-21cf7d40faf729c6de1a9c70",
+      "lane": null,
+      "laneBlockers": {
+        "edge": [
+          "edge_negative_chronological_evidence_half",
+          "edge_probability_positive_ev_below_0.80",
+          "edge_conservative_probability_margin_below_0.02",
+          "edge_non_positive_conservative_ev"
+        ],
+        "structural": [
+          "missing_or_invalid_game_start_time"
+        ],
+        "value": [
+          "value_insufficient_source_samples",
+          "value_negative_chronological_evidence_half",
+          "value_non_positive_flat_roi",
+          "value_probability_positive_ev_below_0.70",
+          "value_insufficient_market_family_samples",
+          "value_negative_market_family_half",
+          "value_non_positive_market_family_roi",
+          "value_market_family_probability_positive_ev_below_0.70"
+        ]
+      },
+      "line": null,
+      "liveQualified": false,
+      "market": "market",
+      "marketFamily": "market",
+      "marketIdentity": "market:340c38ca1077a7bbae57e038",
+      "mode": "team",
+      "modelVersion": "source_identity:nba",
+      "oddsAmerican": -169,
+      "pick": "Nuggets ML (Nuggets @ Raptors)",
+      "player": null,
+      "policyVersion": "profit_desk_policy_v2",
+      "price": {
+        "ageHours": 0.014,
+        "breakEvenProbability": 0.628253,
+        "decimalOdds": 1.591716,
+        "eligibleForAlphaEstimate": true,
+        "fresh": false,
+        "freshPregame": false,
+        "maxAgeHours": 24.0,
+        "noVigInputs": {
+          "field": "market_no_vig_selected_probability"
+        },
+        "noVigMethod": "explicit:pick.market_no_vig_selected_probability",
+        "noVigProbability": 0.603233,
+        "noVigVerified": true,
+        "observedExecutable": true,
+        "oddsAmerican": -169,
+        "publishTime": "2026-11-29T00:26:55.877872Z",
+        "quality": "verified_no_vig",
+        "source": "espn_scoreboard:Draft Kings",
+        "sourceField": "pick.price_source",
+        "startLeadHours": null,
+        "startTime": null,
+        "tier": "A",
+        "tierLabel": "certified_executable",
+        "timestamp": "2026-11-29T00:26:06.063693Z",
+        "timestampField": "pick.market_updated_at",
+        "twoSided": true,
+        "updatedAt": "2026-11-29T00:26:06.063693Z"
+      },
+      "rawModelProbabilityIgnored": 0.57,
+      "result": "pending",
+      "shadowDecision": "LEAN",
+      "shadowOnly": true,
+      "shadowQualified": false,
+      "source": "NBA New",
+      "sourceKey": "nba",
+      "sport": "NBA",
+      "stakeUnits": 0.0,
+      "tier": "avoid",
+      "valueQualified": false
+    }
+  ],
+  "cutoverDate": "2026-07-10",
+  "date": "2026-11-29",
+  "desk_research_shortlist": {
+    "criteria": {
+      "edgeBaseline": "two-sided no-vig when verified, else posted break-even (vig included)",
+      "excludes": [
+        "scraped-only feeds",
+        "NHL (shadow model)",
+        "tennis",
+        "NBA preseason / unmarked NBA season",
+        "mlb_inning (live-only)",
+        "WNBA props (research-only)",
+        "props that are not consensus-qualified"
+      ],
+      "maximumEdge": 0.15,
+      "maximumRows": 3,
+      "minimumEdge": 0.0,
+      "oneRowPerGame": true,
+      "priceBandAmerican": [
+        -320,
+        160
+      ],
+      "rankedBy": "model probability (calibrated where published), then edge",
+      "requiresObservedPregamePrice": true,
+      "singleOnlyAtOrShorterThan": -175
+    },
+    "eligibleRows": 20,
+    "excluded": {
+      "excluded_sport": 11,
+      "nba_preseason_or_unverified_season": 10,
+      "negative_edge": 6,
+      "outside_price_band": 4
+    },
+    "label": "RESEARCH/ENTERTAINMENT \u2014 NO VERIFIED EDGE",
+    "liveStaking": false,
+    "notes": [
+      "Research/entertainment only. No row is model-approved or staked.",
+      "Rows never enter the Profit Desk portfolio or staking_approvals.json.",
+      "A high model probability is not a verified edge at the current price; modelEvAtPrice uses the raw model probability and is unverified."
+    ],
+    "rows": [
+      {
+        "baselineKind": "no_vig",
+        "baselineProbability": 0.691465,
+        "breakEvenProbability": 0.71831,
+        "canonicalGame": "2026-11-29:nfl:ind|nyg",
+        "date": "2026-11-29",
+        "decimalOdds": 1.392157,
+        "edge": 0.027735,
+        "edgePp": 2.77,
+        "game": "NYG @ IND",
+        "id": "research-ff961b4694b2651ad87f",
+        "label": "RESEARCH/ENTERTAINMENT \u2014 NO VERIFIED EDGE",
+        "market": "h2h",
+        "mode": "team",
+        "modelApproved": false,
+        "modelEvAtPrice": 0.001239,
+        "modelProbability": 0.7192,
+        "modelVersion": "nfl_v1_epa_elo_market_anchored",
+        "notes": [
+          "0u research only: not model-approved, not a Profit Desk stake, never written to staking_approvals.json.",
+          "Priced at or shorter than -175: single only, never a parlay filler leg."
+        ],
+        "oddsAmerican": -255,
+        "pick": "NYG ML (NYG @ IND)",
+        "player": null,
+        "priceSource": "espn_scoreboard:Draft Kings",
+        "priceUpdatedAt": "2026-11-29T00:26:06.063693Z",
+        "probabilityField": "calibrated_probability",
+        "rank": 1,
+        "shadowDecision": null,
+        "singleOnly": true,
+        "source": "NFL Model",
+        "sourceKey": "nfl",
+        "sport": "NFL",
+        "stakeUnits": 0,
+        "startTime": "2026-11-29T18:00:00Z",
+        "websiteDecision": "PASS"
+      },
+      {
+        "baselineKind": "no_vig",
+        "baselineProbability": 0.692165,
+        "breakEvenProbability": 0.72067,
+        "canonicalGame": "2026-11-29:nfl:mia|nyj",
+        "date": "2026-11-29",
+        "decimalOdds": 1.387597,
+        "edge": 0.012635,
+        "edgePp": 1.26,
+        "game": "NYJ @ MIA",
+        "id": "research-b3f39d40b67cef1366c7",
+        "label": "RESEARCH/ENTERTAINMENT \u2014 NO VERIFIED EDGE",
+        "market": "h2h",
+        "mode": "team",
+        "modelApproved": false,
+        "modelEvAtPrice": -0.022022,
+        "modelProbability": 0.7048,
+        "modelVersion": "nfl_v1_epa_elo_market_anchored",
+        "notes": [
+          "0u research only: not model-approved, not a Profit Desk stake, never written to staking_approvals.json.",
+          "Priced at or shorter than -175: single only, never a parlay filler leg."
+        ],
+        "oddsAmerican": -258,
+        "pick": "NYJ ML (NYJ @ MIA)",
+        "player": null,
+        "priceSource": "espn_scoreboard:Draft Kings",
+        "priceUpdatedAt": "2026-11-29T00:26:06.063693Z",
+        "probabilityField": "calibrated_probability",
+        "rank": 2,
+        "shadowDecision": null,
+        "singleOnly": true,
+        "source": "NFL Model",
+        "sourceKey": "nfl",
+        "sport": "NFL",
+        "stakeUnits": 0,
+        "startTime": "2026-11-29T18:00:00Z",
+        "websiteDecision": "PASS"
+      },
+      {
+        "baselineKind": "no_vig",
+        "baselineProbability": 0.587354,
+        "breakEvenProbability": 0.610895,
+        "canonicalGame": "2026-11-29:nfl:lac|ne",
+        "date": "2026-11-29",
+        "decimalOdds": 1.636943,
+        "edge": 0.095946,
+        "edgePp": 9.59,
+        "game": "NE @ LAC",
+        "id": "research-d6da94e7cba8053e40d8",
+        "label": "RESEARCH/ENTERTAINMENT \u2014 NO VERIFIED EDGE",
+        "market": "h2h",
+        "mode": "team",
+        "modelApproved": false,
+        "modelEvAtPrice": 0.118523,
+        "modelProbability": 0.6833,
+        "modelVersion": "nfl_v1_epa_elo_market_anchored",
+        "notes": [
+          "0u research only: not model-approved, not a Profit Desk stake, never written to staking_approvals.json."
+        ],
+        "oddsAmerican": -157,
+        "pick": "NE ML (NE @ LAC)",
+        "player": null,
+        "priceSource": "espn_scoreboard:Draft Kings",
+        "priceUpdatedAt": "2026-11-29T00:26:06.063693Z",
+        "probabilityField": "calibrated_probability",
+        "rank": 3,
+        "shadowDecision": null,
+        "singleOnly": false,
+        "source": "NFL Model",
+        "sourceKey": "nfl",
+        "sport": "NFL",
+        "stakeUnits": 0,
+        "startTime": "2026-11-29T21:05:00Z",
+        "websiteDecision": "PASS"
+      }
+    ],
+    "stakeUnits": 0
+  },
+  "desk_research_shortlist_props": {
+    "criteria": {
+      "edgeBaseline": "two-sided no-vig when both sides are quoted, else posted break-even (vig included)",
+      "excludes": [
+        "tennis",
+        "settled, stale, or post-start prices",
+        "assumed or unverified prices"
+      ],
+      "maximumEdge": 0.15,
+      "maximumNbaPreseasonRows": 2,
+      "maximumNhlShadowRows": 2,
+      "maximumPerGame": 2,
+      "maximumRows": 5,
+      "minimumEdge": 0.0,
+      "nbaPreseasonProps": "included as 'NBA PRESEASON \u2014 research/entertainment only', always single only, never in parlays",
+      "nhlShadowProps": "included as 'NHL SHADOW \u2014 research only', always single only, never in parlays",
+      "onePropPerPlayer": true,
+      "priceBandAmerican": [
+        -320,
+        160
+      ],
+      "priceClock": "props refresh time (quotes are read live; the book's own stamp is when the line last moved)",
+      "rankedBy": "research probability (lowest of the agreeing prop variants), then edge; NBA preseason rows after regular-season rows; NHL shadow rows after all others",
+      "requiresObservedPregamePrice": true,
+      "singleOnlyAtOrShorterThan": -175
+    },
+    "eligibleRows": 0,
+    "excluded": {},
+    "label": "RESEARCH/ENTERTAINMENT \u2014 NO VERIFIED EDGE",
+    "liveStaking": false,
+    "notes": [
+      "Research/entertainment only. No row is model-approved or staked.",
+      "Rows come from scored prop markets that the consensus gate did not publish; they never enter the Profit Desk portfolio, parlay cards, or staking_approvals.json.",
+      "Prop probabilities are uncalibrated; modelEvAtPrice is unverified."
+    ],
+    "rows": [],
+    "stakeUnits": 0
+  },
+  "engineVersion": "profit_desk_v2_live",
+  "firstLiveDate": "2026-07-11",
+  "generatedAt": "2026-11-29T00:26:05.656659Z",
+  "notices": [
+    "Qualified picks carry real flat stakes: EDGE 1.0u, VALUE 0.5u; everything else stays 0u.",
+    "The market price is the baseline; historical residual alpha is shrunk and uncertainty-adjusted.",
+    "A 3-0 streak is still insufficient: the VALUE lane needs 150 source rows over 15 dates with stable halves.",
+    "Opposing Over/Under selections remain separate markets and receive no consensus bonus.",
+    "No candidates cleared a qualification lane on this slate; zero action is a valid result.",
+    "The research shortlist is 0u research/entertainment with no verified edge; it never stakes and never feeds the portfolio."
+  ],
+  "phase": "live",
+  "policy": {
+    "firstLiveDate": "2026-07-11",
+    "gates": {
+      "edgeLane": {
+        "chronologicalEvidenceHalvesMustBeNonnegative": true,
+        "minimumConservativeProbabilityMargin": 0.02,
+        "minimumDistinctPriorDates": 20,
+        "minimumProbabilityPositiveEv": 0.8,
+        "minimumSegmentSamples": 40,
+        "minimumSourceSamples": 100,
+        "requiresTwoSidedNoVigPrice": true,
+        "segmentsNeverMixModelVersions": true,
+        "stakeUnits": 1.0
+      },
+      "portfolio": {
+        "maximumPerCanonicalGame": 1,
+        "maximumPerMode": 3
+      },
+      "structural": {
+        "freshPregameTimestamp": true,
+        "gradeSupported": true,
+        "maximumPriceAgeHours": 24.0,
+        "observedExecutableOdds": true,
+        "selectionPolicyVersion": "profit_desk_policy_v2"
+      },
+      "valueLane": {
+        "baseline": "posted price break-even (vig included), never a fabricated no-vig",
+        "chronologicalEvidenceHalvesMustBeNonnegative": true,
+        "liveStakeRequiresStakingApproval": true,
+        "marketFamilyMustClearTheSameBars": true,
+        "minimumDistinctPriorDates": 15,
+        "minimumProbabilityPositiveEv": 0.7,
+        "minimumSourceSamples": 150,
+        "requiresPositiveFlatRoi": true,
+        "stakeUnits": 0.5
+      }
+    },
+    "liveStaking": true,
+    "mode": "live",
+    "notes": [
+      "EDGE picks stake 1.0u after strict segment-level market-alpha gates.",
+      "VALUE picks stake 0.5u only after the market family clears the same flat-ROI gates as the source.",
+      "A live unit also requires data/calibration/staking_approvals.json to name that source, market, and model version. An empty file stakes 0u.",
+      "Raw model probability and consensus are display context only and never create edge.",
+      "Evidence uses settled, executable-priced rows dated strictly before the target slate.",
+      "Live staking begins 2026-07-11; earlier slates rebuild as zero-stake research.",
+      "Unapproved in-house BET/LEAN rows (staking_policy awaiting_approved_holdout) are evaluated and accrue evidence as 0u WATCH; no approval can revive them here.",
+      "The research shortlist ranks priced pregame in-house rows by model probability at 0u; it is labeled research/entertainment with no verified edge."
+    ],
+    "status": "LIVE",
+    "statusLabel": "live",
+    "version": "profit_desk_policy_v2"
+  },
+  "portfolio": {
+    "all": [],
+    "live": [],
+    "player": [],
+    "shadow": [],
+    "team": []
+  },
+  "schemaVersion": 2,
+  "sources": [
+    {
+      "alpha": 0.048465,
+      "candidatesToday": 0,
+      "distinctDates": 16,
+      "evidenceQualified": false,
+      "flatNetUnits": 5.0237,
+      "flatRoi": 0.264407,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 16,
+          "passed": true,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": 0.264407,
+          "passed": true,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.790821,
+          "passed": true,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 19,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": true,
+          "passed": true,
+          "required": true
+        }
+      },
+      "gatesPassed": 4,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 6,
+      "mode": "team",
+      "probabilityPositiveEv": 0.790821,
+      "samples": 19,
+      "source": "sportsgambler_fifa_world_cup",
+      "sourceKey": "sportsgambler_fifa_world_cup",
+      "sport": "fifa wc",
+      "wins": 13
+    },
+    {
+      "alpha": 0.059549,
+      "candidatesToday": 0,
+      "distinctDates": 3,
+      "evidenceQualified": false,
+      "flatNetUnits": 6.0502,
+      "flatRoi": 0.355893,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 3,
+          "passed": false,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": 0.355893,
+          "passed": true,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.848217,
+          "passed": true,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 17,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": true,
+          "passed": true,
+          "required": true
+        }
+      },
+      "gatesPassed": 3,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 4,
+      "mode": "team",
+      "probabilityPositiveEv": 0.848217,
+      "samples": 17,
+      "source": "scores24_nba_summer",
+      "sourceKey": "scores24_nba_summer",
+      "sport": "nba summer",
+      "wins": 13
+    },
+    {
+      "alpha": 0.053359,
+      "candidatesToday": 0,
+      "distinctDates": 12,
+      "evidenceQualified": false,
+      "flatNetUnits": 4.2835,
+      "flatRoi": 0.285567,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 12,
+          "passed": false,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": 0.285567,
+          "passed": true,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.847061,
+          "passed": true,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 15,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": true,
+          "passed": true,
+          "required": true
+        }
+      },
+      "gatesPassed": 3,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 3,
+      "mode": "team",
+      "probabilityPositiveEv": 0.847061,
+      "samples": 15,
+      "source": "scores24_fifa_world_cup",
+      "sourceKey": "scores24_fifa_world_cup",
+      "sport": "fifa wc",
+      "wins": 12
+    },
+    {
+      "alpha": 0.061206,
+      "candidatesToday": 0,
+      "distinctDates": 3,
+      "evidenceQualified": false,
+      "flatNetUnits": 10.36,
+      "flatRoi": 0.357241,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 3,
+          "passed": false,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": 0.357241,
+          "passed": true,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.835644,
+          "passed": true,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 29,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": true,
+          "passed": true,
+          "required": true
+        }
+      },
+      "gatesPassed": 3,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 14,
+      "mode": "player",
+      "probabilityPositiveEv": 0.835644,
+      "samples": 29,
+      "source": "mlb_player_props_matchup_h2h",
+      "sourceKey": "mlb_player_props_matchup_h2h",
+      "sport": "mlb",
+      "wins": 15
+    },
+    {
+      "alpha": 0.029342,
+      "candidatesToday": 0,
+      "distinctDates": 21,
+      "evidenceQualified": false,
+      "flatNetUnits": 5.7118,
+      "flatRoi": 0.077186,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 21,
+          "passed": true,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": 0.077186,
+          "passed": true,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.74211,
+          "passed": true,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 74,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 3,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 29,
+      "mode": "team",
+      "probabilityPositiveEv": 0.74211,
+      "samples": 74,
+      "source": "scores24_tennis",
+      "sourceKey": "scores24_tennis",
+      "sport": "tennis",
+      "wins": 45
+    },
+    {
+      "alpha": 0.024757,
+      "candidatesToday": 0,
+      "distinctDates": 44,
+      "evidenceQualified": false,
+      "flatNetUnits": 1.0846,
+      "flatRoi": 0.00986,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 44,
+          "passed": true,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": 0.00986,
+          "passed": true,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.73385,
+          "passed": true,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 110,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 3,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 49,
+      "mode": "team",
+      "probabilityPositiveEv": 0.73385,
+      "samples": 110,
+      "source": "wnba",
+      "sourceKey": "wnba",
+      "sport": "wnba",
+      "wins": 61
+    },
+    {
+      "alpha": 0.011307,
+      "candidatesToday": 0,
+      "distinctDates": 74,
+      "evidenceQualified": false,
+      "flatNetUnits": 8.0294,
+      "flatRoi": 0.021701,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 74,
+          "passed": true,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": 0.021701,
+          "passed": true,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.682732,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 370,
+          "passed": true,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 3,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 163,
+      "mode": "player",
+      "probabilityPositiveEv": 0.682732,
+      "samples": 370,
+      "source": "mlb_player_props",
+      "sourceKey": "mlb_player_props",
+      "sport": "mlb",
+      "wins": 207
+    },
+    {
+      "alpha": 0.011729,
+      "candidatesToday": 0,
+      "distinctDates": 61,
+      "evidenceQualified": false,
+      "flatNetUnits": 2.8576,
+      "flatRoi": 0.011033,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 61,
+          "passed": true,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": 0.011033,
+          "passed": true,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.66081,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 259,
+          "passed": true,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 3,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 120,
+      "mode": "team",
+      "probabilityPositiveEv": 0.66081,
+      "samples": 259,
+      "source": "sportytrader_mlb",
+      "sourceKey": "sportytrader_mlb",
+      "sport": "mlb",
+      "wins": 139
+    },
+    {
+      "alpha": 0.027541,
+      "candidatesToday": 0,
+      "distinctDates": 3,
+      "evidenceQualified": false,
+      "flatNetUnits": 2.0467,
+      "flatRoi": 0.682234,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 3,
+          "passed": false,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": 0.682234,
+          "passed": true,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.684174,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 3,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": true,
+          "passed": true,
+          "required": true
+        }
+      },
+      "gatesPassed": 2,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 0,
+      "mode": "team",
+      "probabilityPositiveEv": 0.684174,
+      "samples": 3,
+      "source": "sportytrader_nba",
+      "sourceKey": "sportytrader_nba",
+      "sport": "nba",
+      "wins": 3
+    },
+    {
+      "alpha": 0.016152,
+      "candidatesToday": 0,
+      "distinctDates": 28,
+      "evidenceQualified": false,
+      "flatNetUnits": 0.4641,
+      "flatRoi": 0.008143,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 28,
+          "passed": true,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": 0.008143,
+          "passed": true,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.627212,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 57,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 2,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 26,
+      "mode": "team",
+      "probabilityPositiveEv": 0.627212,
+      "samples": 57,
+      "source": "mlb_new",
+      "sourceKey": "mlb_new",
+      "sport": "mlb",
+      "wins": 31
+    },
+    {
+      "alpha": 0.006725,
+      "candidatesToday": 0,
+      "distinctDates": 62,
+      "evidenceQualified": false,
+      "flatNetUnits": -0.4602,
+      "flatRoi": -0.001114,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 62,
+          "passed": true,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.001114,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.615147,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 413,
+          "passed": true,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 2,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 188,
+      "mode": "team",
+      "probabilityPositiveEv": 0.615147,
+      "samples": 413,
+      "source": "sportsgambler_mlb",
+      "sourceKey": "sportsgambler_mlb",
+      "sport": "mlb",
+      "wins": 225
+    },
+    {
+      "alpha": 0.011344,
+      "candidatesToday": 0,
+      "distinctDates": 1,
+      "evidenceQualified": false,
+      "flatNetUnits": 0.8696,
+      "flatRoi": 0.869565,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 1,
+          "passed": false,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": 0.869565,
+          "passed": true,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.56359,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 1,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": true,
+          "passed": true,
+          "required": true
+        }
+      },
+      "gatesPassed": 2,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 0,
+      "mode": "team",
+      "probabilityPositiveEv": 0.56359,
+      "samples": 1,
+      "source": "sportsgambler_nba",
+      "sourceKey": "sportsgambler_nba",
+      "sport": "nba",
+      "wins": 1
+    },
+    {
+      "alpha": 0.011188,
+      "candidatesToday": 0,
+      "distinctDates": 1,
+      "evidenceQualified": false,
+      "flatNetUnits": 0.8475,
+      "flatRoi": 0.847458,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 1,
+          "passed": false,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": 0.847458,
+          "passed": true,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.56359,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 1,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": true,
+          "passed": true,
+          "required": true
+        }
+      },
+      "gatesPassed": 2,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 0,
+      "mode": "player",
+      "probabilityPositiveEv": 0.56359,
+      "samples": 1,
+      "source": "sportytrader_wnba",
+      "sourceKey": "sportytrader_wnba",
+      "sport": "wnba",
+      "wins": 1
+    },
+    {
+      "alpha": 0.000226,
+      "candidatesToday": 1,
+      "distinctDates": 56,
+      "evidenceQualified": false,
+      "flatNetUnits": -13.6163,
+      "flatRoi": -0.034559,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 56,
+          "passed": true,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.034559,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.503812,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 394,
+          "passed": true,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 2,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 220,
+      "mode": "team",
+      "probabilityPositiveEv": 0.503812,
+      "samples": 394,
+      "source": "NHL Model",
+      "sourceKey": "nhl",
+      "sport": "nhl",
+      "wins": 174
+    },
+    {
+      "alpha": -0.023524,
+      "candidatesToday": 0,
+      "distinctDates": 59,
+      "evidenceQualified": false,
+      "flatNetUnits": -26.2915,
+      "flatRoi": -0.052062,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 59,
+          "passed": true,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.052062,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.134916,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 505,
+          "passed": true,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 2,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 230,
+      "mode": "team",
+      "probabilityPositiveEv": 0.134916,
+      "samples": 505,
+      "source": "scores24_mlb",
+      "sourceKey": "scores24_mlb",
+      "sport": "mlb",
+      "wins": 275
+    },
+    {
+      "alpha": 0.017113,
+      "candidatesToday": 0,
+      "distinctDates": 3,
+      "evidenceQualified": false,
+      "flatNetUnits": 1.9038,
+      "flatRoi": 0.090656,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 3,
+          "passed": false,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": 0.090656,
+          "passed": true,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.607104,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 21,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 1,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 9,
+      "mode": "player",
+      "probabilityPositiveEv": 0.607104,
+      "samples": 21,
+      "source": "wnba_player_props_season",
+      "sourceKey": "wnba_player_props_season",
+      "sport": "wnba",
+      "wins": 12
+    },
+    {
+      "alpha": 0.016137,
+      "candidatesToday": 0,
+      "distinctDates": 3,
+      "evidenceQualified": false,
+      "flatNetUnits": 0.4225,
+      "flatRoi": 0.016901,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 3,
+          "passed": false,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": 0.016901,
+          "passed": true,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.60342,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 25,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 1,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 13,
+      "mode": "player",
+      "probabilityPositiveEv": 0.60342,
+      "samples": 25,
+      "source": "mlb_player_props_season",
+      "sourceKey": "mlb_player_props_season",
+      "sport": "mlb",
+      "wins": 12
+    },
+    {
+      "alpha": 0.021309,
+      "candidatesToday": 0,
+      "distinctDates": 3,
+      "evidenceQualified": false,
+      "flatNetUnits": 3.5196,
+      "flatRoi": 0.703913,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 3,
+          "passed": false,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": 0.703913,
+          "passed": true,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.599773,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 5,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 1,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 2,
+      "mode": "team",
+      "probabilityPositiveEv": 0.599773,
+      "samples": 5,
+      "source": "fifa_world_cup",
+      "sourceKey": "fifa_world_cup",
+      "sport": "fifa wc",
+      "wins": 3
+    },
+    {
+      "alpha": -0.01572,
+      "candidatesToday": 3,
+      "distinctDates": 29,
+      "evidenceQualified": false,
+      "flatNetUnits": -9.0665,
+      "flatRoi": -0.06817,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 29,
+          "passed": true,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.06817,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.32824,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 133,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 1,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 47,
+      "mode": "team",
+      "probabilityPositiveEv": 0.32824,
+      "samples": 133,
+      "source": "NBA New",
+      "sourceKey": "nba",
+      "sport": "nba",
+      "wins": 86
+    },
+    {
+      "alpha": -0.037141,
+      "candidatesToday": 2,
+      "distinctDates": 15,
+      "evidenceQualified": false,
+      "flatNetUnits": -5.8737,
+      "flatRoi": -0.255379,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 15,
+          "passed": true,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.255379,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.27209,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 23,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 1,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 14,
+      "mode": "team",
+      "probabilityPositiveEv": 0.27209,
+      "samples": 23,
+      "source": "NFL Model",
+      "sourceKey": "nfl",
+      "sport": "nfl",
+      "wins": 9
+    },
+    {
+      "alpha": -0.027329,
+      "candidatesToday": 0,
+      "distinctDates": 21,
+      "evidenceQualified": false,
+      "flatNetUnits": -9.3686,
+      "flatRoi": -0.067888,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 21,
+          "passed": true,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.067888,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.229219,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 138,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 1,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 61,
+      "mode": "team",
+      "probabilityPositiveEv": 0.229219,
+      "samples": 138,
+      "source": "mls",
+      "sourceKey": "mls",
+      "sport": "mls",
+      "wins": 77
+    },
+    {
+      "alpha": -0.047897,
+      "candidatesToday": 0,
+      "distinctDates": 27,
+      "evidenceQualified": false,
+      "flatNetUnits": -10.3115,
+      "flatRoi": -0.20623,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 27,
+          "passed": true,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.20623,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.178142,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 50,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 1,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 29,
+      "mode": "team",
+      "probabilityPositiveEv": 0.178142,
+      "samples": 50,
+      "source": "cfb",
+      "sourceKey": "cfb",
+      "sport": "cfb",
+      "wins": 21
+    },
+    {
+      "alpha": -0.063586,
+      "candidatesToday": 0,
+      "distinctDates": 51,
+      "evidenceQualified": false,
+      "flatNetUnits": -14.7859,
+      "flatRoi": -0.142172,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 51,
+          "passed": true,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.142172,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.067544,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 104,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 1,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 57,
+      "mode": "team",
+      "probabilityPositiveEv": 0.067544,
+      "samples": 104,
+      "source": "sportsgambler_wnba",
+      "sourceKey": "sportsgambler_wnba",
+      "sport": "wnba",
+      "wins": 47
+    },
+    {
+      "alpha": -0.073685,
+      "candidatesToday": 0,
+      "distinctDates": 28,
+      "evidenceQualified": false,
+      "flatNetUnits": -14.0257,
+      "flatRoi": -0.237724,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 28,
+          "passed": true,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.237724,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.067107,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 59,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 1,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 35,
+      "mode": "player",
+      "probabilityPositiveEv": 0.067107,
+      "samples": 59,
+      "source": "wnba_player_props",
+      "sourceKey": "wnba_player_props",
+      "sport": "wnba",
+      "wins": 24
+    },
+    {
+      "alpha": -0.059745,
+      "candidatesToday": 0,
+      "distinctDates": 51,
+      "evidenceQualified": false,
+      "flatNetUnits": -18.799,
+      "flatRoi": -0.131462,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 51,
+          "passed": true,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.131462,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.052046,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 143,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 1,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 69,
+      "mode": "team",
+      "probabilityPositiveEv": 0.052046,
+      "samples": 143,
+      "source": "scores24_wnba",
+      "sourceKey": "scores24_wnba",
+      "sport": "wnba",
+      "wins": 74
+    },
+    {
+      "alpha": -0.072165,
+      "candidatesToday": 0,
+      "distinctDates": 57,
+      "evidenceQualified": false,
+      "flatNetUnits": -20.1066,
+      "flatRoi": -0.193333,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 57,
+          "passed": true,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.193333,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.037744,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 104,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 1,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 56,
+      "mode": "team",
+      "probabilityPositiveEv": 0.037744,
+      "samples": 104,
+      "source": "sportytrader_wnba",
+      "sourceKey": "sportytrader_wnba",
+      "sport": "wnba",
+      "wins": 48
+    },
+    {
+      "alpha": 0.014772,
+      "candidatesToday": 0,
+      "distinctDates": 3,
+      "evidenceQualified": false,
+      "flatNetUnits": -1.3344,
+      "flatRoi": -0.058017,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 3,
+          "passed": false,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.058017,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.600428,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 23,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 0,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 13,
+      "mode": "player",
+      "probabilityPositiveEv": 0.600428,
+      "samples": 23,
+      "source": "mlb_player_props_hot_l10",
+      "sourceKey": "mlb_player_props_hot_l10",
+      "sport": "mlb",
+      "wins": 10
+    },
+    {
+      "alpha": -0.004236,
+      "candidatesToday": 0,
+      "distinctDates": 5,
+      "evidenceQualified": false,
+      "flatNetUnits": -0.3649,
+      "flatRoi": -0.018247,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 5,
+          "passed": false,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.018247,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.475033,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 20,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 0,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 9,
+      "mode": "team",
+      "probabilityPositiveEv": 0.475033,
+      "samples": 20,
+      "source": "nba_summer",
+      "sourceKey": "nba_summer",
+      "sport": "nba summer",
+      "wins": 11
+    },
+    {
+      "alpha": -0.007823,
+      "candidatesToday": 0,
+      "distinctDates": 8,
+      "evidenceQualified": false,
+      "flatNetUnits": -1.2252,
+      "flatRoi": -0.136133,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 8,
+          "passed": false,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.136133,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.454428,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 9,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 0,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 5,
+      "mode": "team",
+      "probabilityPositiveEv": 0.454428,
+      "samples": 9,
+      "source": "sportytrader_fifa_world_cup",
+      "sourceKey": "sportytrader_fifa_world_cup",
+      "sport": "fifa wc",
+      "wins": 4
+    },
+    {
+      "alpha": -0.011158,
+      "candidatesToday": 0,
+      "distinctDates": 3,
+      "evidenceQualified": false,
+      "flatNetUnits": -3.6469,
+      "flatRoi": -0.125756,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 3,
+          "passed": false,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.125756,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.424659,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 29,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 0,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 17,
+      "mode": "player",
+      "probabilityPositiveEv": 0.424659,
+      "samples": 29,
+      "source": "mlb_player_props_all_time",
+      "sourceKey": "mlb_player_props_all_time",
+      "sport": "mlb",
+      "wins": 12
+    },
+    {
+      "alpha": -0.019731,
+      "candidatesToday": 0,
+      "distinctDates": 3,
+      "evidenceQualified": false,
+      "flatNetUnits": -2.2725,
+      "flatRoi": -0.227254,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 3,
+          "passed": false,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.227254,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.386077,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 10,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 0,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 6,
+      "mode": "player",
+      "probabilityPositiveEv": 0.386077,
+      "samples": 10,
+      "source": "wnba_player_props_hot_l10",
+      "sourceKey": "wnba_player_props_hot_l10",
+      "sport": "wnba",
+      "wins": 4
+    },
+    {
+      "alpha": -0.020063,
+      "candidatesToday": 0,
+      "distinctDates": 2,
+      "evidenceQualified": false,
+      "flatNetUnits": -2.0,
+      "flatRoi": -1.0,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 2,
+          "passed": false,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -1.0,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.376299,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 2,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 0,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 2,
+      "mode": "player",
+      "probabilityPositiveEv": 0.376299,
+      "samples": 2,
+      "source": "sportytrader_mlb",
+      "sourceKey": "sportytrader_mlb",
+      "sport": "mlb",
+      "wins": 0
+    },
+    {
+      "alpha": -0.026892,
+      "candidatesToday": 0,
+      "distinctDates": 5,
+      "evidenceQualified": false,
+      "flatNetUnits": -4.5,
+      "flatRoi": -0.5625,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 5,
+          "passed": false,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.5625,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.302194,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 8,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 0,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 7,
+      "mode": "team",
+      "probabilityPositiveEv": 0.302194,
+      "samples": 8,
+      "source": "forebet_mls",
+      "sourceKey": "forebet_mls",
+      "sport": "mls",
+      "wins": 1
+    },
+    {
+      "alpha": -0.037797,
+      "candidatesToday": 0,
+      "distinctDates": 3,
+      "evidenceQualified": false,
+      "flatNetUnits": -3.7927,
+      "flatRoi": -0.210707,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 3,
+          "passed": false,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.210707,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.285633,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 18,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 0,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 11,
+      "mode": "player",
+      "probabilityPositiveEv": 0.285633,
+      "samples": 18,
+      "source": "wnba_player_props_matchup_h2h",
+      "sourceKey": "wnba_player_props_matchup_h2h",
+      "sport": "wnba",
+      "wins": 7
+    },
+    {
+      "alpha": -0.041322,
+      "candidatesToday": 0,
+      "distinctDates": 12,
+      "evidenceQualified": false,
+      "flatNetUnits": -7.8289,
+      "flatRoi": -0.30111,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 12,
+          "passed": false,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.30111,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.233276,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 26,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 0,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 17,
+      "mode": "team",
+      "probabilityPositiveEv": 0.233276,
+      "samples": 26,
+      "source": "forebet_mlb",
+      "sourceKey": "forebet_mlb",
+      "sport": "mlb",
+      "wins": 9
+    },
+    {
+      "alpha": -0.049697,
+      "candidatesToday": 0,
+      "distinctDates": 3,
+      "evidenceQualified": false,
+      "flatNetUnits": -5.5895,
+      "flatRoi": -0.429962,
+      "gates": {
+        "distinctPriorDates": {
+          "actual": 3,
+          "passed": false,
+          "required": 15
+        },
+        "positiveFlatRoi": {
+          "actual": -0.429962,
+          "passed": false,
+          "required": 0.0
+        },
+        "probabilityPositiveEv": {
+          "actual": 0.219035,
+          "passed": false,
+          "required": 0.7
+        },
+        "sourceSamples": {
+          "actual": 13,
+          "passed": false,
+          "required": 150
+        },
+        "stableChronologicalHalves": {
+          "actual": false,
+          "passed": false,
+          "required": true
+        }
+      },
+      "gatesPassed": 0,
+      "gatesTotal": 5,
+      "liveToday": 0,
+      "losses": 9,
+      "mode": "player",
+      "probabilityPositiveEv": 0.219035,
+      "samples": 13,
+      "source": "wnba_player_props_all_time",
+      "sourceKey": "wnba_player_props_all_time",
+      "sport": "wnba",
+      "wins": 4
+    }
+  ],
+  "summary": {
+    "avoid": 3,
+    "candidateCount": 6,
+    "candidatesEvaluated": 6,
+    "deduplicatedPicks": 0,
+    "edgeQualified": 0,
+    "evidenceRows": 3230,
+    "inputPicks": 6,
+    "livePortfolioCandidates": 0,
+    "liveQualified": 0,
+    "liveRecord": {
+      "avgClv": null,
+      "clvCount": 0,
+      "losses": 0,
+      "netUnits": 0.0,
+      "pending": 0,
+      "pushes": 0,
+      "roi": null,
+      "settled": 0,
+      "stakedUnits": 0.0,
+      "wins": 0
+    },
+    "liveRecordToDate": {
+      "avgClv": 0.020476,
+      "clvCount": 81,
+      "losses": 31,
+      "netUnits": -5.5885,
+      "pending": 5,
+      "pushes": 1,
+      "roi": -0.122824,
+      "settled": 84,
+      "sinceDate": "2026-07-11",
+      "stakedUnits": 45.5,
+      "throughDate": "2026-11-29",
+      "wins": 53
+    },
+    "modes": {
+      "player": {
+        "avoid": 0,
+        "candidateCount": 0,
+        "candidates": 0,
+        "candidatesEvaluated": 0,
+        "edgeQualified": 0,
+        "evidenceRows": 600,
+        "liveQualified": 0,
+        "observedPriceCandidates": 0,
+        "portfolioCandidates": 0,
+        "researchQualified": 0,
+        "selected": 0,
+        "shadowQualified": 0,
+        "valueQualified": 0,
+        "watchlist": 0
+      },
+      "team": {
+        "avoid": 3,
+        "candidateCount": 6,
+        "candidates": 6,
+        "candidatesEvaluated": 6,
+        "edgeQualified": 0,
+        "evidenceRows": 2630,
+        "liveQualified": 0,
+        "observedPriceCandidates": 6,
+        "portfolioCandidates": 0,
+        "researchQualified": 0,
+        "selected": 0,
+        "shadowQualified": 0,
+        "valueQualified": 0,
+        "watchlist": 3
+      }
+    },
+    "observedPriceCandidates": 6,
+    "portfolioCandidates": 0,
+    "researchQualified": 0,
+    "researchRecord": {
+      "avgClv": null,
+      "clvCount": 0,
+      "losses": 0,
+      "netUnits": 0.0,
+      "pending": 0,
+      "pushes": 0,
+      "roi": null,
+      "settled": 0,
+      "stakedUnits": 0.0,
+      "wins": 0
+    },
+    "researchShortlist": 3,
+    "researchShortlistProps": 0,
+    "selected": 0,
+    "shadowPortfolioCandidates": 0,
+    "shadowQualified": 0,
+    "shadowRecord": {
+      "avgClv": null,
+      "clvCount": 0,
+      "losses": 0,
+      "netUnits": 0.0,
+      "pending": 0,
+      "pushes": 0,
+      "roi": null,
+      "settled": 0,
+      "stakedUnits": 0.0,
+      "wins": 0
+    },
+    "sourcesTracked": 36,
+    "valueQualified": 0,
+    "watchlist": 3
+  }
+}
