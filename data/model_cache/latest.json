@@ -19,12 +19,12 @@
   },
   "date": "2026-12-02",
   "errors": [],
-  "externalFeedsUpdatedAt": "2026-12-02T11:21:48.412156Z",
+  "externalFeedsUpdatedAt": "2026-12-02T11:33:51.039402Z",
   "external_feed_errors": [
     "forebet_mls: ForebetMLS: listing fetch blocked by Cloudflare",
-    "tennistonic_tennis: TennisTonic incomplete 2026-12-02 slate (blocked or failed requests): 0 verified pick(s) of 16 official matchup(s).",
     "forebet_nhl: ForebetNHL: listing fetch blocked by Cloudflare",
-    "forebet_nba: ForebetNBA: listing fetch blocked by Cloudflare"
+    "forebet_nba: ForebetNBA: listing fetch blocked by Cloudflare",
+    "tennistonic_tennis: TennisTonic incomplete 2026-12-02 slate (blocked or failed requests): 0 verified pick(s) of 16 official matchup(s)."
   ],
   "external_feeds": {
     "forebet_cfb": {
@@ -82,10 +82,11 @@
       "updatedAt": "2026-12-02T11:21:48.412156Z"
     },
     "forebet_mls": {
-      "date": "2026-12-01",
-      "generatedAt": "2026-12-02T00:49:30.039685Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-02T11:21:48.412156Z",
+      "date": "2026-12-02",
+      "error": "ForebetMLS: listing fetch blocked by Cloudflare",
+      "generatedAt": "2026-12-02T11:33:51.039402Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-02T11:33:51.039402Z",
       "lastAttemptDate": "2026-12-02",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
@@ -104,32 +105,41 @@
         "officialMatchups": 8
       },
       "lastError": "ForebetMLS: listing fetch blocked by Cloudflare",
-      "lastSuccessAt": "2026-12-02T00:49:30.039685Z",
       "meta": {
-        "attemptedUrls": 0,
-        "blockedUrls": 0,
-        "date": "2026-12-01",
-        "expectedMatchups": 0,
+        "attemptedUrls": 1,
+        "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
+        "blockedUrls": 1,
+        "date": "2026-12-02",
+        "expectedMatchups": 8,
         "feed": "forebet_mls",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
-        "missingMatchups": [],
-        "officialMatchups": 0,
+        "missingMatchups": [
+          "Philadelphia Union @ New England Revolution",
+          "Columbus Crew @ Inter Miami CF",
+          "Charlotte FC @ Chicago Fire FC",
+          "Portland Timbers @ FC Dallas",
+          "FC Cincinnati @ Nashville SC",
+          "LAFC @ St. Louis CITY SC",
+          "Real Salt Lake @ Vancouver Whitecaps",
+          "Houston Dynamo FC @ San Jose Earthquakes"
+        ],
+        "officialMatchups": 8,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-02T00:49:30.039685Z"
+        "updatedAt": "2026-12-02T11:33:51.039402Z"
       },
-      "note": "ForebetMLS has no official 2026-12-01 matchups.",
+      "note": "Scheduled forebet_mls refresh returned 0 pick(s).",
       "ok": false,
       "picks": [],
       "refreshStatus": "error",
-      "updatedAt": "2026-12-02T00:49:30.039685Z"
+      "updatedAt": "2026-12-02T11:33:51.039402Z"
     },
     "forebet_nba": {
       "date": "2026-12-01",
       "generatedAt": "2026-12-02T00:50:02.485639Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-02T11:21:48.412156Z",
+      "lastAttemptAt": "2026-12-02T11:33:51.039402Z",
       "lastAttemptDate": "2026-12-02",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
@@ -414,7 +424,7 @@
       "date": "2026-12-01",
       "generatedAt": "2026-12-02T00:49:49.116563Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-02T11:21:48.412156Z",
+      "lastAttemptAt": "2026-12-02T11:33:51.039402Z",
       "lastAttemptDate": "2026-12-02",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
@@ -2037,10 +2047,11 @@
     "updatedAt": "2026-12-02T11:21:48.412156Z"
   },
   "forebet_mls": {
-    "date": "2026-12-01",
-    "generatedAt": "2026-12-02T00:49:30.039685Z",
-    "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-02T11:21:48.412156Z",
+    "date": "2026-12-02",
+    "error": "ForebetMLS: listing fetch blocked by Cloudflare",
+    "generatedAt": "2026-12-02T11:33:51.039402Z",
+    "generatedBy": "github-actions:external-feed-refresh",
+    "lastAttemptAt": "2026-12-02T11:33:51.039402Z",
     "lastAttemptDate": "2026-12-02",
     "lastAttemptMeta": {
       "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
@@ -2059,32 +2070,41 @@
       "officialMatchups": 8
     },
     "lastError": "ForebetMLS: listing fetch blocked by Cloudflare",
-    "lastSuccessAt": "2026-12-02T00:49:30.039685Z",
     "meta": {
-      "attemptedUrls": 0,
-      "blockedUrls": 0,
-      "date": "2026-12-01",
-      "expectedMatchups": 0,
+      "attemptedUrls": 1,
+      "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
+      "blockedUrls": 1,
+      "date": "2026-12-02",
+      "expectedMatchups": 8,
       "feed": "forebet_mls",
-      "from": "local",
-      "leagues": "mlb,wnba,mls,cfb,nfl",
+      "from": "github-actions",
+      "leagues": "nba,mlb,wnba,cfb,nfl",
       "matchedPicks": 0,
-      "missingMatchups": [],
-      "officialMatchups": 0,
+      "missingMatchups": [
+        "Philadelphia Union @ New England Revolution",
+        "Columbus Crew @ Inter Miami CF",
+        "Charlotte FC @ Chicago Fire FC",
+        "Portland Timbers @ FC Dallas",
+        "FC Cincinnati @ Nashville SC",
+        "LAFC @ St. Louis CITY SC",
+        "Real Salt Lake @ Vancouver Whitecaps",
+        "Houston Dynamo FC @ San Jose Earthquakes"
+      ],
+      "officialMatchups": 8,
       "unpublishedMatchups": [],
-      "updatedAt": "2026-12-02T00:49:30.039685Z"
+      "updatedAt": "2026-12-02T11:33:51.039402Z"
     },
-    "note": "ForebetMLS has no official 2026-12-01 matchups.",
+    "note": "Scheduled forebet_mls refresh returned 0 pick(s).",
     "ok": false,
     "picks": [],
     "refreshStatus": "error",
-    "updatedAt": "2026-12-02T00:49:30.039685Z"
+    "updatedAt": "2026-12-02T11:33:51.039402Z"
   },
   "forebet_nba": {
     "date": "2026-12-01",
     "generatedAt": "2026-12-02T00:50:02.485639Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-02T11:21:48.412156Z",
+    "lastAttemptAt": "2026-12-02T11:33:51.039402Z",
     "lastAttemptDate": "2026-12-02",
     "lastAttemptMeta": {
       "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
@@ -2127,15 +2147,6 @@
     "picks": [
       {
         "away_team": "Indiana Pacers",
-        "calibrated_probability": 0.625491,
-        "calibration": {
-          "applied": true,
-          "bootstrap": false,
-          "key": "global",
-          "probability_delta": -0.074509,
-          "samples": 996,
-          "version": "cal-v2-8905-2026-11-25"
-        },
         "date": "2026-12-01",
         "decision": "PASS",
         "edge": null,
@@ -2175,10 +2186,7 @@
           "tip": "Cleveland Cavaliers ML",
           "units": 0
         },
-        "probability": 0.6255,
-        "raw_decision": "PASS",
-        "raw_probability": 0.7,
-        "raw_units": 0.0,
+        "probability": 0.7,
         "scraped_tip_demoted": true,
         "source": "ForebetNBA",
         "source_decision": "BET",
@@ -2187,19 +2195,10 @@
         "sport": "NBA",
         "start_time": "2026-12-02T00:00Z",
         "tip": "Cleveland Cavaliers ML",
-        "units": 0.0
+        "units": 0
       },
       {
         "away_team": "Memphis Grizzlies",
-        "calibrated_probability": 0.491889,
-        "calibration": {
-          "applied": true,
-          "bootstrap": false,
-          "key": "global",
-          "probability_delta": -0.038111,
-          "samples": 996,
-          "version": "cal-v2-8905-2026-11-25"
-        },
         "date": "2026-12-01",
         "decision": "PASS",
         "edge": null,
@@ -2239,10 +2238,7 @@
           "tip": "Memphis Grizzlies ML",
           "units": 0
         },
-        "probability": 0.4919,
-        "raw_decision": "PASS",
-        "raw_probability": 0.53,
-        "raw_units": 0.0,
+        "probability": 0.53,
         "scraped_tip_demoted": true,
         "source": "ForebetNBA",
         "source_decision": "BET",
@@ -2251,19 +2247,10 @@
         "sport": "NBA",
         "start_time": "2026-12-02T00:00Z",
         "tip": "Memphis Grizzlies ML",
-        "units": 0.0
+        "units": 0
       },
       {
         "away_team": "Atlanta Hawks",
-        "calibrated_probability": 0.514575,
-        "calibration": {
-          "applied": true,
-          "bootstrap": false,
-          "key": "global",
-          "probability_delta": -0.045425,
-          "samples": 996,
-          "version": "cal-v2-8905-2026-11-25"
-        },
         "date": "2026-12-01",
         "decision": "PASS",
         "edge": null,
@@ -2303,10 +2290,7 @@
           "tip": "Atlanta Hawks ML",
           "units": 0
         },
-        "probability": 0.5146,
-        "raw_decision": "PASS",
-        "raw_probability": 0.56,
-        "raw_units": 0.0,
+        "probability": 0.56,
         "scraped_tip_demoted": true,
         "source": "ForebetNBA",
         "source_decision": "BET",
@@ -2315,19 +2299,10 @@
         "sport": "NBA",
         "start_time": "2026-12-02T00:30Z",
         "tip": "Atlanta Hawks ML",
-        "units": 0.0
+        "units": 0
       },
       {
         "away_team": "New York Knicks",
-        "calibrated_probability": 0.522194,
-        "calibration": {
-          "applied": true,
-          "bootstrap": false,
-          "key": "global",
-          "probability_delta": -0.047806,
-          "samples": 996,
-          "version": "cal-v2-8905-2026-11-25"
-        },
         "date": "2026-12-01",
         "decision": "PASS",
         "edge": null,
@@ -2367,10 +2342,7 @@
           "tip": "New York Knicks ML",
           "units": 0
         },
-        "probability": 0.5222,
-        "raw_decision": "PASS",
-        "raw_probability": 0.57,
-        "raw_units": 0.0,
+        "probability": 0.57,
         "scraped_tip_demoted": true,
         "source": "ForebetNBA",
         "source_decision": "BET",
@@ -2379,19 +2351,10 @@
         "sport": "NBA",
         "start_time": "2026-12-02T01:00Z",
         "tip": "New York Knicks ML",
-        "units": 0.0
+        "units": 0
       },
       {
         "away_team": "Toronto Raptors",
-        "calibrated_probability": 0.659693,
-        "calibration": {
-          "applied": true,
-          "bootstrap": false,
-          "key": "global",
-          "probability_delta": -0.080307,
-          "samples": 996,
-          "version": "cal-v2-8905-2026-11-25"
-        },
         "date": "2026-12-01",
         "decision": "PASS",
         "edge": null,
@@ -2431,10 +2394,7 @@
           "tip": "Houston Rockets ML",
           "units": 0
         },
-        "probability": 0.6597,
-        "raw_decision": "PASS",
-        "raw_probability": 0.74,
-        "raw_units": 0.0,
+        "probability": 0.74,
         "scraped_tip_demoted": true,
         "source": "ForebetNBA",
         "source_decision": "BET",
@@ -2443,19 +2403,10 @@
         "sport": "NBA",
         "start_time": "2026-12-02T01:30Z",
         "tip": "Houston Rockets ML",
-        "units": 0.0
+        "units": 0
       },
       {
         "away_team": "LA Clippers",
-        "calibrated_probability": 0.568715,
-        "calibration": {
-          "applied": true,
-          "bootstrap": false,
-          "key": "global",
-          "probability_delta": -0.061285,
-          "samples": 996,
-          "version": "cal-v2-8905-2026-11-25"
-        },
         "date": "2026-12-01",
         "decision": "PASS",
         "edge": null,
@@ -2495,10 +2446,7 @@
           "tip": "Phoenix Suns ML",
           "units": 0
         },
-        "probability": 0.5687,
-        "raw_decision": "PASS",
-        "raw_probability": 0.63,
-        "raw_units": 0.0,
+        "probability": 0.63,
         "scraped_tip_demoted": true,
         "source": "ForebetNBA",
         "source_decision": "BET",
@@ -2507,19 +2455,10 @@
         "sport": "NBA",
         "start_time": "2026-12-02T02:00Z",
         "tip": "Phoenix Suns ML",
-        "units": 0.0
+        "units": 0
       },
       {
         "away_team": "Utah Jazz",
-        "calibrated_probability": 0.659693,
-        "calibration": {
-          "applied": true,
-          "bootstrap": false,
-          "key": "global",
-          "probability_delta": -0.080307,
-          "samples": 996,
-          "version": "cal-v2-8905-2026-11-25"
-        },
         "date": "2026-12-01",
         "decision": "PASS",
         "edge": null,
@@ -2559,10 +2498,7 @@
           "tip": "Golden State Warriors ML",
           "units": 0
         },
-        "probability": 0.6597,
-        "raw_decision": "PASS",
-        "raw_probability": 0.74,
-        "raw_units": 0.0,
+        "probability": 0.74,
         "scraped_tip_demoted": true,
         "source": "ForebetNBA",
         "source_decision": "BET",
@@ -2571,19 +2507,10 @@
         "sport": "NBA",
         "start_time": "2026-12-02T03:00Z",
         "tip": "Golden State Warriors ML",
-        "units": 0.0
+        "units": 0
       },
       {
         "away_team": "Minnesota Timberwolves",
-        "calibrated_probability": 0.553033,
-        "calibration": {
-          "applied": true,
-          "bootstrap": false,
-          "key": "global",
-          "probability_delta": -0.056967,
-          "samples": 996,
-          "version": "cal-v2-8905-2026-11-25"
-        },
         "date": "2026-12-01",
         "decision": "PASS",
         "edge": null,
@@ -2623,10 +2550,7 @@
           "tip": "Minnesota Timberwolves ML",
           "units": 0
         },
-        "probability": 0.553,
-        "raw_decision": "PASS",
-        "raw_probability": 0.61,
-        "raw_units": 0.0,
+        "probability": 0.61,
         "scraped_tip_demoted": true,
         "source": "ForebetNBA",
         "source_decision": "BET",
@@ -2635,7 +2559,7 @@
         "sport": "NBA",
         "start_time": "2026-12-02T04:00Z",
         "tip": "Minnesota Timberwolves ML",
-        "units": 0.0
+        "units": 0
       }
     ],
     "refreshStatus": "error",
@@ -2673,7 +2597,7 @@
     "date": "2026-12-01",
     "generatedAt": "2026-12-02T00:49:49.116563Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-02T11:21:48.412156Z",
+    "lastAttemptAt": "2026-12-02T11:33:51.039402Z",
     "lastAttemptDate": "2026-12-02",
     "lastAttemptMeta": {
       "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
@@ -4580,10 +4504,11 @@
       "updatedAt": "2026-12-02T11:21:48.412156Z"
     },
     "forebet_mls": {
-      "date": "2026-12-01",
-      "generatedAt": "2026-12-02T00:49:30.039685Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-02T11:21:48.412156Z",
+      "date": "2026-12-02",
+      "error": "ForebetMLS: listing fetch blocked by Cloudflare",
+      "generatedAt": "2026-12-02T11:33:51.039402Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-02T11:33:51.039402Z",
       "lastAttemptDate": "2026-12-02",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
@@ -4602,32 +4527,41 @@
         "officialMatchups": 8
       },
       "lastError": "ForebetMLS: listing fetch blocked by Cloudflare",
-      "lastSuccessAt": "2026-12-02T00:49:30.039685Z",
       "meta": {
-        "attemptedUrls": 0,
-        "blockedUrls": 0,
-        "date": "2026-12-01",
-        "expectedMatchups": 0,
+        "attemptedUrls": 1,
+        "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
+        "blockedUrls": 1,
+        "date": "2026-12-02",
+        "expectedMatchups": 8,
         "feed": "forebet_mls",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
-        "missingMatchups": [],
-        "officialMatchups": 0,
+        "missingMatchups": [
+          "Philadelphia Union @ New England Revolution",
+          "Columbus Crew @ Inter Miami CF",
+          "Charlotte FC @ Chicago Fire FC",
+          "Portland Timbers @ FC Dallas",
+          "FC Cincinnati @ Nashville SC",
+          "LAFC @ St. Louis CITY SC",
+          "Real Salt Lake @ Vancouver Whitecaps",
+          "Houston Dynamo FC @ San Jose Earthquakes"
+        ],
+        "officialMatchups": 8,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-02T00:49:30.039685Z"
+        "updatedAt": "2026-12-02T11:33:51.039402Z"
       },
-      "note": "ForebetMLS has no official 2026-12-01 matchups.",
+      "note": "Scheduled forebet_mls refresh returned 0 pick(s).",
       "ok": false,
       "picks": [],
       "refreshStatus": "error",
-      "updatedAt": "2026-12-02T00:49:30.039685Z"
+      "updatedAt": "2026-12-02T11:33:51.039402Z"
     },
     "forebet_nba": {
       "date": "2026-12-01",
       "generatedAt": "2026-12-02T00:50:02.485639Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-02T11:21:48.412156Z",
+      "lastAttemptAt": "2026-12-02T11:33:51.039402Z",
       "lastAttemptDate": "2026-12-02",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
@@ -5216,7 +5150,7 @@
       "date": "2026-12-01",
       "generatedAt": "2026-12-02T00:49:49.116563Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-02T11:21:48.412156Z",
+      "lastAttemptAt": "2026-12-02T11:33:51.039402Z",
       "lastAttemptDate": "2026-12-02",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
@@ -38367,7 +38301,7 @@
     "standings_date": "2026-04-17",
     "team_totals_without_mean": 0
   },
-  "publishedAt": "2026-12-02T11:22:15.231971Z",
+  "publishedAt": "2026-12-02T11:33:52.308320Z",
   "sportsgambler_cfb": {
     "date": "2026-12-02",
     "errors": [],
@@ -39049,7 +38983,7 @@
     "refreshStatus": "error",
     "updatedAt": "2026-12-02T00:51:48.255246Z"
   },
-  "updatedAt": "2026-12-02T11:21:48.412156Z",
+  "updatedAt": "2026-12-02T11:33:51.039402Z",
   "wnba": {
     "date": "2026-12-02",
     "note": "No WNBA picks today \u2014 off-season or no edge found.",
