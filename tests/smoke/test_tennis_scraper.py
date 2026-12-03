@@ -599,3 +599,20 @@ def _slate(board):
                 if m:
                     matches.append(m)
     return matches, True
+
+
+def test_rescheduled_certified_match_requires_unique_tour_tournament_round(monkeypatch):
+    import scripts.scrapers.tennis_scraper as scraper
+
+    match = {"away": "Player One", "home": "Player Two", "tournament": "Tour Open", "round_display": "Round 1",
+             "status": "STATUS_FINAL", "winner": "Player Two", "league": "wta", "start_time": "2026-09-22T10:00Z"}
+    matches = {"2026-09-22": [match]}
+    monkeypatch.setattr(scraper, "espn_tennis_matches", lambda day, **kw: (matches.get(day, []), True))
+    pick = {"id": "1", "date": "2026-09-21", "away_team": "Player One", "home_team": "Player Two",
+            "tournament": "Tour Open", "round": "Round 1", "espn_league": "wta", "selected_player": "Player Two"}
+    grade = lambda row: scraper.grade_tennis_picks([row], allow_rescheduled=True)["1"]["result"]
+    assert grade(pick) == "win"
+    assert grade({**pick, "round": "Final"}) == "pending"
+    assert grade({**pick, "selected_player": "Third Player"}) == "pending"
+    matches["2026-09-23"] = [match]
+    assert grade(pick) == "pending"

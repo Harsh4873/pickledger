@@ -296,3 +296,25 @@ def test_history_freshness_compares_instants_and_uses_parseable_headers():
         "updated_at": "invalid", "generated_at": "2026-09-29T08:00:00-05:00",
         "records": [{"date": "2026-09-30"}],
     }, ("date",)) == "2026-09-29T13:00:00Z"
+
+
+def test_football_baseline_matches_final_stat_and_preserves_zero_stake(tmp_path):
+    snapshots = tmp_path / "snapshots" / "2026-09-24"
+    snapshots.mkdir(parents=True)
+    pick = {
+        "id": "prop-1", "sport": "NFL", "date": "2026-09-24", "game_id": "123", "player_id": "42",
+        "start_time": "2026-09-24T22:00:00Z", "stat_key": "receiving_yards", "selection": "Over",
+        "line": 5.5, "probability": 0.60, "projection": 7.3, "market_over_odds": -110,
+        "market_under_odds": -110, "market_priced": True, "pricing_type": "market", "odds": -110,
+        "market_retrieved_at": "2026-09-24T19:00:00Z", "decision": "PASS", "units": 0,
+        "baseline_only": True, "model_version": "baseline-v1",
+    }
+    payload = {"generatedAt": "2026-09-24T20:00:00Z", "models": {"nfl_player_props": {"picks": [pick]}}}
+    (snapshots / "first.json").write_text(json.dumps(payload))
+    boxes = {"NFL": {"123": {"start_time": pick["start_time"], "players": {"42": {"receiving_yards": 3}}}}}
+    report = build_scorecard({"records": []}, {}, tmp_path / "snapshots", football_boxes=boxes)
+    card = next(c for c in report["forward_scorecards"] if c["model_key"] == "nfl_player_props")
+    assert card["result_counts"] == {"loss": 1}
+    assert card["projection_mae"] == 4.3
+    assert card["market_comparison"]["observed_no_vig"]["brier"] == 0.25
+    assert card["priced_settled_bets"] == 0

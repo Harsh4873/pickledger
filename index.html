@@ -156,6 +156,7 @@
       <div class="panel home-feed-panel">
         <div id="pick-feed" class="pick-feed"></div>
       </div>
+      <section id="simulator-research" class="research-board" aria-label="Simulator research"></section>
       <section id="research-board" class="research-board" aria-label="Published research forecasts"></section>
     </div>
   </div>
@@ -174,6 +175,19 @@
 
   <!-- RANKINGS TAB -->
   <div id="tab-rankings" class="tab-content">
+    <details class="method-note backtest-panel" id="model-backtests">
+      <summary>Model backtests</summary>
+      <p>Lower Brier scores mean more accurate probabilities. Each row compares the native model, the market after removing the bookmaker margin, and a challenger fitted on earlier results. Paper picks risk one unit when the challenger’s probability beats the break-even probability at the recorded odds.</p>
+      <p id="backtest-status" role="status"></p>
+      <div class="backtest-scroll" id="backtest-results"></div>
+      <p><a href="./data/backtests/walk_forward.json">Download scores by model version</a></p>
+    </details>
+    <details class="method-note backtest-panel" id="forecast-grades">
+      <summary>Forecast grades and projection errors</summary>
+      <p>Each record follows frozen pregame forecasts by market. Average absolute error uses that market’s units, such as yards for passing yards and catches for receptions.</p>
+      <p id="grade-status" role="status"></p>
+      <div class="backtest-scroll" id="grade-results"></div>
+    </details>
     <div class="section-title clean-title">Overall Stats</div>
     <div class="stats-grid">
       <div class="stat-box"><div class="stat-box-val" id="stat-picks">0</div><div class="stat-box-label">TOTAL PICKS</div></div>

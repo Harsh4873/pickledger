@@ -12,6 +12,8 @@ PickLedger is a public, automated sports-pick viewer deployed on GitHub Pages. T
 | Rankings | Calculated in the browser from committed, graded JSON |
 | Background grading | `.github/workflows/auto-grade.yml` + `scripts/auto_grade_picks.py` |
 | Certified team-model evidence | Daily shards and index in `data/calibration/team_prop_pregame_ledger/` |
+| Model backtests | Rankings → Model backtests, generated from `data/backtests/walk_forward.json` |
+| Simulator research | Frozen offers and source settlements in `data/simulator_research/ledger.json` |
 | Live refresh | Client-side ESPN scoreboard grading, stored locally until Actions commits an authoritative grade |
 
 ## Published Picks and Research
@@ -65,4 +67,6 @@ The frontend bundle is written to `dist/`. GitHub Pages copies the committed `da
 - `data/model_cache/index.json` is the frontend manifest for dated cache files.
 - Cache merge scripts preserve committed grades and start times when a model/feed refresh replaces a bucket.
 - `python3 scripts/team_prop_model_evaluator.py` reports certified, versioned model metrics without reading mutable cache history.
+- `python3 scripts/walk_forward_backtest.py` evaluates native full-game forecasts using the earliest eligible pregame offer for each model, event and market. For each UTC publication day it fits a blend with the no-vig market price using only earlier days with outcomes already observed. The report includes the held-out probability scores, support by fitted version, and a one-unit paper record at the captured odds. Auto-Grade Picks refreshes it after grading.
+- Simulator Research imports NBA and NFL spreads and NBA props from the upstream dated ledger. Home shows original grades and source returns, with separate records for pregame source publications, reconstructed picks and picks observed by PickLedger before the game. These rows have zero PickLedger stake. The importer resumes from its recorded upstream revision.
 - Do not add AI co-author or AI-generated taglines to commits.

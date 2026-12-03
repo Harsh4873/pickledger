@@ -1,0 +1,48 @@
+name: Simulator Research
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: simulator-research
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            scripts
+            data/simulator_research
+
+      - name: Fetch Simulator publication history
+        run: git clone --quiet --filter=blob:none --no-checkout --single-branch --branch main https://github.com/Harsh4873/simulator.git "$RUNNER_TEMP/simulator"
+
+      - name: Sync posted picks and settlements
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "$GITHUB_ACTOR"
+          git config user.email "${GITHUB_ACTOR_ID}+${GITHUB_ACTOR}@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            git fetch --quiet origin main
+            git reset --hard origin/main
+            python3 scripts/sync_simulator_research.py --repo "$RUNNER_TEMP/simulator" --ref HEAD
+            git add data/simulator_research/ledger.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "chore(research): sync Simulator picks and results"
+            if git push origin HEAD:main; then
+              gh workflow run deploy-pages.yml --ref main
+              exit 0
+            fi
+          done
+          exit 1

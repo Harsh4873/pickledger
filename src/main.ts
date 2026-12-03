@@ -1,4 +1,6 @@
 import { fetchJsonWithTimeout } from './http';
+import { simulatorRecord, simulatorSport, type SimulatorLedger, type SimulatorPick } from './simulator-research';
+import { initModelBacktests } from './backtests';
 import { initMobileMode, initPickMode, initSettingsUI, initTheme, type PickMode } from './settings';
 import {
   getAllPicks,
@@ -994,13 +996,16 @@ function renderFilters(): void {
   const container = document.getElementById('filter-bar');
   if (!container) return;
   const picks = [...getAllPicks(), ...(activePickMode === 'team' ? getResearchPicks() : [])];
+  const simulator = simulatorModePicks();
   const available = [...new Set([
+    ...(simulator.length ? ['Simulator'] : []),
+    ...simulator.map(simulatorSport),
     ...picks.map(pick => pick.sport),
     ...picks.map(sourceName),
   ])];
   const extraFilters = available.filter(filter => !PRIMARY_FILTERS.includes(filter)).sort((a, b) => a.localeCompare(b));
   const filterButton = (filter: string): string => (
-    `<button type="button" class="filter-btn ${filterActive(filter) ? 'active' : ''}" data-filter="${escapeHtml(filter)}" aria-pressed="${filterActive(filter)}"${filter === 'CFB' ? ' title="College football"' : ''}>${escapeHtml(filterLabel(filter))}<span class="board-filter-count">${picks.filter(pick => pickDateKey(pick) === selectedDate && (filter === 'ALL' || pick.sport === filter || sourceName(pick) === filter)).length}</span></button>`
+    `<button type="button" class="filter-btn ${filterActive(filter) ? 'active' : ''}" data-filter="${escapeHtml(filter)}" aria-pressed="${filterActive(filter)}"${filter === 'CFB' ? ' title="College football"' : ''}>${escapeHtml(filterLabel(filter))}<span class="board-filter-count">${picks.filter(pick => pickDateKey(pick) === selectedDate && (filter === 'ALL' || pick.sport === filter || sourceName(pick) === filter)).length + simulator.filter(pick => pick.date === selectedDate && (filter === 'ALL' || filter === 'Simulator' || simulatorSport(pick) === filter)).length}</span></button>`
   );
   const extraSelected = extraFilters.some(filterActive);
   const primaryFilters = getHideTennisPicks()
@@ -1126,6 +1131,7 @@ function renderHome(): void {
   renderFilters();
   renderSourceStatus();
   renderResearchBoard();
+  renderSimulatorResearch();
   const datedPicks = datedModePicks();
   renderDecisionFilters(datedPicks);
   const picks = boardPicks();
@@ -1220,6 +1226,55 @@ function renderSourceStatus(): void {
   container.querySelector('details')?.addEventListener('toggle', event => {
     sourceStatusOpen = (event.currentTarget as HTMLDetailsElement).open;
   });
+}
+
+let simulatorLedger: SimulatorLedger | null = null;
+let simulatorFetchFailed = false;
+
+async function refreshSimulatorResearch(): Promise<void> {
+  const data = await fetchJsonWithTimeout<SimulatorLedger>('./data/simulator_research/ledger.json', 'no-cache');
+  simulatorFetchFailed = !Array.isArray(data?.picks);
+  if (!simulatorFetchFailed) simulatorLedger = data;
+  renderSimulatorResearch();
+  renderFilters();
+}
+
+function simulatorModePicks(): SimulatorPick[] {
+  return (simulatorLedger?.picks ?? []).filter(pick => (pick.category === 'prop') === (activePickMode === 'player'));
+}
+
+function renderSimulatorResearch(): void {
+  const section = document.getElementById('simulator-research');
+  if (!section) return;
+  const filtered = simulatorModePicks().filter(pick =>
+    !activeFilters.size || activeFilters.has('Simulator') || activeFilters.has(simulatorSport(pick)));
+  section.hidden = Boolean(activeFilters.size && !activeFilters.has('Simulator') && !filtered.length);
+  if (section.hidden) return;
+  const dated = filtered.filter(pick => pick.date === selectedDate);
+  const records = [
+    ['Published pregame by Simulator', filtered.filter(pick => pick.source_origin === 'pregame')],
+    ['Also captured pregame by PickLedger', filtered.filter(pick => pick.ingestion === 'pregame')],
+    ['Retrospective source history', filtered.filter(pick => pick.source_origin === 'retrospective')],
+  ] as const;
+  const heading = activePickMode === 'player' ? 'Simulator player props' : 'Simulator spreads';
+  const message = simulatorFetchFailed ? 'Couldn’t refresh Simulator research.' : '';
+  const empty = !simulatorLedger && !simulatorFetchFailed ? 'Loading Simulator records…' : 'No Simulator picks for this slate.';
+  section.innerHTML = `<div class="research-board-head"><h2>${heading}</h2><span class="research-count">Research · 0u PickLedger stake</span></div>
+    <p class="research-board-note">Simulator grades its picks at the original book price with a one-unit stake. All-time records below follow the selected sport and pick type.</p>
+    ${message ? `<p class="research-board-note">${message}</p>` : ''}
+    ${simulatorLedger ? `<div class="source-record-list research-period-records">${records.map(([label, picks]) =>
+      `<div class="source-record-item"><div class="source-record-label">${label}</div><div class="source-record-value">${simulatorRecord(picks)}</div></div>`).join('')}</div>` : ''}
+    <div class="research-grid">${dated.length ? dated.map(pick => {
+      const result = pick.result?.outcome ?? 'pending';
+      const origin = pick.source_origin === 'retrospective' ? 'Retrospective source history'
+        : pick.ingestion === 'pregame' ? 'Captured pregame by PickLedger' : 'Imported after game start';
+      const odds = pick.odds > 0 ? `+${pick.odds}` : String(pick.odds);
+      return `<article class="research-game"><div class="research-game-head"><span class="home-sport-pill">${simulatorSport(pick)}</span><span>${escapeHtml(pick.grade)} · ${escapeHtml(result)}${pick.result?.reason ? ` (${escapeHtml(pick.result.reason)})` : ''}</span></div>
+        <h3>${escapeHtml(pick.title)}</h3><div class="research-forecast-meta">${escapeHtml(pick.matchup)} · ${escapeHtml(pick.book)} ${escapeHtml(odds)}</div>
+        <div class="research-forecast-meta">${escapeHtml(pick.projectionLabel)} · ${(pick.modelProbability * 100).toFixed(1)}% model chance</div>
+        <div class="research-forecast-meta">${origin} · Posted ${escapeHtml(formatStart(pick.posted_at))} · Game ${escapeHtml(formatStart(pick.tip))}</div>
+        <details class="research-reason"><summary>Grade and capture time</summary>${pick.evidence ? `<p>${escapeHtml(pick.evidence)}</p>` : ''}<p>First seen by PickLedger ${escapeHtml(pick.first_seen_at)}</p></details></article>`;
+    }).join('') : `<p class="research-empty">${empty}</p>`}</div>`;
 }
 
 function renderResearchBoard(): void {
@@ -4586,6 +4641,7 @@ async function refreshAutoGrades(): Promise<void> {
   const button = document.getElementById('refresh-btn') as HTMLButtonElement | null;
   if (button) button.disabled = true;
   try {
+    void refreshSimulatorResearch();
     await loadAllData({ onHistory: () => { updateSyncStatus(); render(); } });
     updateSyncStatus();
     render();
@@ -4811,6 +4867,7 @@ document.addEventListener('pickledger:modechange', event => {
 });
 
 document.addEventListener('DOMContentLoaded', async () => {
+  initModelBacktests();
   initTheme();
   initMobileMode();
   activePickMode = initPickMode();
@@ -4826,6 +4883,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const triggerMeta = document.getElementById('home-date-trigger-meta');
   if (triggerValue) triggerValue.textContent = dateLabel(selectedDate, true);
   if (triggerMeta) triggerMeta.textContent = 'Today | CT';
+  void refreshSimulatorResearch();
   await loadAllData({
     onLatest: () => {
       lastCentralDate = centralDateKey();

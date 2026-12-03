@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -70,6 +71,9 @@ jobs:
           cp -R data/player_props_cache dist/data/
           cp -R data/parlay_cards dist/data/
           cp -R data/profit_desk dist/data/
+          mkdir -p dist/data/backtests dist/data/simulator_research
+          cp data/backtests/{walk_forward,forecast_grades}.json dist/data/backtests/
+          cp data/simulator_research/ledger.json dist/data/simulator_research/
 
       - name: Verify styled Pages artifact
         run: |
@@ -89,9 +93,24 @@ jobs:
           python scripts/site_upcheck.py
 
       - name: Upload artifact
+        id: upload
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+      - name: Wait for Pages artifact availability
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: |
+          for delay in 0 2 4 8 16 30; do
+            sleep "$delay"
+            ids=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" \
+              --jq '.artifacts[] | select(.expired == false and .size_in_bytes > 0) | .id' || true)
+            if [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]] && grep -Fxq "$ARTIFACT_ID" <<< "$ids"; then exit 0; fi
+          done
+          echo "::error::The uploaded Pages artifact is unavailable"
+          exit 1
 
       - name: Deploy to GitHub Pages
         id: deployment

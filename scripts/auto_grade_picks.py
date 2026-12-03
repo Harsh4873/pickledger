@@ -9,7 +9,7 @@ import importlib
 import json
 import shutil
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -21,6 +21,8 @@ PLAYER_PROPS_SNAPSHOT_DIR = REPO_ROOT / "data" / "player_props_snapshots"
 sys.path.insert(0, str(REPO_ROOT))
 
 import pickgrader_server  # noqa: E402
+from scripts.price_clock import aware_time  # noqa: E402
+from scripts.football_prop_results import football_grade, refresh_boxes  # noqa: E402
 from scripts.merge_external_feed_cache_payload import EXTERNAL_FEED_MODEL_KEYS  # noqa: E402
 from scripts.merge_model_cache_payload import DEPLOYED_MODEL_KEYS  # noqa: E402
 from scripts.scrapers.tennis_scraper import grade_tennis_picks, is_tennis_pick  # noqa: E402
@@ -119,14 +121,21 @@ def _grade_id(scope: str, index: int, pick: dict[str, Any]) -> str:
 def _apply_tennis_grades(
     candidates: list[dict[str, Any]],
     refs: dict[str, dict[str, Any]],
+    board_cache: dict | None = None,
 ) -> int:
     """Grade intercepted tennis picks against the ESPN winner flag."""
-    graded = grade_tennis_picks(candidates)
+    graded = grade_tennis_picks(candidates, allow_rescheduled=True, board_cache=board_cache)
     changed = 0
     for grade_id, pick in refs.items():
         entry = graded.get(grade_id) if isinstance(graded, dict) else None
         if not isinstance(entry, dict):
             continue
+        if entry.get("rescheduled"):
+            timing = pick.get("certification_timing") or {}
+            published = aware_time(timing.get("published_at"))
+            started = aware_time(entry.get("start_time"))
+            if not published or not started or published >= started:
+                continue
         result = str(entry.get("result") or "pending").lower()
         if result in {"win", "loss", "push"} and pick.get("result") != result:
             pick["result"] = result
@@ -139,7 +148,7 @@ def _apply_tennis_grades(
     return changed
 
 
-def grade_payload(payload: dict[str, Any], *, ml_player_props_only: bool = False) -> int:
+def grade_payload(payload: dict[str, Any], *, ml_player_props_only: bool = False, football_boxes: dict | None = None, tennis_boards: dict | None = None) -> int:
     fallback_date = str(payload.get("date") or payload.get("slate_date") or payload.get("as_of") or "").strip()
     fallback_timestamp = payload.get("generatedAt") or payload.get("updatedAt")
     pending: list[dict[str, Any]] = []
@@ -174,6 +183,12 @@ def grade_payload(payload: dict[str, Any], *, ml_player_props_only: bool = False
                             pick[key] = value
                             changed += 1
                     continue
+            if football_boxes is not None and scope in {"cfb_player_props", "nfl_player_props"} and pick.get("baseline_only") is True:
+                result, actual = football_grade(pick, football_boxes)
+                if result != "pending" and (pick.get("result") != result or pick.get("actual_stat") != actual):
+                    pick.update(result=result, actual_stat=actual)
+                    changed += 1
+                continue
             if ml_player_props_only and is_ml_era_pick is not None and not is_ml_era_pick(pick, fallback_timestamp):
                 continue
             decision = str(pick.get("decision") or "").strip().upper()
@@ -213,7 +228,7 @@ def grade_payload(payload: dict[str, Any], *, ml_player_props_only: bool = False
             refs[grade_id] = pick
 
     if tennis_pending:
-        changed += _apply_tennis_grades(tennis_pending, tennis_refs)
+        changed += _apply_tennis_grades(tennis_pending, tennis_refs, tennis_boards)
 
     if not pending:
         return changed
@@ -251,12 +266,12 @@ def grade_payload(payload: dict[str, Any], *, ml_player_props_only: bool = False
     return changed
 
 
-def grade_file(path: Path, *, ml_player_props_only: bool = False) -> int:
+def grade_file(path: Path, *, ml_player_props_only: bool = False, football_boxes: dict | None = None, tennis_boards: dict | None = None) -> int:
     payload = _read_json(path)
     if not payload:
         print(f"[auto-grade] skipped unreadable {path.relative_to(REPO_ROOT)}")
         return 0
-    changed = grade_payload(payload, ml_player_props_only=ml_player_props_only)
+    changed = grade_payload(payload, ml_player_props_only=ml_player_props_only, football_boxes=football_boxes, tennis_boards=tennis_boards)
     if path.parent == MODEL_CACHE_DIR:
         changed += _sync_top_level_model_aliases(payload)
     if changed:
@@ -362,7 +377,7 @@ def _pending_certified_team_prop_candidate(record: dict[str, Any]) -> tuple[str,
     return record_id, candidate
 
 
-def grade_certified_team_prop_snapshots(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
+def grade_certified_team_prop_snapshots(repo_root: Path = REPO_ROOT, *, model_keys: set[str] | None = None, tennis_boards: dict | None = None) -> dict[str, Any]:
     """Grade certified BET/LEAN team-prop snapshots.
 
     This is intentionally separate from ``grade_payload``: existing cache files
@@ -413,7 +428,7 @@ def grade_certified_team_prop_snapshots(repo_root: Path = REPO_ROOT) -> dict[str
 
     corrected = False
     for record in records:
-        if not isinstance(record, dict):
+        if not isinstance(record, dict) or (model_keys is not None and record.get("model_key") not in model_keys):
             continue
         reason = settlement_exclusion_reason(record)
         if not reason:
@@ -434,6 +449,8 @@ def grade_certified_team_prop_snapshots(repo_root: Path = REPO_ROOT) -> dict[str
     candidates: list[dict[str, Any]] = []
     records_by_id: dict[str, dict[str, Any]] = {}
     for record in records:
+        if model_keys is not None and (not isinstance(record, dict) or record.get("model_key") not in model_keys):
+            continue
         candidate_row = _pending_certified_team_prop_candidate(record)
         if candidate_row is None:
             continue
@@ -453,11 +470,23 @@ def grade_certified_team_prop_snapshots(repo_root: Path = REPO_ROOT) -> dict[str
             "changed": bool(persisted),
         }
 
-    response = pickgrader_server.auto_grade(candidates, {}, datetime.now().year)
+    tennis = [pick for pick in candidates if is_tennis_pick(pick)]
+    team = [pick for pick in candidates if not is_tennis_pick(pick)]
+    response = pickgrader_server.auto_grade(team, {}, datetime.now().year) if team else {}
     grades = response.get("graded") if isinstance(response, dict) else {}
     start_times = response.get("startTimes") if isinstance(response, dict) else {}
     grades = grades if isinstance(grades, dict) else {}
     start_times = start_times if isinstance(start_times, dict) else {}
+
+    for record_id, entry in (grade_tennis_picks(tennis, allow_rescheduled=True, board_cache=tennis_boards) if tennis else {}).items():
+        record = records_by_id[record_id]
+        published = aware_time(record.get("published_at"))
+        match_start = aware_time(entry.get("start_time"))
+        if published and match_start and published < match_start and entry.get("result") in {"win", "loss"}:
+            grades[record_id] = entry["result"]
+            record["graded_at"] = datetime.now(timezone.utc).isoformat()
+            record["result_source"] = "espn_tennis_final"
+            record["settlement_start_time"] = entry["start_time"]
 
     changed = corrected
     graded = 0
@@ -493,10 +522,13 @@ def main() -> int:
     from scripts.build_profit_desk import rebuild_profit_desk
     from scripts.pick_calibration import rebuild_outcome_ledger
 
+    tennis_boards = {}
+    football_boxes = refresh_boxes(REPO_ROOT)
     total = 0
     for cache_dir in (MODEL_CACHE_DIR, PLAYER_PROPS_CACHE_DIR):
         for path in sorted(cache_dir.glob("20??-??-??.json")):
-            total += grade_file(path, ml_player_props_only=cache_dir == PLAYER_PROPS_CACHE_DIR)
+            total += grade_file(path, ml_player_props_only=cache_dir == PLAYER_PROPS_CACHE_DIR,
+                                football_boxes=football_boxes, tennis_boards=tennis_boards)
 
         latest = _read_json(cache_dir / "latest.json")
         latest_date = str(latest.get("date") or "") if latest else ""
@@ -507,7 +539,7 @@ def main() -> int:
     for path in sorted(PLAYER_PROPS_SNAPSHOT_DIR.glob("20??-??-??/*.json")):
         total += grade_file(path, ml_player_props_only=True)
 
-    certified_summary = grade_certified_team_prop_snapshots()
+    certified_summary = grade_certified_team_prop_snapshots(tennis_boards=tennis_boards)
     if certified_summary["available"]:
         print(
             "[auto-grade] certified team-prop ledger: "

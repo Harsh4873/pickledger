@@ -182,3 +182,27 @@ def test_unreadable_grade_file_skips_without_blocking_run(monkeypatch, tmp_path)
     summary = auto_grade_picks.grade_certified_team_prop_snapshots(tmp_path)
     assert summary["available"] is False
     assert summary["graded"] == 0
+
+
+def test_certified_tennis_uses_final_singles_result_and_rechecks_actual_start(tmp_path, monkeypatch):
+    from scripts import auto_grade_picks as grader
+
+    snapshot = {"sport": "Tennis", "date": "2026-09-24", "pick": "A ML (A vs B)",
+                "decision": "PASS", "home_team": "B", "away_team": "A", "selected_player": "A"}
+    base = {"model_key": "tennis", "decision": "PASS", "certification": {"status": "certified"},
+            "pregame_snapshot": snapshot, "result": "pending"}
+    records = [{**base, "id": "before", "published_at": "2026-09-24T09:00Z"},
+               {**base, "id": "late", "published_at": "2026-09-24T11:00Z"}]
+    monkeypatch.setattr(grader, "_team_prop_ledger_storage", lambda: (
+        lambda **kwargs: {"records": records}, lambda payload, **kwargs: True,
+    ))
+    monkeypatch.setattr(grader, "grade_tennis_picks", lambda rows, **kwargs: {
+        row["id"]: {"result": "win", "start_time": "2026-09-24T10:00Z"} for row in rows
+    })
+    monkeypatch.setattr(grader.pickgrader_server, "auto_grade", lambda *args: (_ for _ in ()).throw(
+        AssertionError("tennis never goes to the team scoreboard")))
+    assert grader.grade_certified_team_prop_snapshots(tmp_path)["graded"] == 1
+    assert records[0]["result"] == "win"
+    assert records[0]["result_source"] == "espn_tennis_final"
+    assert records[1]["result"] == "pending"
+    assert all(record["pregame_snapshot"] == snapshot for record in records)

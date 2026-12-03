@@ -3,7 +3,7 @@
 
 Team rows come from the certified pregame ledger. Player props come from the
 archived publication files, with only their final result joined from the
-outcome ledger. Neither mutable daily cache nor assumed odds can create a bet.
+outcome ledger or final football box scores. Neither mutable daily cache nor assumed odds can create a bet.
 This report is evidence for review; it never promotes a model automatically.
 """
 
@@ -23,6 +23,8 @@ from typing import Any, Mapping
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
+from scripts.football_prop_results import football_grade, load_boxes
+from scripts.devig import two_sided_no_vig
 from scripts.outcome_ledger_store import load_outcome_ledger
 from scripts.model_scorecard_stats import binary_score, clustered_roi_interval  # noqa: E402
 from scripts.price_clock import QUOTE_FIELDS  # noqa: E402
@@ -214,6 +216,7 @@ def _prop_group_report(
     slots: list[dict[str, Any]], model_key: str,
     outcomes: Mapping[str, list[tuple[str, Mapping[str, Any], str]]],
     ambiguous_ids: set[tuple[str, str]],
+    football_boxes: Mapping,
 ) -> dict[str, Any]:
     model_binary: list[tuple[float, int]] = []
     paired_model: list[tuple[float, int]] = []
@@ -222,12 +225,22 @@ def _prop_group_report(
     shadow_returns: list[tuple[str, float, float]] = []
     results = Counter()
     excluded = Counter()
+    projection_errors = []
+
+    def settlement(item):
+        pick = item["pick"]
+        if model_key in {"nfl_player_props", "cfb_player_props"} and pick.get("baseline_only") is True:
+            return football_grade(pick, football_boxes, item["published"])
+        return _prop_result(pick, model_key, outcomes, ambiguous_ids), None
     for slot in slots:
         forecast = slot["forecast"]
         if forecast is None:
             continue
         pick = forecast["pick"]
-        result = _prop_result(pick, model_key, outcomes, ambiguous_ids)
+        result, actual = settlement(forecast)
+        projection = _number(pick.get("projection"))
+        if actual is not None and projection is not None:
+            projection_errors.append(abs(actual - projection))
         results[result] += 1
         probability = _number(pick.get("probability"))
         if result in {"win", "loss"} and probability is not None and 0 <= probability <= 1:
@@ -235,6 +248,9 @@ def _prop_group_report(
             model_binary.append((probability, outcome))
             odds, _ = _prop_price(pick, forecast["published"], forecast["start"])
             fair = _number(pick.get("market_no_vig_selected_probability"))
+            if fair is None and pick.get("selection") in {"Over", "Under"}:
+                over, under = pick.get("market_over_odds"), pick.get("market_under_odds")
+                fair = two_sided_no_vig(over, under) if pick["selection"] == "Over" else two_sided_no_vig(under, over)
             if odds is not None and fair is not None and 0 < fair < 1:
                 paired_model.append((probability, outcome))
                 paired_market.append((fair, outcome))
@@ -244,7 +260,7 @@ def _prop_group_report(
             continue
         action = forecast if is_shadow else action
         bet = action["pick"]
-        bet_result = _prop_result(bet, model_key, outcomes, ambiguous_ids)
+        bet_result, _ = settlement(action)
         odds, reason = _prop_price(bet, action["published"], action["start"])
         if reason:
             excluded[reason] += 1
@@ -267,6 +283,8 @@ def _prop_group_report(
     market_score = binary_score(paired_market)
     return {
         "forecasts": len(slots),
+        "projection_mae": round(sum(projection_errors) / len(projection_errors), 6) if projection_errors else None,
+        "projection_samples": len(projection_errors),
         "result_counts": dict(sorted(results.items())),
         "model": model_score,
         "market_comparison": {"paired_model": paired_score, "observed_no_vig": market_score},
@@ -400,7 +418,7 @@ def _history_freshness(
 
 def build_scorecard(
     team_ledger: Mapping[str, Any], outcome_ledger: Mapping[str, Any],
-    snapshot_dir: Path, *, forward_since: str = FORWARD_SINCE,
+    snapshot_dir: Path, *, forward_since: str = FORWARD_SINCE, football_boxes: Mapping | None = None,
 ) -> dict[str, Any]:
     boundary = _timestamp(forward_since)
     if boundary is None:
@@ -430,7 +448,7 @@ def build_scorecard(
                 "source": "immutable_player_prop_snapshots",
                 "model_key": model_key, "model_version": version,
                 "market": market, "variant": variant,
-                **_prop_group_report(members, model_key, outcomes, ambiguous_ids),
+                **_prop_group_report(members, model_key, outcomes, ambiguous_ids, football_boxes or {}),
             })
     observed = {card["model_key"] for card in cards}
     for model_key in sorted((set(SUPPORTED_MODEL_KEYS) | set(PROP_MODEL_KEYS)) - observed):
@@ -461,6 +479,7 @@ def build_scorecard(
         "sources": {
             "team": "data/calibration/team_prop_pregame_ledger/",
             "player_props": "data/player_props_snapshots/YYYY-MM-DD/*.json",
+            "football_baseline_outcomes": "data/calibration/football_prop_boxscores.json (final ESPN event and athlete IDs)",
             "prop_outcomes": "data/calibration/outcome_ledger.json (result join only)",
         },
         "history_freshness": _history_freshness(team_ledger, outcome_ledger, slots),
@@ -471,18 +490,45 @@ def build_scorecard(
     }
 
 
+def forward_grade_summary(report: Mapping[str, Any]) -> dict[str, Any]:
+    """Combine version scorecards within a source and market, keeping error units consistent."""
+    markets = defaultdict(list)
+    for card in report["forward_scorecards"]:
+        if card["forecasts"]:
+            markets[card["model_key"], card["market"]].append(card)
+    groups = []
+    for (model, market), cards in sorted(markets.items()):
+        results = Counter()
+        error_sum = 0.0
+        samples = 0
+        for card in cards:
+            results.update(card["result_counts"])
+            if card.get("projection_mae") is not None:
+                count = card["projection_samples"]
+                error_sum += card["projection_mae"] * count
+                samples += count
+        groups.append({"model_key": model, "market": market, "result_counts": dict(results),
+                       "projection_samples": samples,
+                       "projection_mae": round(error_sum / samples, 4) if samples else None})
+    return {"schema_version": 1, "forward_since": report["forward_since"], "groups": groups}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
     parser.add_argument("--output", type=Path, help="Write JSON here; stdout when omitted.")
+    parser.add_argument("--public-grades", type=Path, help="Write compact forward grade counts and projection errors.")
     args = parser.parse_args()
     root = args.repo_root
     report = build_scorecard(
         load_team_prop_pregame_ledger(root),
         load_outcome_ledger(root) or {},
-        root / "data/player_props_snapshots",
+        root / "data/player_props_snapshots", football_boxes=load_boxes(root),
     )
     rendered = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    if args.public_grades:
+        args.public_grades.parent.mkdir(parents=True, exist_ok=True)
+        args.public_grades.write_text(json.dumps(forward_grade_summary(report), indent=2) + "\n", encoding="utf-8")
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered, encoding="utf-8")

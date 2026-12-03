@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
+import { simulatorRecord, simulatorSport, type SimulatorPick } from '../src/simulator-research';
 
 import {
   getTeamPicks,
@@ -807,4 +808,16 @@ test('NBA regular-season picks appear on the main board while summer and FIFA st
   assert.ok(getSourceStatuses(date).some(source => source.key === 'nba' && source.sport === 'NBA'));
   assert.equal(getSourceStatuses(date).find(source => source.key === 'nba_summer'), undefined);
   setPickMode('team');
+});
+
+test('Simulator research keeps voids and pushes out of the win-loss record', () => {
+  const pick = { category: 'prop', result: null } as SimulatorPick;
+  assert.equal(simulatorSport(pick), 'NBA');
+  assert.equal(simulatorSport({ ...pick, category: 'nfl_spread' }), 'NFL');
+  assert.equal(simulatorRecord([
+    pick,
+    { ...pick, result: { outcome: 'win', units: 0.9091 } },
+    { ...pick, result: { outcome: 'push', units: 0 } },
+    { ...pick, result: { outcome: 'void', units: 0, reason: 'dnp' } },
+  ]), '1W–0L · 1 push · 1 void · 1 pending · +0.91u');
 });

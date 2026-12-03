@@ -875,6 +875,8 @@ def grade_tennis_picks(
     picks: list[dict[str, Any]],
     *,
     fetch_json: Callable[[str], Any] | None = None,
+    allow_rescheduled: bool = False,
+    board_cache: dict | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Grade tennis match-winner picks against the ESPN ``winner`` flag.
 
@@ -892,25 +894,46 @@ def grade_tennis_picks(
         by_date.setdefault(date_iso, []).append(pick)
 
     graded: dict[str, dict[str, Any]] = {}
-    board_cache: dict[str, dict[tuple[str, str], dict[str, Any]]] = {}
-    for date_iso, date_picks in by_date.items():
-        board = board_cache.get(date_iso)
-        if board is None:
+    if board_cache is None:
+        board_cache = {}
+
+    def board(day: str) -> dict:
+        if day not in board_cache:
             try:
-                matches, _ = espn_tennis_matches(date_iso, fetch_json=fetch_json)
+                matches, _ = espn_tennis_matches(day, fetch_json=fetch_json)
             except Exception:
                 matches = []
-            board = {}
-            for match in matches:
-                key = _match_key(match["away"], match["home"])
-                if key:
-                    board[key] = match
-            board_cache[date_iso] = board
+            board_cache[day] = {_match_key(m["away"], m["home"]): m for m in matches}
+        return board_cache[day]
+
+    for date_iso, date_picks in by_date.items():
+        scheduled = board(date_iso)
         for pick in date_picks:
             key = _match_key(str(pick.get("away_team") or ""), str(pick.get("home_team") or ""))
-            match = board.get(key) if key else None
+            match = scheduled.get(key) if key else None
+            moved = False
+            # A tournament can move a singles match across midnight or delay
+            # play for weather. Only recover the same tour, draw and round.
+            identity = (pick.get("espn_league"), pick.get("tournament"), pick.get("round"))
+            if allow_rescheduled and key and all(identity):
+                def same_draw(candidate):
+                    return candidate and (candidate.get("league"), candidate.get("tournament"),
+                                          candidate.get("round_display")) == identity
+
+                # The event sponsor label can change between publication and
+                # the final board. The same-day pair, tour and round still
+                # identify the match. A date change needs the full draw key.
+                if not match or (match.get("league"), match.get("round_display")) != (identity[0], identity[2]):
+                    day = _parse_target_date(date_iso)
+                    alternatives = [board((day + timedelta(days=offset)).isoformat()).get(key)
+                                    for offset in (-2, -1, 1, 2, 3)]
+                    exact = [candidate for candidate in alternatives if same_draw(candidate)]
+                    match = exact[0] if len(exact) == 1 else None
+                    moved = match is not None
             entry: dict[str, Any] = {"result": "pending"}
             if match is not None:
+                if moved:
+                    entry["rescheduled"] = True
                 if match.get("start_time"):
                     entry["start_time"] = match["start_time"]
                 winner = match.get("winner")
@@ -919,7 +942,8 @@ def grade_tennis_picks(
                     selected = str(pick.get("selected_player") or "").strip()
                     if not selected:
                         selected = re.sub(r"\s+ML\s*\(.*$", "", str(pick.get("pick") or "")).strip()
-                    entry["result"] = "win" if _same_person(selected, winner) else "loss"
+                    if any(_same_person(selected, match[side]) for side in ("away", "home")):
+                        entry["result"] = "win" if _same_person(selected, winner) else "loss"
             graded[str(pick["id"])] = entry
     return graded
 

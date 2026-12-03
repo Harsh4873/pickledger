@@ -87,7 +87,7 @@ jobs:
           # training artifacts cannot overwrite concurrent publications or grades.
           for artifact in data/calibration/*; do
             case "$artifact" in
-              data/calibration/team_prop_pregame_ledger|data/calibration/team_prop_pregame_ledger.json|data/calibration/outcome_ledger|data/calibration/outcome_ledger.json) continue ;;
+              data/calibration/team_prop_pregame_ledger|data/calibration/team_prop_pregame_ledger.json|data/calibration/outcome_ledger|data/calibration/outcome_ledger.json|data/calibration/walk_forward_grade_clocks.json|data/calibration/football_prop_boxscores.json) continue ;;
             esac
             cp -R "$artifact" "$GENERATED_CALIBRATION"/
           done
