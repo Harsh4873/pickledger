@@ -2824,9 +2824,11 @@
   },
   "date": "2026-12-04",
   "errors": [],
-  "externalFeedsUpdatedAt": "2026-12-04T23:56:59.202363Z",
+  "externalFeedsUpdatedAt": "2026-12-05T01:57:09.345491Z",
   "external_feed_errors": [
-    "forebet_nba: ForebetNBA incomplete official slate coverage: 0/2",
+    "forebet_cfb: ForebetCFB: listing fetch blocked by Cloudflare",
+    "forebet_nhl: ForebetNHL: listing fetch blocked by Cloudflare",
+    "forebet_nba: ForebetNBA: listing fetch blocked by Cloudflare",
     "tennistonic_tennis: TennisTonic incomplete 2026-12-04 slate (blocked or failed requests): 0 verified pick(s) of 8 official matchup(s)."
   ],
   "external_feeds": {
@@ -2834,8 +2836,22 @@
       "date": "2026-12-04",
       "generatedAt": "2026-12-04T23:54:24.584242Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-04T23:54:24.584242Z",
+      "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
       "lastAttemptDate": "2026-12-04",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "Jacksonville State Gamecocks @ Liberty Flames",
+          "Louisiana Tech Bulldogs @ Georgia Southern Eagles",
+          "Texas Tech Red Raiders @ Utah Utes",
+          "San Diego State Aztecs @ Boise State Broncos",
+          "North Dakota State Bison @ New Mexico Lobos"
+        ],
+        "officialMatchups": 5
+      },
+      "lastError": "ForebetCFB: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-04T23:54:24.584242Z",
       "meta": {
         "attemptedUrls": 1,
@@ -2853,7 +2869,7 @@
         "updatedAt": "2026-12-04T23:54:24.584242Z"
       },
       "note": "ForebetCFB matched 5 published prediction(s) against 5 official 2026-12-04 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "Jacksonville State Gamecocks",
@@ -2986,72 +3002,73 @@
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-12-04T23:54:24.584242Z"
     },
     "forebet_mlb": {
       "date": "2026-12-04",
-      "generatedAt": "2026-12-04T23:54:04.816628Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-04T23:54:04.816628Z",
+      "generatedAt": "2026-12-05T01:57:09.345491Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
       "lastAttemptDate": "2026-12-04",
-      "lastSuccessAt": "2026-12-04T23:54:04.816628Z",
+      "lastSuccessAt": "2026-12-05T01:57:09.345491Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-04",
         "expectedMatchups": 0,
         "feed": "forebet_mlb",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-04T23:54:04.816628Z"
+        "updatedAt": "2026-12-05T01:57:09.345491Z"
       },
       "note": "ForebetMLB has no official 2026-12-04 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-04T23:54:04.816628Z"
+      "updatedAt": "2026-12-05T01:57:09.345491Z"
     },
     "forebet_mls": {
       "date": "2026-12-04",
-      "generatedAt": "2026-12-04T23:54:18.267763Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-04T23:54:18.267763Z",
+      "generatedAt": "2026-12-05T01:57:09.345491Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
       "lastAttemptDate": "2026-12-04",
-      "lastSuccessAt": "2026-12-04T23:54:18.267763Z",
+      "lastSuccessAt": "2026-12-05T01:57:09.345491Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-04",
         "expectedMatchups": 0,
         "feed": "forebet_mls",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-04T23:54:18.267763Z"
+        "updatedAt": "2026-12-05T01:57:09.345491Z"
       },
       "note": "ForebetMLS has no official 2026-12-04 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-04T23:54:18.267763Z"
+      "updatedAt": "2026-12-05T01:57:09.345491Z"
     },
     "forebet_nba": {
       "date": "2026-12-03",
       "generatedAt": "2026-12-03T22:48:29.800757Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-04T23:55:06.146053Z",
+      "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
       "lastAttemptDate": "2026-12-04",
       "lastAttemptMeta": {
-        "blockedUrls": 0,
+        "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
+        "blockedUrls": 1,
         "matchedPicks": 0,
         "missingMatchups": [
           "Philadelphia 76ers @ Atlanta Hawks",
@@ -3059,7 +3076,7 @@
         ],
         "officialMatchups": 2
       },
-      "lastError": "ForebetNBA incomplete official slate coverage: 0/2",
+      "lastError": "ForebetNBA: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-03T22:48:29.800757Z",
       "meta": {
         "attemptedUrls": 1,
@@ -3167,37 +3184,50 @@
     },
     "forebet_nfl": {
       "date": "2026-12-04",
-      "generatedAt": "2026-12-04T23:54:47.898167Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-04T23:54:47.898167Z",
+      "generatedAt": "2026-12-05T01:57:09.345491Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
       "lastAttemptDate": "2026-12-04",
-      "lastSuccessAt": "2026-12-04T23:54:47.898167Z",
+      "lastSuccessAt": "2026-12-05T01:57:09.345491Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-04",
         "expectedMatchups": 0,
         "feed": "forebet_nfl",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-04T23:54:47.898167Z"
+        "updatedAt": "2026-12-05T01:57:09.345491Z"
       },
       "note": "ForebetNFL has no official 2026-12-04 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-04T23:54:47.898167Z"
+      "updatedAt": "2026-12-05T01:57:09.345491Z"
     },
     "forebet_nhl": {
       "date": "2026-12-04",
       "generatedAt": "2026-12-04T23:54:54.220163Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-04T23:54:54.220163Z",
+      "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
       "lastAttemptDate": "2026-12-04",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "San Jose Sharks @ New York Islanders",
+          "Chicago Blackhawks @ St. Louis Blues",
+          "Buffalo Sabres @ Vancouver Canucks",
+          "Seattle Kraken @ Anaheim Ducks"
+        ],
+        "officialMatchups": 4
+      },
+      "lastError": "ForebetNHL: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-04T23:54:54.220163Z",
       "meta": {
         "attemptedUrls": 1,
@@ -3215,7 +3245,7 @@
         "updatedAt": "2026-12-04T23:54:54.220163Z"
       },
       "note": "ForebetNHL matched 4 published prediction(s) against 4 official 2026-12-04 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "San Jose Sharks",
@@ -3322,36 +3352,36 @@
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-12-04T23:54:54.220163Z"
     },
     "forebet_wnba": {
       "date": "2026-12-04",
-      "generatedAt": "2026-12-04T23:54:11.217028Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-04T23:54:11.217028Z",
+      "generatedAt": "2026-12-05T01:57:09.345491Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
       "lastAttemptDate": "2026-12-04",
-      "lastSuccessAt": "2026-12-04T23:54:11.217028Z",
+      "lastSuccessAt": "2026-12-05T01:57:09.345491Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-04",
         "expectedMatchups": 0,
         "feed": "forebet_wnba",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-04T23:54:11.217028Z"
+        "updatedAt": "2026-12-05T01:57:09.345491Z"
       },
       "note": "ForebetWNBA has no official 2026-12-04 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-04T23:54:11.217028Z"
+      "updatedAt": "2026-12-05T01:57:09.345491Z"
     },
     "scores24_cfb": {
       "date": "2026-12-04",
@@ -4553,8 +4583,22 @@
     "date": "2026-12-04",
     "generatedAt": "2026-12-04T23:54:24.584242Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-04T23:54:24.584242Z",
+    "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
     "lastAttemptDate": "2026-12-04",
+    "lastAttemptMeta": {
+      "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
+      "blockedUrls": 1,
+      "matchedPicks": 0,
+      "missingMatchups": [
+        "Jacksonville State Gamecocks @ Liberty Flames",
+        "Louisiana Tech Bulldogs @ Georgia Southern Eagles",
+        "Texas Tech Red Raiders @ Utah Utes",
+        "San Diego State Aztecs @ Boise State Broncos",
+        "North Dakota State Bison @ New Mexico Lobos"
+      ],
+      "officialMatchups": 5
+    },
+    "lastError": "ForebetCFB: listing fetch blocked by Cloudflare",
     "lastSuccessAt": "2026-12-04T23:54:24.584242Z",
     "meta": {
       "attemptedUrls": 1,
@@ -4572,7 +4616,7 @@
       "updatedAt": "2026-12-04T23:54:24.584242Z"
     },
     "note": "ForebetCFB matched 5 published prediction(s) against 5 official 2026-12-04 matchup(s).",
-    "ok": true,
+    "ok": false,
     "picks": [
       {
         "away_team": "Jacksonville State Gamecocks",
@@ -4705,72 +4749,73 @@
         "units": 0
       }
     ],
-    "refreshStatus": "ok",
+    "refreshStatus": "error",
     "scraped_tip_feed": true,
     "updatedAt": "2026-12-04T23:54:24.584242Z"
   },
   "forebet_mlb": {
     "date": "2026-12-04",
-    "generatedAt": "2026-12-04T23:54:04.816628Z",
-    "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-04T23:54:04.816628Z",
+    "generatedAt": "2026-12-05T01:57:09.345491Z",
+    "generatedBy": "github-actions:external-feed-refresh",
+    "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
     "lastAttemptDate": "2026-12-04",
-    "lastSuccessAt": "2026-12-04T23:54:04.816628Z",
+    "lastSuccessAt": "2026-12-05T01:57:09.345491Z",
     "meta": {
       "attemptedUrls": 0,
       "blockedUrls": 0,
       "date": "2026-12-04",
       "expectedMatchups": 0,
       "feed": "forebet_mlb",
-      "from": "local",
-      "leagues": "mlb,wnba,mls,cfb,nfl",
+      "from": "github-actions",
+      "leagues": "nba,mlb,wnba,cfb,nfl",
       "matchedPicks": 0,
       "missingMatchups": [],
       "officialMatchups": 0,
       "unpublishedMatchups": [],
-      "updatedAt": "2026-12-04T23:54:04.816628Z"
+      "updatedAt": "2026-12-05T01:57:09.345491Z"
     },
     "note": "ForebetMLB has no official 2026-12-04 matchups.",
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-04T23:54:04.816628Z"
+    "updatedAt": "2026-12-05T01:57:09.345491Z"
   },
   "forebet_mls": {
     "date": "2026-12-04",
-    "generatedAt": "2026-12-04T23:54:18.267763Z",
-    "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-04T23:54:18.267763Z",
+    "generatedAt": "2026-12-05T01:57:09.345491Z",
+    "generatedBy": "github-actions:external-feed-refresh",
+    "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
     "lastAttemptDate": "2026-12-04",
-    "lastSuccessAt": "2026-12-04T23:54:18.267763Z",
+    "lastSuccessAt": "2026-12-05T01:57:09.345491Z",
     "meta": {
       "attemptedUrls": 0,
       "blockedUrls": 0,
       "date": "2026-12-04",
       "expectedMatchups": 0,
       "feed": "forebet_mls",
-      "from": "local",
-      "leagues": "mlb,wnba,mls,cfb,nfl",
+      "from": "github-actions",
+      "leagues": "nba,mlb,wnba,cfb,nfl",
       "matchedPicks": 0,
       "missingMatchups": [],
       "officialMatchups": 0,
       "unpublishedMatchups": [],
-      "updatedAt": "2026-12-04T23:54:18.267763Z"
+      "updatedAt": "2026-12-05T01:57:09.345491Z"
     },
     "note": "ForebetMLS has no official 2026-12-04 matchups.",
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-04T23:54:18.267763Z"
+    "updatedAt": "2026-12-05T01:57:09.345491Z"
   },
   "forebet_nba": {
     "date": "2026-12-03",
     "generatedAt": "2026-12-03T22:48:29.800757Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-04T23:55:06.146053Z",
+    "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
     "lastAttemptDate": "2026-12-04",
     "lastAttemptMeta": {
-      "blockedUrls": 0,
+      "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
+      "blockedUrls": 1,
       "matchedPicks": 0,
       "missingMatchups": [
         "Philadelphia 76ers @ Atlanta Hawks",
@@ -4778,7 +4823,7 @@
       ],
       "officialMatchups": 2
     },
-    "lastError": "ForebetNBA incomplete official slate coverage: 0/2",
+    "lastError": "ForebetNBA: listing fetch blocked by Cloudflare",
     "lastSuccessAt": "2026-12-03T22:48:29.800757Z",
     "meta": {
       "attemptedUrls": 1,
@@ -4964,37 +5009,50 @@
   },
   "forebet_nfl": {
     "date": "2026-12-04",
-    "generatedAt": "2026-12-04T23:54:47.898167Z",
-    "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-04T23:54:47.898167Z",
+    "generatedAt": "2026-12-05T01:57:09.345491Z",
+    "generatedBy": "github-actions:external-feed-refresh",
+    "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
     "lastAttemptDate": "2026-12-04",
-    "lastSuccessAt": "2026-12-04T23:54:47.898167Z",
+    "lastSuccessAt": "2026-12-05T01:57:09.345491Z",
     "meta": {
       "attemptedUrls": 0,
       "blockedUrls": 0,
       "date": "2026-12-04",
       "expectedMatchups": 0,
       "feed": "forebet_nfl",
-      "from": "local",
-      "leagues": "mlb,wnba,mls,cfb,nfl",
+      "from": "github-actions",
+      "leagues": "nba,mlb,wnba,cfb,nfl",
       "matchedPicks": 0,
       "missingMatchups": [],
       "officialMatchups": 0,
       "unpublishedMatchups": [],
-      "updatedAt": "2026-12-04T23:54:47.898167Z"
+      "updatedAt": "2026-12-05T01:57:09.345491Z"
     },
     "note": "ForebetNFL has no official 2026-12-04 matchups.",
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-04T23:54:47.898167Z"
+    "updatedAt": "2026-12-05T01:57:09.345491Z"
   },
   "forebet_nhl": {
     "date": "2026-12-04",
     "generatedAt": "2026-12-04T23:54:54.220163Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-04T23:54:54.220163Z",
+    "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
     "lastAttemptDate": "2026-12-04",
+    "lastAttemptMeta": {
+      "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
+      "blockedUrls": 1,
+      "matchedPicks": 0,
+      "missingMatchups": [
+        "San Jose Sharks @ New York Islanders",
+        "Chicago Blackhawks @ St. Louis Blues",
+        "Buffalo Sabres @ Vancouver Canucks",
+        "Seattle Kraken @ Anaheim Ducks"
+      ],
+      "officialMatchups": 4
+    },
+    "lastError": "ForebetNHL: listing fetch blocked by Cloudflare",
     "lastSuccessAt": "2026-12-04T23:54:54.220163Z",
     "meta": {
       "attemptedUrls": 1,
@@ -5012,7 +5070,7 @@
       "updatedAt": "2026-12-04T23:54:54.220163Z"
     },
     "note": "ForebetNHL matched 4 published prediction(s) against 4 official 2026-12-04 matchup(s).",
-    "ok": true,
+    "ok": false,
     "picks": [
       {
         "away_team": "San Jose Sharks",
@@ -5119,36 +5177,36 @@
         "units": 0
       }
     ],
-    "refreshStatus": "ok",
+    "refreshStatus": "error",
     "scraped_tip_feed": true,
     "updatedAt": "2026-12-04T23:54:54.220163Z"
   },
   "forebet_wnba": {
     "date": "2026-12-04",
-    "generatedAt": "2026-12-04T23:54:11.217028Z",
-    "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-04T23:54:11.217028Z",
+    "generatedAt": "2026-12-05T01:57:09.345491Z",
+    "generatedBy": "github-actions:external-feed-refresh",
+    "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
     "lastAttemptDate": "2026-12-04",
-    "lastSuccessAt": "2026-12-04T23:54:11.217028Z",
+    "lastSuccessAt": "2026-12-05T01:57:09.345491Z",
     "meta": {
       "attemptedUrls": 0,
       "blockedUrls": 0,
       "date": "2026-12-04",
       "expectedMatchups": 0,
       "feed": "forebet_wnba",
-      "from": "local",
-      "leagues": "mlb,wnba,mls,cfb,nfl",
+      "from": "github-actions",
+      "leagues": "nba,mlb,wnba,cfb,nfl",
       "matchedPicks": 0,
       "missingMatchups": [],
       "officialMatchups": 0,
       "unpublishedMatchups": [],
-      "updatedAt": "2026-12-04T23:54:11.217028Z"
+      "updatedAt": "2026-12-05T01:57:09.345491Z"
     },
     "note": "ForebetWNBA has no official 2026-12-04 matchups.",
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-04T23:54:11.217028Z"
+    "updatedAt": "2026-12-05T01:57:09.345491Z"
   },
   "generatedAt": "2026-12-04T21:06:30.443484Z",
   "generatedBy": "github-actions:model-cache-refresh",
@@ -8095,8 +8153,22 @@
       "date": "2026-12-04",
       "generatedAt": "2026-12-04T23:54:24.584242Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-04T23:54:24.584242Z",
+      "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
       "lastAttemptDate": "2026-12-04",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "Jacksonville State Gamecocks @ Liberty Flames",
+          "Louisiana Tech Bulldogs @ Georgia Southern Eagles",
+          "Texas Tech Red Raiders @ Utah Utes",
+          "San Diego State Aztecs @ Boise State Broncos",
+          "North Dakota State Bison @ New Mexico Lobos"
+        ],
+        "officialMatchups": 5
+      },
+      "lastError": "ForebetCFB: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-04T23:54:24.584242Z",
       "meta": {
         "attemptedUrls": 1,
@@ -8114,7 +8186,7 @@
         "updatedAt": "2026-12-04T23:54:24.584242Z"
       },
       "note": "ForebetCFB matched 5 published prediction(s) against 5 official 2026-12-04 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "Jacksonville State Gamecocks",
@@ -8517,72 +8589,73 @@
           "units": 0.0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-12-04T23:54:24.584242Z"
     },
     "forebet_mlb": {
       "date": "2026-12-04",
-      "generatedAt": "2026-12-04T23:54:04.816628Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-04T23:54:04.816628Z",
+      "generatedAt": "2026-12-05T01:57:09.345491Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
       "lastAttemptDate": "2026-12-04",
-      "lastSuccessAt": "2026-12-04T23:54:04.816628Z",
+      "lastSuccessAt": "2026-12-05T01:57:09.345491Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-04",
         "expectedMatchups": 0,
         "feed": "forebet_mlb",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-04T23:54:04.816628Z"
+        "updatedAt": "2026-12-05T01:57:09.345491Z"
       },
       "note": "ForebetMLB has no official 2026-12-04 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-04T23:54:04.816628Z"
+      "updatedAt": "2026-12-05T01:57:09.345491Z"
     },
     "forebet_mls": {
       "date": "2026-12-04",
-      "generatedAt": "2026-12-04T23:54:18.267763Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-04T23:54:18.267763Z",
+      "generatedAt": "2026-12-05T01:57:09.345491Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
       "lastAttemptDate": "2026-12-04",
-      "lastSuccessAt": "2026-12-04T23:54:18.267763Z",
+      "lastSuccessAt": "2026-12-05T01:57:09.345491Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-04",
         "expectedMatchups": 0,
         "feed": "forebet_mls",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-04T23:54:18.267763Z"
+        "updatedAt": "2026-12-05T01:57:09.345491Z"
       },
       "note": "ForebetMLS has no official 2026-12-04 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-04T23:54:18.267763Z"
+      "updatedAt": "2026-12-05T01:57:09.345491Z"
     },
     "forebet_nba": {
       "date": "2026-12-03",
       "generatedAt": "2026-12-03T22:48:29.800757Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-04T23:55:06.146053Z",
+      "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
       "lastAttemptDate": "2026-12-04",
       "lastAttemptMeta": {
-        "blockedUrls": 0,
+        "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
+        "blockedUrls": 1,
         "matchedPicks": 0,
         "missingMatchups": [
           "Philadelphia 76ers @ Atlanta Hawks",
@@ -8590,7 +8663,7 @@
         ],
         "officialMatchups": 2
       },
-      "lastError": "ForebetNBA incomplete official slate coverage: 0/2",
+      "lastError": "ForebetNBA: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-03T22:48:29.800757Z",
       "meta": {
         "attemptedUrls": 1,
@@ -8812,37 +8885,50 @@
     },
     "forebet_nfl": {
       "date": "2026-12-04",
-      "generatedAt": "2026-12-04T23:54:47.898167Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-04T23:54:47.898167Z",
+      "generatedAt": "2026-12-05T01:57:09.345491Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
       "lastAttemptDate": "2026-12-04",
-      "lastSuccessAt": "2026-12-04T23:54:47.898167Z",
+      "lastSuccessAt": "2026-12-05T01:57:09.345491Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-04",
         "expectedMatchups": 0,
         "feed": "forebet_nfl",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-04T23:54:47.898167Z"
+        "updatedAt": "2026-12-05T01:57:09.345491Z"
       },
       "note": "ForebetNFL has no official 2026-12-04 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-04T23:54:47.898167Z"
+      "updatedAt": "2026-12-05T01:57:09.345491Z"
     },
     "forebet_nhl": {
       "date": "2026-12-04",
       "generatedAt": "2026-12-04T23:54:54.220163Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-04T23:54:54.220163Z",
+      "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
       "lastAttemptDate": "2026-12-04",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "San Jose Sharks @ New York Islanders",
+          "Chicago Blackhawks @ St. Louis Blues",
+          "Buffalo Sabres @ Vancouver Canucks",
+          "Seattle Kraken @ Anaheim Ducks"
+        ],
+        "officialMatchups": 4
+      },
+      "lastError": "ForebetNHL: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-04T23:54:54.220163Z",
       "meta": {
         "attemptedUrls": 1,
@@ -8860,7 +8946,7 @@
         "updatedAt": "2026-12-04T23:54:54.220163Z"
       },
       "note": "ForebetNHL matched 4 published prediction(s) against 4 official 2026-12-04 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "San Jose Sharks",
@@ -8999,36 +9085,36 @@
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-12-04T23:54:54.220163Z"
     },
     "forebet_wnba": {
       "date": "2026-12-04",
-      "generatedAt": "2026-12-04T23:54:11.217028Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-04T23:54:11.217028Z",
+      "generatedAt": "2026-12-05T01:57:09.345491Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-05T01:57:09.345491Z",
       "lastAttemptDate": "2026-12-04",
-      "lastSuccessAt": "2026-12-04T23:54:11.217028Z",
+      "lastSuccessAt": "2026-12-05T01:57:09.345491Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-04",
         "expectedMatchups": 0,
         "feed": "forebet_wnba",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-04T23:54:11.217028Z"
+        "updatedAt": "2026-12-05T01:57:09.345491Z"
       },
       "note": "ForebetWNBA has no official 2026-12-04 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-04T23:54:11.217028Z"
+      "updatedAt": "2026-12-05T01:57:09.345491Z"
     },
     "mlb_first_five": {
       "consensus_gate_version": "mlb_team_consensus_v1.2.0",
@@ -57783,7 +57869,7 @@
     "standings_date": "2026-04-17",
     "team_totals_without_mean": 0
   },
-  "publishedAt": "2026-12-04T23:57:02.152662Z",
+  "publishedAt": "2026-12-05T01:57:10.877845Z",
   "scores24_cfb": {
     "date": "2026-12-04",
     "generatedAt": "2026-12-04T23:34:48.520157Z",
@@ -58770,7 +58856,7 @@
     "scraped_tip_feed": true,
     "updatedAt": "2026-12-04T21:44:05.190868Z"
   },
-  "updatedAt": "2026-12-04T23:56:59.202363Z",
+  "updatedAt": "2026-12-05T01:57:09.345491Z",
   "wnba": {
     "date": "2026-12-04",
     "note": "No WNBA picks today \u2014 off-season or no edge found.",
