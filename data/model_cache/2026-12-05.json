@@ -2758,10 +2758,12 @@
   },
   "date": "2026-12-05",
   "errors": [],
-  "externalFeedsUpdatedAt": "2026-12-05T17:45:11.545009Z",
+  "externalFeedsUpdatedAt": "2026-12-05T19:12:42.992575Z",
   "external_feed_errors": [
-    "forebet_cfb: ForebetCFB incomplete official slate coverage: 4/5",
-    "forebet_nba: ForebetNBA incomplete official slate coverage: 0/2"
+    "forebet_mls: ForebetMLS: listing fetch blocked by Cloudflare",
+    "forebet_cfb: ForebetCFB: listing fetch blocked by Cloudflare",
+    "forebet_nhl: ForebetNHL: listing fetch blocked by Cloudflare",
+    "forebet_nba: ForebetNBA: listing fetch blocked by Cloudflare"
   ],
   "external_feeds": {
     "forebet_cfb": {
@@ -2769,17 +2771,22 @@
       "error": "ForebetCFB incomplete official slate coverage: 4/5",
       "generatedAt": "2026-12-05T17:42:34.948952Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T17:42:34.948952Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
       "lastAttemptMeta": {
-        "blockedUrls": 0,
-        "matchedPicks": 4,
+        "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
         "missingMatchups": [
-          "Toledo Rockets @ Buffalo Bulls"
+          "Wake Forest Demon Deacons @ Miami Hurricanes",
+          "Toledo Rockets @ Buffalo Bulls",
+          "Texas Longhorns @ Georgia Bulldogs",
+          "UCLA Bruins @ Indiana Hoosiers",
+          "North Texas Mean Green @ UTSA Roadrunners"
         ],
         "officialMatchups": 5
       },
-      "lastError": "ForebetCFB incomplete official slate coverage: 4/5",
+      "lastError": "ForebetCFB: listing fetch blocked by Cloudflare",
       "meta": {
         "attemptedUrls": 1,
         "blockedUrls": 0,
@@ -2913,37 +2920,47 @@
     },
     "forebet_mlb": {
       "date": "2026-12-05",
-      "generatedAt": "2026-12-05T17:42:12.258633Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T17:42:12.258633Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T17:42:12.258633Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-05",
         "expectedMatchups": 0,
         "feed": "forebet_mlb",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-05T17:42:12.258633Z"
+        "updatedAt": "2026-12-05T19:12:42.992575Z"
       },
       "note": "ForebetMLB has no official 2026-12-05 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-05T17:42:12.258633Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "forebet_mls": {
       "date": "2026-12-05",
       "generatedAt": "2026-12-05T17:42:25.632592Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T17:42:25.632592Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "Columbus Crew @ New England Revolution"
+        ],
+        "officialMatchups": 1
+      },
+      "lastError": "ForebetMLS: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-05T17:42:25.632592Z",
       "meta": {
         "attemptedUrls": 1,
@@ -2961,7 +2978,7 @@
         "updatedAt": "2026-12-05T17:42:25.632592Z"
       },
       "note": "ForebetMLS matched 1 published prediction(s) against 1 official 2026-12-05 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "Columbus Crew",
@@ -2993,7 +3010,7 @@
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-12-05T17:42:25.632592Z"
     },
@@ -3001,10 +3018,11 @@
       "date": "2026-12-03",
       "generatedAt": "2026-12-03T22:48:29.800757Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T17:43:16.870266Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
       "lastAttemptMeta": {
-        "blockedUrls": 0,
+        "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
+        "blockedUrls": 1,
         "matchedPicks": 0,
         "missingMatchups": [
           "Boston Celtics @ Detroit Pistons",
@@ -3012,7 +3030,7 @@
         ],
         "officialMatchups": 2
       },
-      "lastError": "ForebetNBA incomplete official slate coverage: 0/2",
+      "lastError": "ForebetNBA: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-03T22:48:29.800757Z",
       "meta": {
         "attemptedUrls": 1,
@@ -3120,37 +3138,58 @@
     },
     "forebet_nfl": {
       "date": "2026-12-05",
-      "generatedAt": "2026-12-05T17:42:57.655939Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T17:42:57.655939Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T17:42:57.655939Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-05",
         "expectedMatchups": 0,
         "feed": "forebet_nfl",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-05T17:42:57.655939Z"
+        "updatedAt": "2026-12-05T19:12:42.992575Z"
       },
       "note": "ForebetNFL has no official 2026-12-05 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-05T17:42:57.655939Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "forebet_nhl": {
       "date": "2026-12-05",
       "generatedAt": "2026-12-05T17:43:04.299079Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T17:43:04.299079Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "Detroit Red Wings @ Boston Bruins",
+          "Florida Panthers @ Montreal Canadiens",
+          "Columbus Blue Jackets @ Nashville Predators",
+          "New Jersey Devils @ Pittsburgh Penguins",
+          "Washington Capitals @ Calgary Flames",
+          "Tampa Bay Lightning @ Ottawa Senators",
+          "Colorado Avalanche @ New York Rangers",
+          "Toronto Maple Leafs @ Carolina Hurricanes",
+          "Winnipeg Jets @ Vegas Golden Knights",
+          "Philadelphia Flyers @ Minnesota Wild",
+          "Utah Mammoth @ Los Angeles Kings",
+          "Dallas Stars @ Vancouver Canucks"
+        ],
+        "officialMatchups": 12
+      },
+      "lastError": "ForebetNHL: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-05T17:43:04.299079Z",
       "meta": {
         "attemptedUrls": 1,
@@ -3168,7 +3207,7 @@
         "updatedAt": "2026-12-05T17:43:04.299079Z"
       },
       "note": "ForebetNHL matched 12 published prediction(s) against 12 official 2026-12-05 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "Detroit Red Wings",
@@ -3483,36 +3522,36 @@
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-12-05T17:43:04.299079Z"
     },
     "forebet_wnba": {
       "date": "2026-12-05",
-      "generatedAt": "2026-12-05T17:42:19.075192Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T17:42:19.075192Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T17:42:19.075192Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-05",
         "expectedMatchups": 0,
         "feed": "forebet_wnba",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-05T17:42:19.075192Z"
+        "updatedAt": "2026-12-05T19:12:42.992575Z"
       },
       "note": "ForebetWNBA has no official 2026-12-05 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-05T17:42:19.075192Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "scores24_cfb": {
       "date": "2026-12-05",
@@ -3931,11 +3970,11 @@
     "sportsgambler_cfb": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T01:49:19.479389Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportsgambler_cfb",
@@ -3946,60 +3985,20 @@
           "cfb": 5,
           "nba": 2
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        ],
-        "pick_count": 5,
+        "optionalErrors": [],
+        "pick_count": 3,
         "provider": "sportsgambler",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        },
-        "updatedAt": "2026-12-05T01:49:19.479389Z",
+        "sportErrors": {},
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
           "nfl"
         ]
       },
-      "note": "Scheduled sportsgambler_cfb refresh returned 5 pick(s).",
+      "note": "Scheduled sportsgambler_cfb refresh returned 3 pick(s).",
       "ok": true,
       "picks": [
-        {
-          "date": "2026-12-05",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Wake Forest Demon Deacons @ Miami Hurricanes",
-          "game_start_time": "2026-12-05T17:00Z",
-          "matchup": "Wake Forest Demon Deacons @ Miami Hurricanes",
-          "odds": -120,
-          "pick": "Wake Forest +3.5 (Wake Forest Demon Deacons @ Miami Hurricanes)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "start_time": "2026-12-05T17:00Z",
-          "units": 0
-        },
-        {
-          "date": "2026-12-05",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Toledo Rockets @ Buffalo Bulls",
-          "game_start_time": "2026-12-05T17:00Z",
-          "matchup": "Toledo Rockets @ Buffalo Bulls",
-          "odds": -115,
-          "pick": "Buffalo +7.5 (Toledo Rockets @ Buffalo Bulls)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "start_time": "2026-12-05T17:00Z",
-          "units": 0
-        },
         {
           "date": "2026-12-05",
           "decision": "PASS",
@@ -4057,7 +4056,7 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-12-05T01:49:19.479389Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "sportsgambler_fifa_world_cup": {
       "date": "2026-07-19",
@@ -4090,11 +4089,11 @@
     "sportsgambler_mlb": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T01:49:19.479389Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportsgambler_mlb",
@@ -4105,15 +4104,11 @@
           "cfb": 5,
           "nba": 2
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        ],
+        "optionalErrors": [],
         "pick_count": 0,
         "provider": "sportsgambler",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        },
-        "updatedAt": "2026-12-05T01:49:19.479389Z",
+        "sportErrors": {},
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -4124,16 +4119,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-05T01:49:19.479389Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "sportsgambler_nba": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T15:34:20.902162Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T15:34:20.902162Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T15:34:20.902162Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportsgambler_nba",
@@ -4148,7 +4143,7 @@
         "pick_count": 2,
         "provider": "sportsgambler",
         "sportErrors": {},
-        "updatedAt": "2026-12-05T15:34:20.902162Z",
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -4197,7 +4192,7 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-12-05T15:34:20.902162Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "sportsgambler_nba_summer": {
       "date": "2026-07-19",
@@ -4230,11 +4225,11 @@
     "sportsgambler_nfl": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T01:49:19.479389Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportsgambler_nfl",
@@ -4245,15 +4240,11 @@
           "cfb": 5,
           "nba": 2
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        ],
+        "optionalErrors": [],
         "pick_count": 0,
         "provider": "sportsgambler",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        },
-        "updatedAt": "2026-12-05T01:49:19.479389Z",
+        "sportErrors": {},
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -4264,16 +4255,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-05T01:49:19.479389Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "sportsgambler_wnba": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T01:49:19.479389Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportsgambler_wnba",
@@ -4284,15 +4275,11 @@
           "cfb": 5,
           "nba": 2
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        ],
+        "optionalErrors": [],
         "pick_count": 0,
         "provider": "sportsgambler",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        },
-        "updatedAt": "2026-12-05T01:49:19.479389Z",
+        "sportErrors": {},
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -4303,16 +4290,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-05T01:49:19.479389Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "sportytrader_cfb": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T01:49:19.479389Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportytrader_cfb",
@@ -4323,42 +4310,20 @@
           "cfb": 5,
           "nba": 2
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-        ],
-        "pick_count": 3,
+        "optionalErrors": [],
+        "pick_count": 2,
         "provider": "sportytrader",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-        },
-        "updatedAt": "2026-12-05T01:49:19.479389Z",
+        "sportErrors": {},
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
           "nfl"
         ]
       },
-      "note": "Scheduled sportytrader_cfb refresh returned 3 pick(s).",
+      "note": "Scheduled sportytrader_cfb refresh returned 2 pick(s).",
       "ok": true,
       "picks": [
-        {
-          "date": "2026-12-05",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Miami Hurricanes vs Wake Forest Demon Deacons",
-          "game_start_time": "2026-12-05T17:00Z",
-          "matchup": "Miami Hurricanes vs Wake Forest Demon Deacons",
-          "odds": null,
-          "pick": "Over 56.5 Total Points (Hurricanes vs Deacons)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportyTraderCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "start_time": "2026-12-05T17:00Z",
-          "units": 0
-        },
         {
           "date": "2026-12-05",
           "decision": "PASS",
@@ -4398,7 +4363,7 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-12-05T01:49:19.479389Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "sportytrader_fifa_world_cup": {
       "date": "2026-07-19",
@@ -4431,11 +4396,11 @@
     "sportytrader_mlb": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T01:49:19.479389Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportytrader_mlb",
@@ -4446,15 +4411,11 @@
           "cfb": 5,
           "nba": 2
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-        ],
+        "optionalErrors": [],
         "pick_count": 0,
         "provider": "sportytrader",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-        },
-        "updatedAt": "2026-12-05T01:49:19.479389Z",
+        "sportErrors": {},
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -4465,16 +4426,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-05T01:49:19.479389Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "sportytrader_nba": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T15:34:20.902162Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T15:34:20.902162Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T15:34:20.902162Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportytrader_nba",
@@ -4486,17 +4447,17 @@
           "nba": 2
         },
         "optionalErrors": [],
-        "pick_count": 1,
+        "pick_count": 2,
         "provider": "sportytrader",
         "sportErrors": {},
-        "updatedAt": "2026-12-05T15:34:20.902162Z",
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
           "nfl"
         ]
       },
-      "note": "Scheduled sportytrader_nba refresh returned 1 pick(s).",
+      "note": "Scheduled sportytrader_nba refresh returned 2 pick(s).",
       "ok": true,
       "picks": [
         {
@@ -4516,11 +4477,27 @@
           "sport": "NBA",
           "start_time": "2026-12-06T00:30Z",
           "units": 0
+        },
+        {
+          "date": "2026-12-05",
+          "decision": "PASS",
+          "edge": null,
+          "game": "Portland Trail Blazers vs Memphis Grizzlies",
+          "matchup": "Portland Trail Blazers vs Memphis Grizzlies",
+          "odds": null,
+          "pick": "Under 224.5 (Trail Blazers vs Grizzlies)",
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "source": "SportyTraderNBA",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "NBA",
+          "units": 0
         }
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-12-05T15:34:20.902162Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "sportytrader_nba_summer": {
       "date": "2026-07-19",
@@ -4553,11 +4530,11 @@
     "sportytrader_nfl": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T01:49:19.479389Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportytrader_nfl",
@@ -4568,15 +4545,11 @@
           "cfb": 5,
           "nba": 2
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-        ],
+        "optionalErrors": [],
         "pick_count": 0,
         "provider": "sportytrader",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-        },
-        "updatedAt": "2026-12-05T01:49:19.479389Z",
+        "sportErrors": {},
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -4587,16 +4560,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-05T01:49:19.479389Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "sportytrader_wnba": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T01:49:19.479389Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportytrader_wnba",
@@ -4607,15 +4580,11 @@
           "cfb": 5,
           "nba": 2
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-        ],
+        "optionalErrors": [],
         "pick_count": 0,
         "provider": "sportytrader",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-        },
-        "updatedAt": "2026-12-05T01:49:19.479389Z",
+        "sportErrors": {},
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -4626,15 +4595,15 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-05T01:49:19.479389Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "tennistonic_tennis": {
       "date": "2026-12-05",
-      "generatedAt": "2026-12-05T17:44:34.816408Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T17:44:34.816408Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T17:44:34.816408Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "attemptedUrls": 6,
         "blockedUrls": 0,
@@ -4642,9 +4611,9 @@
         "expectedMatchups": 2,
         "failedUrls": 0,
         "feed": "tennistonic_tennis",
-        "from": "local",
+        "from": "github-actions",
         "interrupted": false,
-        "leagues": "tennis",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 2,
         "missingMatchups": [],
         "officialMatchups": 4,
@@ -4655,7 +4624,7 @@
           "Zhang Shuai vs Aliona Falei",
           "Ipek Oz vs Laura Pigossi"
         ],
-        "updatedAt": "2026-12-05T17:44:34.816408Z"
+        "updatedAt": "2026-12-05T19:12:42.992575Z"
       },
       "note": "TennisTonic matched 2 tennis prediction(s) against 4 official 2026-12-05 singles matchup(s).",
       "ok": true,
@@ -4721,7 +4690,7 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-12-05T17:44:34.816408Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     }
   },
   "forebet_cfb": {
@@ -4729,17 +4698,22 @@
     "error": "ForebetCFB incomplete official slate coverage: 4/5",
     "generatedAt": "2026-12-05T17:42:34.948952Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-05T17:42:34.948952Z",
+    "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
     "lastAttemptDate": "2026-12-05",
     "lastAttemptMeta": {
-      "blockedUrls": 0,
-      "matchedPicks": 4,
+      "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
+      "blockedUrls": 1,
+      "matchedPicks": 0,
       "missingMatchups": [
-        "Toledo Rockets @ Buffalo Bulls"
+        "Wake Forest Demon Deacons @ Miami Hurricanes",
+        "Toledo Rockets @ Buffalo Bulls",
+        "Texas Longhorns @ Georgia Bulldogs",
+        "UCLA Bruins @ Indiana Hoosiers",
+        "North Texas Mean Green @ UTSA Roadrunners"
       ],
       "officialMatchups": 5
     },
-    "lastError": "ForebetCFB incomplete official slate coverage: 4/5",
+    "lastError": "ForebetCFB: listing fetch blocked by Cloudflare",
     "meta": {
       "attemptedUrls": 1,
       "blockedUrls": 0,
@@ -4873,37 +4847,47 @@
   },
   "forebet_mlb": {
     "date": "2026-12-05",
-    "generatedAt": "2026-12-05T17:42:12.258633Z",
-    "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-05T17:42:12.258633Z",
+    "generatedAt": "2026-12-05T19:12:42.992575Z",
+    "generatedBy": "github-actions:external-feed-refresh",
+    "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
     "lastAttemptDate": "2026-12-05",
-    "lastSuccessAt": "2026-12-05T17:42:12.258633Z",
+    "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
     "meta": {
       "attemptedUrls": 0,
       "blockedUrls": 0,
       "date": "2026-12-05",
       "expectedMatchups": 0,
       "feed": "forebet_mlb",
-      "from": "local",
-      "leagues": "mlb,wnba,mls,cfb,nfl",
+      "from": "github-actions",
+      "leagues": "nba,mlb,wnba,cfb,nfl",
       "matchedPicks": 0,
       "missingMatchups": [],
       "officialMatchups": 0,
       "unpublishedMatchups": [],
-      "updatedAt": "2026-12-05T17:42:12.258633Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "note": "ForebetMLB has no official 2026-12-05 matchups.",
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-05T17:42:12.258633Z"
+    "updatedAt": "2026-12-05T19:12:42.992575Z"
   },
   "forebet_mls": {
     "date": "2026-12-05",
     "generatedAt": "2026-12-05T17:42:25.632592Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-05T17:42:25.632592Z",
+    "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
     "lastAttemptDate": "2026-12-05",
+    "lastAttemptMeta": {
+      "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
+      "blockedUrls": 1,
+      "matchedPicks": 0,
+      "missingMatchups": [
+        "Columbus Crew @ New England Revolution"
+      ],
+      "officialMatchups": 1
+    },
+    "lastError": "ForebetMLS: listing fetch blocked by Cloudflare",
     "lastSuccessAt": "2026-12-05T17:42:25.632592Z",
     "meta": {
       "attemptedUrls": 1,
@@ -4921,7 +4905,7 @@
       "updatedAt": "2026-12-05T17:42:25.632592Z"
     },
     "note": "ForebetMLS matched 1 published prediction(s) against 1 official 2026-12-05 matchup(s).",
-    "ok": true,
+    "ok": false,
     "picks": [
       {
         "away_team": "Columbus Crew",
@@ -4953,7 +4937,7 @@
         "units": 0
       }
     ],
-    "refreshStatus": "ok",
+    "refreshStatus": "error",
     "scraped_tip_feed": true,
     "updatedAt": "2026-12-05T17:42:25.632592Z"
   },
@@ -4961,10 +4945,11 @@
     "date": "2026-12-03",
     "generatedAt": "2026-12-03T22:48:29.800757Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-05T17:43:16.870266Z",
+    "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
     "lastAttemptDate": "2026-12-05",
     "lastAttemptMeta": {
-      "blockedUrls": 0,
+      "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
+      "blockedUrls": 1,
       "matchedPicks": 0,
       "missingMatchups": [
         "Boston Celtics @ Detroit Pistons",
@@ -4972,7 +4957,7 @@
       ],
       "officialMatchups": 2
     },
-    "lastError": "ForebetNBA incomplete official slate coverage: 0/2",
+    "lastError": "ForebetNBA: listing fetch blocked by Cloudflare",
     "lastSuccessAt": "2026-12-03T22:48:29.800757Z",
     "meta": {
       "attemptedUrls": 1,
@@ -5158,37 +5143,58 @@
   },
   "forebet_nfl": {
     "date": "2026-12-05",
-    "generatedAt": "2026-12-05T17:42:57.655939Z",
-    "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-05T17:42:57.655939Z",
+    "generatedAt": "2026-12-05T19:12:42.992575Z",
+    "generatedBy": "github-actions:external-feed-refresh",
+    "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
     "lastAttemptDate": "2026-12-05",
-    "lastSuccessAt": "2026-12-05T17:42:57.655939Z",
+    "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
     "meta": {
       "attemptedUrls": 0,
       "blockedUrls": 0,
       "date": "2026-12-05",
       "expectedMatchups": 0,
       "feed": "forebet_nfl",
-      "from": "local",
-      "leagues": "mlb,wnba,mls,cfb,nfl",
+      "from": "github-actions",
+      "leagues": "nba,mlb,wnba,cfb,nfl",
       "matchedPicks": 0,
       "missingMatchups": [],
       "officialMatchups": 0,
       "unpublishedMatchups": [],
-      "updatedAt": "2026-12-05T17:42:57.655939Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "note": "ForebetNFL has no official 2026-12-05 matchups.",
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-05T17:42:57.655939Z"
+    "updatedAt": "2026-12-05T19:12:42.992575Z"
   },
   "forebet_nhl": {
     "date": "2026-12-05",
     "generatedAt": "2026-12-05T17:43:04.299079Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-05T17:43:04.299079Z",
+    "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
     "lastAttemptDate": "2026-12-05",
+    "lastAttemptMeta": {
+      "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
+      "blockedUrls": 1,
+      "matchedPicks": 0,
+      "missingMatchups": [
+        "Detroit Red Wings @ Boston Bruins",
+        "Florida Panthers @ Montreal Canadiens",
+        "Columbus Blue Jackets @ Nashville Predators",
+        "New Jersey Devils @ Pittsburgh Penguins",
+        "Washington Capitals @ Calgary Flames",
+        "Tampa Bay Lightning @ Ottawa Senators",
+        "Colorado Avalanche @ New York Rangers",
+        "Toronto Maple Leafs @ Carolina Hurricanes",
+        "Winnipeg Jets @ Vegas Golden Knights",
+        "Philadelphia Flyers @ Minnesota Wild",
+        "Utah Mammoth @ Los Angeles Kings",
+        "Dallas Stars @ Vancouver Canucks"
+      ],
+      "officialMatchups": 12
+    },
+    "lastError": "ForebetNHL: listing fetch blocked by Cloudflare",
     "lastSuccessAt": "2026-12-05T17:43:04.299079Z",
     "meta": {
       "attemptedUrls": 1,
@@ -5206,7 +5212,7 @@
       "updatedAt": "2026-12-05T17:43:04.299079Z"
     },
     "note": "ForebetNHL matched 12 published prediction(s) against 12 official 2026-12-05 matchup(s).",
-    "ok": true,
+    "ok": false,
     "picks": [
       {
         "away_team": "Detroit Red Wings",
@@ -5521,36 +5527,36 @@
         "units": 0
       }
     ],
-    "refreshStatus": "ok",
+    "refreshStatus": "error",
     "scraped_tip_feed": true,
     "updatedAt": "2026-12-05T17:43:04.299079Z"
   },
   "forebet_wnba": {
     "date": "2026-12-05",
-    "generatedAt": "2026-12-05T17:42:19.075192Z",
-    "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-05T17:42:19.075192Z",
+    "generatedAt": "2026-12-05T19:12:42.992575Z",
+    "generatedBy": "github-actions:external-feed-refresh",
+    "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
     "lastAttemptDate": "2026-12-05",
-    "lastSuccessAt": "2026-12-05T17:42:19.075192Z",
+    "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
     "meta": {
       "attemptedUrls": 0,
       "blockedUrls": 0,
       "date": "2026-12-05",
       "expectedMatchups": 0,
       "feed": "forebet_wnba",
-      "from": "local",
-      "leagues": "mlb,wnba,mls,cfb,nfl",
+      "from": "github-actions",
+      "leagues": "nba,mlb,wnba,cfb,nfl",
       "matchedPicks": 0,
       "missingMatchups": [],
       "officialMatchups": 0,
       "unpublishedMatchups": [],
-      "updatedAt": "2026-12-05T17:42:19.075192Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "note": "ForebetWNBA has no official 2026-12-05 matchups.",
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-05T17:42:19.075192Z"
+    "updatedAt": "2026-12-05T19:12:42.992575Z"
   },
   "generatedAt": "2026-12-05T19:04:36.922171Z",
   "generatedBy": "github-actions:model-cache-refresh",
@@ -9113,17 +9119,22 @@
       "error": "ForebetCFB incomplete official slate coverage: 4/5",
       "generatedAt": "2026-12-05T17:42:34.948952Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T17:42:34.948952Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
       "lastAttemptMeta": {
-        "blockedUrls": 0,
-        "matchedPicks": 4,
+        "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
         "missingMatchups": [
-          "Toledo Rockets @ Buffalo Bulls"
+          "Wake Forest Demon Deacons @ Miami Hurricanes",
+          "Toledo Rockets @ Buffalo Bulls",
+          "Texas Longhorns @ Georgia Bulldogs",
+          "UCLA Bruins @ Indiana Hoosiers",
+          "North Texas Mean Green @ UTSA Roadrunners"
         ],
         "officialMatchups": 5
       },
-      "lastError": "ForebetCFB incomplete official slate coverage: 4/5",
+      "lastError": "ForebetCFB: listing fetch blocked by Cloudflare",
       "meta": {
         "attemptedUrls": 1,
         "blockedUrls": 0,
@@ -9467,44 +9478,53 @@
           "units": 0.0
         }
       ],
-      "preserved_after_refresh_error": true,
       "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-12-05T17:42:34.948952Z"
     },
     "forebet_mlb": {
       "date": "2026-12-05",
-      "generatedAt": "2026-12-05T17:42:12.258633Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T17:42:12.258633Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T17:42:12.258633Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-05",
         "expectedMatchups": 0,
         "feed": "forebet_mlb",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-05T17:42:12.258633Z"
+        "updatedAt": "2026-12-05T19:12:42.992575Z"
       },
       "note": "ForebetMLB has no official 2026-12-05 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-05T17:42:12.258633Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "forebet_mls": {
       "date": "2026-12-05",
       "generatedAt": "2026-12-05T17:42:25.632592Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T17:42:25.632592Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "Columbus Crew @ New England Revolution"
+        ],
+        "officialMatchups": 1
+      },
+      "lastError": "ForebetMLS: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-05T17:42:25.632592Z",
       "meta": {
         "attemptedUrls": 1,
@@ -9522,7 +9542,7 @@
         "updatedAt": "2026-12-05T17:42:25.632592Z"
       },
       "note": "ForebetMLS matched 1 published prediction(s) against 1 official 2026-12-05 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "Columbus Crew",
@@ -9561,7 +9581,7 @@
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-12-05T17:42:25.632592Z"
     },
@@ -9569,10 +9589,11 @@
       "date": "2026-12-03",
       "generatedAt": "2026-12-03T22:48:29.800757Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T17:43:16.870266Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
       "lastAttemptMeta": {
-        "blockedUrls": 0,
+        "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
+        "blockedUrls": 1,
         "matchedPicks": 0,
         "missingMatchups": [
           "Boston Celtics @ Detroit Pistons",
@@ -9580,7 +9601,7 @@
         ],
         "officialMatchups": 2
       },
-      "lastError": "ForebetNBA incomplete official slate coverage: 0/2",
+      "lastError": "ForebetNBA: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-03T22:48:29.800757Z",
       "meta": {
         "attemptedUrls": 1,
@@ -9802,37 +9823,58 @@
     },
     "forebet_nfl": {
       "date": "2026-12-05",
-      "generatedAt": "2026-12-05T17:42:57.655939Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T17:42:57.655939Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T17:42:57.655939Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-05",
         "expectedMatchups": 0,
         "feed": "forebet_nfl",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-05T17:42:57.655939Z"
+        "updatedAt": "2026-12-05T19:12:42.992575Z"
       },
       "note": "ForebetNFL has no official 2026-12-05 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-05T17:42:57.655939Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "forebet_nhl": {
       "date": "2026-12-05",
       "generatedAt": "2026-12-05T17:43:04.299079Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T17:43:04.299079Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "Detroit Red Wings @ Boston Bruins",
+          "Florida Panthers @ Montreal Canadiens",
+          "Columbus Blue Jackets @ Nashville Predators",
+          "New Jersey Devils @ Pittsburgh Penguins",
+          "Washington Capitals @ Calgary Flames",
+          "Tampa Bay Lightning @ Ottawa Senators",
+          "Colorado Avalanche @ New York Rangers",
+          "Toronto Maple Leafs @ Carolina Hurricanes",
+          "Winnipeg Jets @ Vegas Golden Knights",
+          "Philadelphia Flyers @ Minnesota Wild",
+          "Utah Mammoth @ Los Angeles Kings",
+          "Dallas Stars @ Vancouver Canucks"
+        ],
+        "officialMatchups": 12
+      },
+      "lastError": "ForebetNHL: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-05T17:43:04.299079Z",
       "meta": {
         "attemptedUrls": 1,
@@ -9850,7 +9892,7 @@
         "updatedAt": "2026-12-05T17:43:04.299079Z"
       },
       "note": "ForebetNHL matched 12 published prediction(s) against 12 official 2026-12-05 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "Detroit Red Wings",
@@ -10261,36 +10303,36 @@
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-12-05T17:43:04.299079Z"
     },
     "forebet_wnba": {
       "date": "2026-12-05",
-      "generatedAt": "2026-12-05T17:42:19.075192Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T17:42:19.075192Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T17:42:19.075192Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-05",
         "expectedMatchups": 0,
         "feed": "forebet_wnba",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-05T17:42:19.075192Z"
+        "updatedAt": "2026-12-05T19:12:42.992575Z"
       },
       "note": "ForebetWNBA has no official 2026-12-05 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-05T17:42:19.075192Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "mlb_first_five": {
       "consensus_gate_version": "mlb_team_consensus_v1.2.0",
@@ -74001,11 +74043,11 @@
     "sportsgambler_cfb": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T01:49:19.479389Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportsgambler_cfb",
@@ -74016,120 +74058,20 @@
           "cfb": 5,
           "nba": 2
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        ],
-        "pick_count": 5,
+        "optionalErrors": [],
+        "pick_count": 3,
         "provider": "sportsgambler",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        },
-        "updatedAt": "2026-12-05T01:49:19.479389Z",
+        "sportErrors": {},
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
           "nfl"
         ]
       },
-      "note": "Scheduled sportsgambler_cfb refresh returned 5 pick(s).",
+      "note": "Scheduled sportsgambler_cfb refresh returned 3 pick(s).",
       "ok": true,
       "picks": [
-        {
-          "date": "2026-12-05",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Wake Forest Demon Deacons @ Miami Hurricanes",
-          "market_away_odds": 130,
-          "market_home_odds": -155,
-          "market_no_vig_selected_probability": 0.417007,
-          "market_odds_captured_at": "2026-12-05T01:49:57.402995Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_updated_at": "2026-12-05T01:49:57.402995Z",
-          "matchup": "Wake Forest Demon Deacons @ Miami Hurricanes",
-          "odds": -120,
-          "opposite_odds": -155,
-          "pick": "Wake Forest +3.5 (Wake Forest Demon Deacons @ Miami Hurricanes)",
-          "pregame_snapshot": {
-            "date": "2026-12-05",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Wake Forest Demon Deacons @ Miami Hurricanes",
-            "market_away_odds": 130,
-            "market_home_odds": -155,
-            "market_no_vig_selected_probability": 0.417007,
-            "market_odds_captured_at": "2026-12-05T01:49:57.402995Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_updated_at": "2026-12-05T01:49:57.402995Z",
-            "matchup": "Wake Forest Demon Deacons @ Miami Hurricanes",
-            "odds": -120,
-            "opposite_odds": -155,
-            "pick": "Wake Forest +3.5 (Wake Forest Demon Deacons @ Miami Hurricanes)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": 130,
-            "source": "SportsGamblerCFB",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "CFB",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": 130,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "units": 0
-        },
-        {
-          "date": "2026-12-05",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Toledo Rockets @ Buffalo Bulls",
-          "market_away_odds": -305,
-          "market_home_odds": 245,
-          "market_no_vig_selected_probability": 0.277921,
-          "market_odds_captured_at": "2026-12-05T01:49:57.402995Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_updated_at": "2026-12-05T01:49:57.402995Z",
-          "matchup": "Toledo Rockets @ Buffalo Bulls",
-          "odds": -115,
-          "opposite_odds": -305,
-          "pick": "Buffalo +7.5 (Toledo Rockets @ Buffalo Bulls)",
-          "pregame_snapshot": {
-            "date": "2026-12-05",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Toledo Rockets @ Buffalo Bulls",
-            "market_away_odds": -305,
-            "market_home_odds": 245,
-            "market_no_vig_selected_probability": 0.277921,
-            "market_odds_captured_at": "2026-12-05T01:49:57.402995Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_updated_at": "2026-12-05T01:49:57.402995Z",
-            "matchup": "Toledo Rockets @ Buffalo Bulls",
-            "odds": -115,
-            "opposite_odds": -305,
-            "pick": "Buffalo +7.5 (Toledo Rockets @ Buffalo Bulls)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": 245,
-            "source": "SportsGamblerCFB",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "CFB",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": 245,
-          "source": "SportsGamblerCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "units": 0
-        },
         {
           "date": "2026-12-05",
           "decision": "PASS",
@@ -74261,16 +74203,16 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-12-05T01:49:19.479389Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "sportsgambler_mlb": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T01:49:19.479389Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportsgambler_mlb",
@@ -74281,15 +74223,11 @@
           "cfb": 5,
           "nba": 2
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        ],
+        "optionalErrors": [],
         "pick_count": 0,
         "provider": "sportsgambler",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        },
-        "updatedAt": "2026-12-05T01:49:19.479389Z",
+        "sportErrors": {},
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -74300,16 +74238,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-05T01:49:19.479389Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "sportsgambler_nba": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T15:34:20.902162Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T15:34:20.902162Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T15:34:20.902162Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportsgambler_nba",
@@ -74324,7 +74262,7 @@
         "pick_count": 2,
         "provider": "sportsgambler",
         "sportErrors": {},
-        "updatedAt": "2026-12-05T15:34:20.902162Z",
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -74435,16 +74373,16 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-12-05T15:34:20.902162Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "sportsgambler_nfl": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T01:49:19.479389Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportsgambler_nfl",
@@ -74455,15 +74393,11 @@
           "cfb": 5,
           "nba": 2
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        ],
+        "optionalErrors": [],
         "pick_count": 0,
         "provider": "sportsgambler",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        },
-        "updatedAt": "2026-12-05T01:49:19.479389Z",
+        "sportErrors": {},
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -74474,16 +74408,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-05T01:49:19.479389Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "sportsgambler_wnba": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T01:49:19.479389Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportsgambler_wnba",
@@ -74494,15 +74428,11 @@
           "cfb": 5,
           "nba": 2
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        ],
+        "optionalErrors": [],
         "pick_count": 0,
         "provider": "sportsgambler",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-        },
-        "updatedAt": "2026-12-05T01:49:19.479389Z",
+        "sportErrors": {},
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -74513,16 +74443,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-05T01:49:19.479389Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "sportytrader_cfb": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T01:49:19.479389Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportytrader_cfb",
@@ -74533,56 +74463,20 @@
           "cfb": 5,
           "nba": 2
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-        ],
-        "pick_count": 3,
+        "optionalErrors": [],
+        "pick_count": 2,
         "provider": "sportytrader",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-        },
-        "updatedAt": "2026-12-05T01:49:19.479389Z",
+        "sportErrors": {},
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
           "nfl"
         ]
       },
-      "note": "Scheduled sportytrader_cfb refresh returned 3 pick(s).",
+      "note": "Scheduled sportytrader_cfb refresh returned 2 pick(s).",
       "ok": true,
       "picks": [
-        {
-          "date": "2026-12-05",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Miami Hurricanes vs Wake Forest Demon Deacons",
-          "matchup": "Miami Hurricanes vs Wake Forest Demon Deacons",
-          "odds": null,
-          "pick": "Over 56.5 Total Points (Hurricanes vs Deacons)",
-          "pregame_snapshot": {
-            "date": "2026-12-05",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Miami Hurricanes vs Wake Forest Demon Deacons",
-            "matchup": "Miami Hurricanes vs Wake Forest Demon Deacons",
-            "odds": null,
-            "pick": "Over 56.5 Total Points (Hurricanes vs Deacons)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "source": "SportyTraderCFB",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "CFB",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportyTraderCFB",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "CFB",
-          "units": 0
-        },
         {
           "date": "2026-12-05",
           "decision": "PASS",
@@ -74682,16 +74576,16 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-12-05T01:49:19.479389Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "sportytrader_mlb": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T01:49:19.479389Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportytrader_mlb",
@@ -74702,15 +74596,11 @@
           "cfb": 5,
           "nba": 2
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-        ],
+        "optionalErrors": [],
         "pick_count": 0,
         "provider": "sportytrader",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-        },
-        "updatedAt": "2026-12-05T01:49:19.479389Z",
+        "sportErrors": {},
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -74721,16 +74611,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-05T01:49:19.479389Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "sportytrader_nba": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T15:34:20.902162Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T15:34:20.902162Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T15:34:20.902162Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportytrader_nba",
@@ -74742,17 +74632,17 @@
           "nba": 2
         },
         "optionalErrors": [],
-        "pick_count": 1,
+        "pick_count": 2,
         "provider": "sportytrader",
         "sportErrors": {},
-        "updatedAt": "2026-12-05T15:34:20.902162Z",
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
           "nfl"
         ]
       },
-      "note": "Scheduled sportytrader_nba refresh returned 1 pick(s).",
+      "note": "Scheduled sportytrader_nba refresh returned 2 pick(s).",
       "ok": true,
       "picks": [
         {
@@ -74786,20 +74676,52 @@
           "source_units": 1,
           "sport": "NBA",
           "units": 0
+        },
+        {
+          "date": "2026-12-05",
+          "decision": "PASS",
+          "edge": null,
+          "game": "Portland Trail Blazers vs Memphis Grizzlies",
+          "matchup": "Portland Trail Blazers vs Memphis Grizzlies",
+          "odds": null,
+          "pick": "Under 224.5 (Trail Blazers vs Grizzlies)",
+          "pregame_snapshot": {
+            "date": "2026-12-05",
+            "decision": "PASS",
+            "edge": null,
+            "game": "Portland Trail Blazers vs Memphis Grizzlies",
+            "matchup": "Portland Trail Blazers vs Memphis Grizzlies",
+            "odds": null,
+            "pick": "Under 224.5 (Trail Blazers vs Grizzlies)",
+            "probability": null,
+            "scraped_tip_demoted": true,
+            "source": "SportyTraderNBA",
+            "source_decision": "BET",
+            "source_units": 1,
+            "sport": "NBA",
+            "units": 0
+          },
+          "probability": null,
+          "scraped_tip_demoted": true,
+          "source": "SportyTraderNBA",
+          "source_decision": "BET",
+          "source_units": 1,
+          "sport": "NBA",
+          "units": 0
         }
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-12-05T15:34:20.902162Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "sportytrader_nfl": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T01:49:19.479389Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportytrader_nfl",
@@ -74810,15 +74732,11 @@
           "cfb": 5,
           "nba": 2
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-        ],
+        "optionalErrors": [],
         "pick_count": 0,
         "provider": "sportytrader",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-        },
-        "updatedAt": "2026-12-05T01:49:19.479389Z",
+        "sportErrors": {},
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -74829,16 +74747,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-05T01:49:19.479389Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "sportytrader_wnba": {
       "date": "2026-12-05",
       "errors": [],
-      "generatedAt": "2026-12-05T01:49:19.479389Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "date": "2026-12-05",
         "feed": "sportytrader_wnba",
@@ -74849,15 +74767,11 @@
           "cfb": 5,
           "nba": 2
         },
-        "optionalErrors": [
-          "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-        ],
+        "optionalErrors": [],
         "pick_count": 0,
         "provider": "sportytrader",
-        "sportErrors": {
-          "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-        },
-        "updatedAt": "2026-12-05T01:49:19.479389Z",
+        "sportErrors": {},
+        "updatedAt": "2026-12-05T19:12:42.992575Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -74868,7 +74782,7 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-05T01:49:19.479389Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "tennis": {
       "date": "2026-12-05",
@@ -75308,11 +75222,11 @@
     },
     "tennistonic_tennis": {
       "date": "2026-12-05",
-      "generatedAt": "2026-12-05T17:44:34.816408Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-05T17:44:34.816408Z",
+      "generatedAt": "2026-12-05T19:12:42.992575Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
       "lastAttemptDate": "2026-12-05",
-      "lastSuccessAt": "2026-12-05T17:44:34.816408Z",
+      "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
       "meta": {
         "attemptedUrls": 6,
         "blockedUrls": 0,
@@ -75320,9 +75234,9 @@
         "expectedMatchups": 2,
         "failedUrls": 0,
         "feed": "tennistonic_tennis",
-        "from": "local",
+        "from": "github-actions",
         "interrupted": false,
-        "leagues": "tennis",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 2,
         "missingMatchups": [],
         "officialMatchups": 4,
@@ -75333,7 +75247,7 @@
           "Zhang Shuai vs Aliona Falei",
           "Ipek Oz vs Laura Pigossi"
         ],
-        "updatedAt": "2026-12-05T17:44:34.816408Z"
+        "updatedAt": "2026-12-05T19:12:42.992575Z"
       },
       "note": "TennisTonic matched 2 tennis prediction(s) against 4 official 2026-12-05 singles matchup(s).",
       "ok": true,
@@ -75397,7 +75311,7 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-12-05T17:44:34.816408Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "wnba": {
       "date": "2026-12-05",
@@ -137815,7 +137729,7 @@
     "standings_date": "2026-04-17",
     "team_totals_without_mean": 0
   },
-  "publishedAt": "2026-12-05T19:05:35.315387Z",
+  "publishedAt": "2026-12-05T19:13:14.979205Z",
   "scores24_cfb": {
     "date": "2026-12-05",
     "generatedAt": "2026-12-05T17:37:59.832543Z",
@@ -138159,11 +138073,11 @@
   "sportsgambler_cfb": {
     "date": "2026-12-05",
     "errors": [],
-    "generatedAt": "2026-12-05T01:49:19.479389Z",
+    "generatedAt": "2026-12-05T19:12:42.992575Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+    "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
     "lastAttemptDate": "2026-12-05",
-    "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+    "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
     "meta": {
       "date": "2026-12-05",
       "feed": "sportsgambler_cfb",
@@ -138174,56 +138088,20 @@
         "cfb": 5,
         "nba": 2
       },
-      "optionalErrors": [
-        "nba: empty parse despite nonempty official whitelist (No picks found.)"
-      ],
-      "pick_count": 5,
+      "optionalErrors": [],
+      "pick_count": 3,
       "provider": "sportsgambler",
-      "sportErrors": {
-        "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-      },
-      "updatedAt": "2026-12-05T01:49:19.479389Z",
+      "sportErrors": {},
+      "updatedAt": "2026-12-05T19:12:42.992575Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
         "nfl"
       ]
     },
-    "note": "Scheduled sportsgambler_cfb refresh returned 5 pick(s).",
+    "note": "Scheduled sportsgambler_cfb refresh returned 3 pick(s).",
     "ok": true,
     "picks": [
-      {
-        "date": "2026-12-05",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Wake Forest Demon Deacons @ Miami Hurricanes",
-        "matchup": "Wake Forest Demon Deacons @ Miami Hurricanes",
-        "odds": -120,
-        "pick": "Wake Forest +3.5 (Wake Forest Demon Deacons @ Miami Hurricanes)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerCFB",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "CFB",
-        "units": 0
-      },
-      {
-        "date": "2026-12-05",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Toledo Rockets @ Buffalo Bulls",
-        "matchup": "Toledo Rockets @ Buffalo Bulls",
-        "odds": -115,
-        "pick": "Buffalo +7.5 (Toledo Rockets @ Buffalo Bulls)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerCFB",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "CFB",
-        "units": 0
-      },
       {
         "date": "2026-12-05",
         "decision": "PASS",
@@ -138275,16 +138153,16 @@
     ],
     "refreshStatus": "ok",
     "scraped_tip_feed": true,
-    "updatedAt": "2026-12-05T01:49:19.479389Z"
+    "updatedAt": "2026-12-05T19:12:42.992575Z"
   },
   "sportsgambler_mlb": {
     "date": "2026-12-05",
     "errors": [],
-    "generatedAt": "2026-12-05T01:49:19.479389Z",
+    "generatedAt": "2026-12-05T19:12:42.992575Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+    "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
     "lastAttemptDate": "2026-12-05",
-    "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+    "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
     "meta": {
       "date": "2026-12-05",
       "feed": "sportsgambler_mlb",
@@ -138295,15 +138173,11 @@
         "cfb": 5,
         "nba": 2
       },
-      "optionalErrors": [
-        "nba: empty parse despite nonempty official whitelist (No picks found.)"
-      ],
+      "optionalErrors": [],
       "pick_count": 0,
       "provider": "sportsgambler",
-      "sportErrors": {
-        "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-      },
-      "updatedAt": "2026-12-05T01:49:19.479389Z",
+      "sportErrors": {},
+      "updatedAt": "2026-12-05T19:12:42.992575Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -138314,16 +138188,16 @@
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-05T01:49:19.479389Z"
+    "updatedAt": "2026-12-05T19:12:42.992575Z"
   },
   "sportsgambler_nba": {
     "date": "2026-12-05",
     "errors": [],
-    "generatedAt": "2026-12-05T15:34:20.902162Z",
+    "generatedAt": "2026-12-05T19:12:42.992575Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-05T15:34:20.902162Z",
+    "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
     "lastAttemptDate": "2026-12-05",
-    "lastSuccessAt": "2026-12-05T15:34:20.902162Z",
+    "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
     "meta": {
       "date": "2026-12-05",
       "feed": "sportsgambler_nba",
@@ -138338,7 +138212,7 @@
       "pick_count": 2,
       "provider": "sportsgambler",
       "sportErrors": {},
-      "updatedAt": "2026-12-05T15:34:20.902162Z",
+      "updatedAt": "2026-12-05T19:12:42.992575Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -138383,16 +138257,16 @@
     ],
     "refreshStatus": "ok",
     "scraped_tip_feed": true,
-    "updatedAt": "2026-12-05T15:34:20.902162Z"
+    "updatedAt": "2026-12-05T19:12:42.992575Z"
   },
   "sportsgambler_nfl": {
     "date": "2026-12-05",
     "errors": [],
-    "generatedAt": "2026-12-05T01:49:19.479389Z",
+    "generatedAt": "2026-12-05T19:12:42.992575Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+    "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
     "lastAttemptDate": "2026-12-05",
-    "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+    "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
     "meta": {
       "date": "2026-12-05",
       "feed": "sportsgambler_nfl",
@@ -138403,15 +138277,11 @@
         "cfb": 5,
         "nba": 2
       },
-      "optionalErrors": [
-        "nba: empty parse despite nonempty official whitelist (No picks found.)"
-      ],
+      "optionalErrors": [],
       "pick_count": 0,
       "provider": "sportsgambler",
-      "sportErrors": {
-        "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-      },
-      "updatedAt": "2026-12-05T01:49:19.479389Z",
+      "sportErrors": {},
+      "updatedAt": "2026-12-05T19:12:42.992575Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -138422,16 +138292,16 @@
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-05T01:49:19.479389Z"
+    "updatedAt": "2026-12-05T19:12:42.992575Z"
   },
   "sportsgambler_wnba": {
     "date": "2026-12-05",
     "errors": [],
-    "generatedAt": "2026-12-05T01:49:19.479389Z",
+    "generatedAt": "2026-12-05T19:12:42.992575Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+    "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
     "lastAttemptDate": "2026-12-05",
-    "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+    "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
     "meta": {
       "date": "2026-12-05",
       "feed": "sportsgambler_wnba",
@@ -138442,15 +138312,11 @@
         "cfb": 5,
         "nba": 2
       },
-      "optionalErrors": [
-        "nba: empty parse despite nonempty official whitelist (No picks found.)"
-      ],
+      "optionalErrors": [],
       "pick_count": 0,
       "provider": "sportsgambler",
-      "sportErrors": {
-        "nba": "nba: empty parse despite nonempty official whitelist (No picks found.)"
-      },
-      "updatedAt": "2026-12-05T01:49:19.479389Z",
+      "sportErrors": {},
+      "updatedAt": "2026-12-05T19:12:42.992575Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -138461,16 +138327,16 @@
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-05T01:49:19.479389Z"
+    "updatedAt": "2026-12-05T19:12:42.992575Z"
   },
   "sportytrader_cfb": {
     "date": "2026-12-05",
     "errors": [],
-    "generatedAt": "2026-12-05T01:49:19.479389Z",
+    "generatedAt": "2026-12-05T19:12:42.992575Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+    "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
     "lastAttemptDate": "2026-12-05",
-    "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+    "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
     "meta": {
       "date": "2026-12-05",
       "feed": "sportytrader_cfb",
@@ -138481,40 +138347,20 @@
         "cfb": 5,
         "nba": 2
       },
-      "optionalErrors": [
-        "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-      ],
-      "pick_count": 3,
+      "optionalErrors": [],
+      "pick_count": 2,
       "provider": "sportytrader",
-      "sportErrors": {
-        "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-      },
-      "updatedAt": "2026-12-05T01:49:19.479389Z",
+      "sportErrors": {},
+      "updatedAt": "2026-12-05T19:12:42.992575Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
         "nfl"
       ]
     },
-    "note": "Scheduled sportytrader_cfb refresh returned 3 pick(s).",
+    "note": "Scheduled sportytrader_cfb refresh returned 2 pick(s).",
     "ok": true,
     "picks": [
-      {
-        "date": "2026-12-05",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Miami Hurricanes vs Wake Forest Demon Deacons",
-        "matchup": "Miami Hurricanes vs Wake Forest Demon Deacons",
-        "odds": null,
-        "pick": "Over 56.5 Total Points (Hurricanes vs Deacons)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportyTraderCFB",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "CFB",
-        "units": 0
-      },
       {
         "date": "2026-12-05",
         "decision": "PASS",
@@ -138550,16 +138396,16 @@
     ],
     "refreshStatus": "ok",
     "scraped_tip_feed": true,
-    "updatedAt": "2026-12-05T01:49:19.479389Z"
+    "updatedAt": "2026-12-05T19:12:42.992575Z"
   },
   "sportytrader_mlb": {
     "date": "2026-12-05",
     "errors": [],
-    "generatedAt": "2026-12-05T01:49:19.479389Z",
+    "generatedAt": "2026-12-05T19:12:42.992575Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+    "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
     "lastAttemptDate": "2026-12-05",
-    "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+    "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
     "meta": {
       "date": "2026-12-05",
       "feed": "sportytrader_mlb",
@@ -138570,15 +138416,11 @@
         "cfb": 5,
         "nba": 2
       },
-      "optionalErrors": [
-        "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-      ],
+      "optionalErrors": [],
       "pick_count": 0,
       "provider": "sportytrader",
-      "sportErrors": {
-        "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-      },
-      "updatedAt": "2026-12-05T01:49:19.479389Z",
+      "sportErrors": {},
+      "updatedAt": "2026-12-05T19:12:42.992575Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -138589,16 +138431,16 @@
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-05T01:49:19.479389Z"
+    "updatedAt": "2026-12-05T19:12:42.992575Z"
   },
   "sportytrader_nba": {
     "date": "2026-12-05",
     "errors": [],
-    "generatedAt": "2026-12-05T15:34:20.902162Z",
+    "generatedAt": "2026-12-05T19:12:42.992575Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-05T15:34:20.902162Z",
+    "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
     "lastAttemptDate": "2026-12-05",
-    "lastSuccessAt": "2026-12-05T15:34:20.902162Z",
+    "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
     "meta": {
       "date": "2026-12-05",
       "feed": "sportytrader_nba",
@@ -138610,17 +138452,17 @@
         "nba": 2
       },
       "optionalErrors": [],
-      "pick_count": 1,
+      "pick_count": 2,
       "provider": "sportytrader",
       "sportErrors": {},
-      "updatedAt": "2026-12-05T15:34:20.902162Z",
+      "updatedAt": "2026-12-05T19:12:42.992575Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
         "nfl"
       ]
     },
-    "note": "Scheduled sportytrader_nba refresh returned 1 pick(s).",
+    "note": "Scheduled sportytrader_nba refresh returned 2 pick(s).",
     "ok": true,
     "picks": [
       {
@@ -138638,20 +138480,36 @@
         "source_units": 1,
         "sport": "NBA",
         "units": 0
+      },
+      {
+        "date": "2026-12-05",
+        "decision": "PASS",
+        "edge": null,
+        "game": "Portland Trail Blazers vs Memphis Grizzlies",
+        "matchup": "Portland Trail Blazers vs Memphis Grizzlies",
+        "odds": null,
+        "pick": "Under 224.5 (Trail Blazers vs Grizzlies)",
+        "probability": null,
+        "scraped_tip_demoted": true,
+        "source": "SportyTraderNBA",
+        "source_decision": "BET",
+        "source_units": 1,
+        "sport": "NBA",
+        "units": 0
       }
     ],
     "refreshStatus": "ok",
     "scraped_tip_feed": true,
-    "updatedAt": "2026-12-05T15:34:20.902162Z"
+    "updatedAt": "2026-12-05T19:12:42.992575Z"
   },
   "sportytrader_nfl": {
     "date": "2026-12-05",
     "errors": [],
-    "generatedAt": "2026-12-05T01:49:19.479389Z",
+    "generatedAt": "2026-12-05T19:12:42.992575Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+    "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
     "lastAttemptDate": "2026-12-05",
-    "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+    "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
     "meta": {
       "date": "2026-12-05",
       "feed": "sportytrader_nfl",
@@ -138662,15 +138520,11 @@
         "cfb": 5,
         "nba": 2
       },
-      "optionalErrors": [
-        "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-      ],
+      "optionalErrors": [],
       "pick_count": 0,
       "provider": "sportytrader",
-      "sportErrors": {
-        "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-      },
-      "updatedAt": "2026-12-05T01:49:19.479389Z",
+      "sportErrors": {},
+      "updatedAt": "2026-12-05T19:12:42.992575Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -138681,16 +138535,16 @@
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-05T01:49:19.479389Z"
+    "updatedAt": "2026-12-05T19:12:42.992575Z"
   },
   "sportytrader_wnba": {
     "date": "2026-12-05",
     "errors": [],
-    "generatedAt": "2026-12-05T01:49:19.479389Z",
+    "generatedAt": "2026-12-05T19:12:42.992575Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-05T01:49:19.479389Z",
+    "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
     "lastAttemptDate": "2026-12-05",
-    "lastSuccessAt": "2026-12-05T01:49:19.479389Z",
+    "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
     "meta": {
       "date": "2026-12-05",
       "feed": "sportytrader_wnba",
@@ -138701,15 +138555,11 @@
         "cfb": 5,
         "nba": 2
       },
-      "optionalErrors": [
-        "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-      ],
+      "optionalErrors": [],
       "pick_count": 0,
       "provider": "sportytrader",
-      "sportErrors": {
-        "nba": "nba: empty parse despite nonempty official whitelist (No SportyTrader NBA picks parsed. | Diagnostics: listingPages=1 cards=1 officialMatchupCards=0.)"
-      },
-      "updatedAt": "2026-12-05T01:49:19.479389Z",
+      "sportErrors": {},
+      "updatedAt": "2026-12-05T19:12:42.992575Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -138720,15 +138570,15 @@
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-05T01:49:19.479389Z"
+    "updatedAt": "2026-12-05T19:12:42.992575Z"
   },
   "tennistonic_tennis": {
     "date": "2026-12-05",
-    "generatedAt": "2026-12-05T17:44:34.816408Z",
-    "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-05T17:44:34.816408Z",
+    "generatedAt": "2026-12-05T19:12:42.992575Z",
+    "generatedBy": "github-actions:external-feed-refresh",
+    "lastAttemptAt": "2026-12-05T19:12:42.992575Z",
     "lastAttemptDate": "2026-12-05",
-    "lastSuccessAt": "2026-12-05T17:44:34.816408Z",
+    "lastSuccessAt": "2026-12-05T19:12:42.992575Z",
     "meta": {
       "attemptedUrls": 6,
       "blockedUrls": 0,
@@ -138736,9 +138586,9 @@
       "expectedMatchups": 2,
       "failedUrls": 0,
       "feed": "tennistonic_tennis",
-      "from": "local",
+      "from": "github-actions",
       "interrupted": false,
-      "leagues": "tennis",
+      "leagues": "nba,mlb,wnba,cfb,nfl",
       "matchedPicks": 2,
       "missingMatchups": [],
       "officialMatchups": 4,
@@ -138749,7 +138599,7 @@
         "Zhang Shuai vs Aliona Falei",
         "Ipek Oz vs Laura Pigossi"
       ],
-      "updatedAt": "2026-12-05T17:44:34.816408Z"
+      "updatedAt": "2026-12-05T19:12:42.992575Z"
     },
     "note": "TennisTonic matched 2 tennis prediction(s) against 4 official 2026-12-05 singles matchup(s).",
     "ok": true,
@@ -138813,9 +138663,9 @@
     ],
     "refreshStatus": "ok",
     "scraped_tip_feed": true,
-    "updatedAt": "2026-12-05T17:44:34.816408Z"
+    "updatedAt": "2026-12-05T19:12:42.992575Z"
   },
-  "updatedAt": "2026-12-05T19:04:36.922171Z",
+  "updatedAt": "2026-12-05T19:12:42.992575Z",
   "wnba": {
     "date": "2026-12-05",
     "note": "No WNBA picks today \u2014 off-season or no edge found.",
