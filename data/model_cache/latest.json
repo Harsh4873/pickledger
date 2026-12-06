@@ -19,69 +19,87 @@
   },
   "date": "2026-12-06",
   "errors": [],
-  "externalFeedsUpdatedAt": "2026-12-06T20:12:27.654614Z",
-  "external_feed_errors": [],
+  "externalFeedsUpdatedAt": "2026-12-06T21:00:46.317236Z",
+  "external_feed_errors": [
+    "forebet_mls: ForebetMLS: listing fetch blocked by Cloudflare",
+    "tennistonic_tennis: TennisTonic incomplete 2026-12-06 slate (blocked or failed requests): 0 verified pick(s) of 2 official matchup(s).",
+    "forebet_nfl: ForebetNFL: listing fetch blocked by Cloudflare",
+    "forebet_nhl: ForebetNHL: listing fetch blocked by Cloudflare",
+    "forebet_nba: ForebetNBA: listing fetch blocked by Cloudflare"
+  ],
   "external_feeds": {
     "forebet_cfb": {
       "date": "2026-12-06",
-      "generatedAt": "2026-12-06T20:09:28.439827Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T20:09:28.439827Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T20:09:28.439827Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-06",
         "expectedMatchups": 0,
         "feed": "forebet_cfb",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-06T20:09:28.439827Z"
+        "updatedAt": "2026-12-06T21:00:46.317236Z"
       },
       "note": "ForebetCFB has no official 2026-12-06 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-06T20:09:28.439827Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "forebet_mlb": {
       "date": "2026-12-06",
-      "generatedAt": "2026-12-06T20:09:04.473006Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T20:09:04.473006Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T20:09:04.473006Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-06",
         "expectedMatchups": 0,
         "feed": "forebet_mlb",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-06T20:09:04.473006Z"
+        "updatedAt": "2026-12-06T21:00:46.317236Z"
       },
       "note": "ForebetMLB has no official 2026-12-06 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-06T20:09:04.473006Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "forebet_mls": {
       "date": "2026-12-06",
       "generatedAt": "2026-12-06T20:09:18.503497Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T20:09:18.503497Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "FC Cincinnati @ Charlotte FC",
+          "St. Louis CITY SC @ FC Dallas",
+          "San Jose Earthquakes @ Vancouver Whitecaps"
+        ],
+        "officialMatchups": 3
+      },
+      "lastError": "ForebetMLS: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-06T20:09:18.503497Z",
       "meta": {
         "attemptedUrls": 1,
@@ -99,7 +117,7 @@
         "updatedAt": "2026-12-06T20:09:18.503497Z"
       },
       "note": "ForebetMLS matched 3 published prediction(s) against 3 official 2026-12-06 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "FC Cincinnati",
@@ -189,7 +207,7 @@
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-12-06T20:09:18.503497Z"
     },
@@ -197,8 +215,24 @@
       "date": "2026-12-06",
       "generatedAt": "2026-12-06T20:10:01.772090Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T20:10:01.772090Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "Phoenix Suns @ Houston Rockets",
+          "Milwaukee Bucks @ Utah Jazz",
+          "Orlando Magic @ Cleveland Cavaliers",
+          "Washington Wizards @ New York Knicks",
+          "LA Clippers @ Minnesota Timberwolves",
+          "Los Angeles Lakers @ Oklahoma City Thunder",
+          "Sacramento Kings @ Denver Nuggets"
+        ],
+        "officialMatchups": 7
+      },
+      "lastError": "ForebetNBA: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-06T20:10:01.772090Z",
       "meta": {
         "attemptedUrls": 1,
@@ -216,7 +250,7 @@
         "updatedAt": "2026-12-06T20:10:01.772090Z"
       },
       "note": "ForebetNBA matched 7 published prediction(s) against 7 official 2026-12-06 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "Phoenix Suns",
@@ -401,7 +435,7 @@
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-12-06T20:10:01.772090Z"
     },
@@ -409,8 +443,29 @@
       "date": "2026-12-06",
       "generatedAt": "2026-12-06T20:09:35.599673Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T20:09:35.599673Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/american-football/usa/nfl",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "Detroit Lions @ Atlanta Falcons",
+          "Jacksonville Jaguars @ Chicago Bears",
+          "Cincinnati Bengals @ Cleveland Browns",
+          "Washington Commanders @ Tennessee Titans",
+          "Green Bay Packers @ New Orleans Saints",
+          "San Francisco 49ers @ New York Giants",
+          "Los Angeles Chargers @ Tampa Bay Buccaneers",
+          "Miami Dolphins @ Denver Broncos",
+          "Philadelphia Eagles @ Arizona Cardinals",
+          "Carolina Panthers @ Minnesota Vikings",
+          "Buffalo Bills @ New England Patriots",
+          "Houston Texans @ Pittsburgh Steelers"
+        ],
+        "officialMatchups": 12
+      },
+      "lastError": "ForebetNFL: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-06T20:09:35.599673Z",
       "meta": {
         "attemptedUrls": 1,
@@ -428,7 +483,7 @@
         "updatedAt": "2026-12-06T20:09:35.599673Z"
       },
       "note": "ForebetNFL matched 12 published prediction(s) against 12 official 2026-12-06 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "Detroit Lions",
@@ -743,7 +798,7 @@
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-12-06T20:09:35.599673Z"
     },
@@ -751,8 +806,23 @@
       "date": "2026-12-06",
       "generatedAt": "2026-12-06T20:09:47.924514Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T20:09:47.924514Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "San Jose Sharks @ Pittsburgh Penguins",
+          "Nashville Predators @ St. Louis Blues",
+          "Ottawa Senators @ Montreal Canadiens",
+          "Edmonton Oilers @ Chicago Blackhawks",
+          "Winnipeg Jets @ Anaheim Ducks",
+          "Buffalo Sabres @ Seattle Kraken"
+        ],
+        "officialMatchups": 6
+      },
+      "lastError": "ForebetNHL: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-06T20:09:47.924514Z",
       "meta": {
         "attemptedUrls": 1,
@@ -770,7 +840,7 @@
         "updatedAt": "2026-12-06T20:09:47.924514Z"
       },
       "note": "ForebetNHL matched 6 published prediction(s) against 6 official 2026-12-06 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "San Jose Sharks",
@@ -929,36 +999,36 @@
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-12-06T20:09:47.924514Z"
     },
     "forebet_wnba": {
       "date": "2026-12-06",
-      "generatedAt": "2026-12-06T20:09:11.232536Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T20:09:11.232536Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T20:09:11.232536Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-06",
         "expectedMatchups": 0,
         "feed": "forebet_wnba",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-06T20:09:11.232536Z"
+        "updatedAt": "2026-12-06T21:00:46.317236Z"
       },
       "note": "ForebetWNBA has no official 2026-12-06 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-06T20:09:11.232536Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "scores24_cfb": {
       "date": "2026-12-06",
@@ -1627,11 +1697,11 @@
     "sportsgambler_cfb": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportsgambler_cfb",
@@ -1646,7 +1716,7 @@
         "pick_count": 0,
         "provider": "sportsgambler",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -1657,7 +1727,7 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "sportsgambler_fifa_world_cup": {
       "date": "2026-07-19",
@@ -1690,11 +1760,11 @@
     "sportsgambler_mlb": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportsgambler_mlb",
@@ -1709,7 +1779,7 @@
         "pick_count": 0,
         "provider": "sportsgambler",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -1720,16 +1790,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "sportsgambler_nba": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportsgambler_nba",
@@ -1744,7 +1814,7 @@
         "pick_count": 6,
         "provider": "sportsgambler",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -1865,7 +1935,7 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "sportsgambler_nba_summer": {
       "date": "2026-07-19",
@@ -1898,11 +1968,11 @@
     "sportsgambler_nfl": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportsgambler_nfl",
@@ -1914,145 +1984,19 @@
           "nfl": 12
         },
         "optionalErrors": [],
-        "pick_count": 12,
+        "pick_count": 5,
         "provider": "sportsgambler",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
           "cfb"
         ]
       },
-      "note": "Scheduled sportsgambler_nfl refresh returned 12 pick(s).",
+      "note": "Scheduled sportsgambler_nfl refresh returned 5 pick(s).",
       "ok": true,
       "picks": [
-        {
-          "date": "2026-12-06",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Cincinnati Bengals @ Cleveland Browns",
-          "game_start_time": "2026-12-06T18:00Z",
-          "matchup": "Cincinnati Bengals @ Cleveland Browns",
-          "odds": -115,
-          "pick": "Over 40.5 Points (Cincinnati Bengals @ Cleveland Browns)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerNFL",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "NFL",
-          "start_time": "2026-12-06T18:00Z",
-          "units": 0
-        },
-        {
-          "date": "2026-12-06",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Jacksonville Jaguars @ Chicago Bears",
-          "game_start_time": "2026-12-06T18:00Z",
-          "matchup": "Jacksonville Jaguars @ Chicago Bears",
-          "odds": -110,
-          "pick": "Jaguars +3 (Jacksonville Jaguars @ Chicago Bears)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerNFL",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "NFL",
-          "start_time": "2026-12-06T18:00Z",
-          "units": 0
-        },
-        {
-          "date": "2026-12-06",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Washington Commanders @ Tennessee Titans",
-          "game_start_time": "2026-12-06T18:00Z",
-          "matchup": "Washington Commanders @ Tennessee Titans",
-          "odds": -115,
-          "pick": "Over 42.5 Points (Washington Commanders @ Tennessee Titans)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerNFL",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "NFL",
-          "start_time": "2026-12-06T18:00Z",
-          "units": 0
-        },
-        {
-          "date": "2026-12-06",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Los Angeles Chargers @ Tampa Bay Buccaneers",
-          "game_start_time": "2026-12-06T18:00Z",
-          "matchup": "Los Angeles Chargers @ Tampa Bay Buccaneers",
-          "odds": -120,
-          "pick": "Buccaneers -5.5 (Los Angeles Chargers @ Tampa Bay Buccaneers)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerNFL",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "NFL",
-          "start_time": "2026-12-06T18:00Z",
-          "units": 0
-        },
-        {
-          "date": "2026-12-06",
-          "decision": "PASS",
-          "edge": null,
-          "game": "San Francisco 49ers @ New York Giants",
-          "game_start_time": "2026-12-06T18:00Z",
-          "matchup": "San Francisco 49ers @ New York Giants",
-          "odds": -105,
-          "pick": "Over 46.5 Points (San Francisco 49ers @ New York Giants)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerNFL",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "NFL",
-          "start_time": "2026-12-06T18:00Z",
-          "units": 0
-        },
-        {
-          "date": "2026-12-06",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Detroit Lions @ Atlanta Falcons",
-          "game_start_time": "2026-12-06T18:00Z",
-          "matchup": "Detroit Lions @ Atlanta Falcons",
-          "odds": -110,
-          "pick": "Under 53.5 Points (Detroit Lions @ Atlanta Falcons)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerNFL",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "NFL",
-          "start_time": "2026-12-06T18:00Z",
-          "units": 0
-        },
-        {
-          "date": "2026-12-06",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Green Bay Packers @ New Orleans Saints",
-          "game_start_time": "2026-12-06T18:00Z",
-          "matchup": "Green Bay Packers @ New Orleans Saints",
-          "odds": -104,
-          "pick": "Packers -6.5 (Green Bay Packers @ New Orleans Saints)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportsGamblerNFL",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "NFL",
-          "start_time": "2026-12-06T18:00Z",
-          "units": 0
-        },
         {
           "date": "2026-12-06",
           "decision": "PASS",
@@ -2146,16 +2090,16 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "sportsgambler_wnba": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportsgambler_wnba",
@@ -2170,7 +2114,7 @@
         "pick_count": 0,
         "provider": "sportsgambler",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -2181,16 +2125,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "sportytrader_cfb": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportytrader_cfb",
@@ -2205,7 +2149,7 @@
         "pick_count": 0,
         "provider": "sportytrader",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -2216,7 +2160,7 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "sportytrader_fifa_world_cup": {
       "date": "2026-07-19",
@@ -2249,11 +2193,11 @@
     "sportytrader_mlb": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportytrader_mlb",
@@ -2268,7 +2212,7 @@
         "pick_count": 0,
         "provider": "sportytrader",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -2279,16 +2223,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "sportytrader_nba": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportytrader_nba",
@@ -2300,17 +2244,17 @@
           "nfl": 12
         },
         "optionalErrors": [],
-        "pick_count": 6,
+        "pick_count": 5,
         "provider": "sportytrader",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
           "cfb"
         ]
       },
-      "note": "Scheduled sportytrader_nba refresh returned 6 pick(s).",
+      "note": "Scheduled sportytrader_nba refresh returned 5 pick(s).",
       "ok": true,
       "picks": [
         {
@@ -2329,24 +2273,6 @@
           "source_decision": "BET",
           "source_units": 1,
           "sport": "NBA",
-          "units": 0
-        },
-        {
-          "date": "2026-12-06",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Houston Rockets vs Phoenix Suns",
-          "game_start_time": "2026-12-06T20:30Z",
-          "matchup": "Houston Rockets vs Phoenix Suns",
-          "odds": null,
-          "pick": "Rockets -9.5 (Rockets vs Suns)",
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "source": "SportyTraderNBA",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "NBA",
-          "start_time": "2026-12-06T20:30Z",
           "units": 0
         },
         {
@@ -2422,7 +2348,7 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "sportytrader_nba_summer": {
       "date": "2026-07-19",
@@ -2455,11 +2381,11 @@
     "sportytrader_nfl": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportytrader_nfl",
@@ -2474,7 +2400,7 @@
         "pick_count": 5,
         "provider": "sportytrader",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -2575,16 +2501,16 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "sportytrader_wnba": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportytrader_wnba",
@@ -2599,7 +2525,7 @@
         "pick_count": 0,
         "provider": "sportytrader",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -2610,27 +2536,31 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "tennistonic_tennis": {
       "date": "2026-12-06",
       "generatedAt": "2026-12-06T20:11:46.615484Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T20:11:46.615484Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
+      "lastError": "TennisTonic incomplete 2026-12-06 slate (blocked or failed requests): 0 verified pick(s) of 2 official matchup(s).",
       "lastSuccessAt": "2026-12-06T20:11:46.615484Z",
       "meta": {
         "attemptedUrls": 4,
         "blockedUrls": 0,
         "date": "2026-12-06",
-        "expectedMatchups": 0,
+        "expectedMatchups": 2,
         "failedUrls": 0,
         "feed": "tennistonic_tennis",
         "from": "local",
         "interrupted": false,
         "leagues": "tennis",
         "matchedPicks": 0,
-        "missingMatchups": [],
+        "missingMatchups": [
+          "Aliona Falei vs Clara Burel",
+          "Darja Semenistaja vs Ipek Oz"
+        ],
         "officialMatchups": 2,
         "timedOut": false,
         "unattemptedMatchups": [],
@@ -2642,72 +2572,84 @@
         "updatedAt": "2026-12-06T20:11:46.615484Z"
       },
       "note": "TennisTonic matched 0 tennis prediction(s) against 2 official 2026-12-06 singles matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "updatedAt": "2026-12-06T20:11:46.615484Z"
     }
   },
   "forebet_cfb": {
     "date": "2026-12-06",
-    "generatedAt": "2026-12-06T20:09:28.439827Z",
-    "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-06T20:09:28.439827Z",
+    "generatedAt": "2026-12-06T21:00:46.317236Z",
+    "generatedBy": "github-actions:external-feed-refresh",
+    "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
     "lastAttemptDate": "2026-12-06",
-    "lastSuccessAt": "2026-12-06T20:09:28.439827Z",
+    "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
     "meta": {
       "attemptedUrls": 0,
       "blockedUrls": 0,
       "date": "2026-12-06",
       "expectedMatchups": 0,
       "feed": "forebet_cfb",
-      "from": "local",
-      "leagues": "mlb,wnba,mls,cfb,nfl",
+      "from": "github-actions",
+      "leagues": "nba,mlb,wnba,cfb,nfl",
       "matchedPicks": 0,
       "missingMatchups": [],
       "officialMatchups": 0,
       "unpublishedMatchups": [],
-      "updatedAt": "2026-12-06T20:09:28.439827Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "note": "ForebetCFB has no official 2026-12-06 matchups.",
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-06T20:09:28.439827Z"
+    "updatedAt": "2026-12-06T21:00:46.317236Z"
   },
   "forebet_mlb": {
     "date": "2026-12-06",
-    "generatedAt": "2026-12-06T20:09:04.473006Z",
-    "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-06T20:09:04.473006Z",
+    "generatedAt": "2026-12-06T21:00:46.317236Z",
+    "generatedBy": "github-actions:external-feed-refresh",
+    "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
     "lastAttemptDate": "2026-12-06",
-    "lastSuccessAt": "2026-12-06T20:09:04.473006Z",
+    "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
     "meta": {
       "attemptedUrls": 0,
       "blockedUrls": 0,
       "date": "2026-12-06",
       "expectedMatchups": 0,
       "feed": "forebet_mlb",
-      "from": "local",
-      "leagues": "mlb,wnba,mls,cfb,nfl",
+      "from": "github-actions",
+      "leagues": "nba,mlb,wnba,cfb,nfl",
       "matchedPicks": 0,
       "missingMatchups": [],
       "officialMatchups": 0,
       "unpublishedMatchups": [],
-      "updatedAt": "2026-12-06T20:09:04.473006Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "note": "ForebetMLB has no official 2026-12-06 matchups.",
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-06T20:09:04.473006Z"
+    "updatedAt": "2026-12-06T21:00:46.317236Z"
   },
   "forebet_mls": {
     "date": "2026-12-06",
     "generatedAt": "2026-12-06T20:09:18.503497Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-06T20:09:18.503497Z",
+    "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
     "lastAttemptDate": "2026-12-06",
+    "lastAttemptMeta": {
+      "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
+      "blockedUrls": 1,
+      "matchedPicks": 0,
+      "missingMatchups": [
+        "FC Cincinnati @ Charlotte FC",
+        "St. Louis CITY SC @ FC Dallas",
+        "San Jose Earthquakes @ Vancouver Whitecaps"
+      ],
+      "officialMatchups": 3
+    },
+    "lastError": "ForebetMLS: listing fetch blocked by Cloudflare",
     "lastSuccessAt": "2026-12-06T20:09:18.503497Z",
     "meta": {
       "attemptedUrls": 1,
@@ -2725,7 +2667,7 @@
       "updatedAt": "2026-12-06T20:09:18.503497Z"
     },
     "note": "ForebetMLS matched 3 published prediction(s) against 3 official 2026-12-06 matchup(s).",
-    "ok": true,
+    "ok": false,
     "picks": [
       {
         "away_team": "FC Cincinnati",
@@ -2815,7 +2757,7 @@
         "units": 0
       }
     ],
-    "refreshStatus": "ok",
+    "refreshStatus": "error",
     "scraped_tip_feed": true,
     "updatedAt": "2026-12-06T20:09:18.503497Z"
   },
@@ -2823,8 +2765,24 @@
     "date": "2026-12-06",
     "generatedAt": "2026-12-06T20:10:01.772090Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-06T20:10:01.772090Z",
+    "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
     "lastAttemptDate": "2026-12-06",
+    "lastAttemptMeta": {
+      "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
+      "blockedUrls": 1,
+      "matchedPicks": 0,
+      "missingMatchups": [
+        "Phoenix Suns @ Houston Rockets",
+        "Milwaukee Bucks @ Utah Jazz",
+        "Orlando Magic @ Cleveland Cavaliers",
+        "Washington Wizards @ New York Knicks",
+        "LA Clippers @ Minnesota Timberwolves",
+        "Los Angeles Lakers @ Oklahoma City Thunder",
+        "Sacramento Kings @ Denver Nuggets"
+      ],
+      "officialMatchups": 7
+    },
+    "lastError": "ForebetNBA: listing fetch blocked by Cloudflare",
     "lastSuccessAt": "2026-12-06T20:10:01.772090Z",
     "meta": {
       "attemptedUrls": 1,
@@ -2842,7 +2800,7 @@
       "updatedAt": "2026-12-06T20:10:01.772090Z"
     },
     "note": "ForebetNBA matched 7 published prediction(s) against 7 official 2026-12-06 matchup(s).",
-    "ok": true,
+    "ok": false,
     "picks": [
       {
         "away_team": "Phoenix Suns",
@@ -3027,7 +2985,7 @@
         "units": 0
       }
     ],
-    "refreshStatus": "ok",
+    "refreshStatus": "error",
     "scraped_tip_feed": true,
     "updatedAt": "2026-12-06T20:10:01.772090Z"
   },
@@ -3035,8 +2993,29 @@
     "date": "2026-12-06",
     "generatedAt": "2026-12-06T20:09:35.599673Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-06T20:09:35.599673Z",
+    "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
     "lastAttemptDate": "2026-12-06",
+    "lastAttemptMeta": {
+      "blockedUrl": "https://www.forebet.com/en/american-football/usa/nfl",
+      "blockedUrls": 1,
+      "matchedPicks": 0,
+      "missingMatchups": [
+        "Detroit Lions @ Atlanta Falcons",
+        "Jacksonville Jaguars @ Chicago Bears",
+        "Cincinnati Bengals @ Cleveland Browns",
+        "Washington Commanders @ Tennessee Titans",
+        "Green Bay Packers @ New Orleans Saints",
+        "San Francisco 49ers @ New York Giants",
+        "Los Angeles Chargers @ Tampa Bay Buccaneers",
+        "Miami Dolphins @ Denver Broncos",
+        "Philadelphia Eagles @ Arizona Cardinals",
+        "Carolina Panthers @ Minnesota Vikings",
+        "Buffalo Bills @ New England Patriots",
+        "Houston Texans @ Pittsburgh Steelers"
+      ],
+      "officialMatchups": 12
+    },
+    "lastError": "ForebetNFL: listing fetch blocked by Cloudflare",
     "lastSuccessAt": "2026-12-06T20:09:35.599673Z",
     "meta": {
       "attemptedUrls": 1,
@@ -3054,7 +3033,7 @@
       "updatedAt": "2026-12-06T20:09:35.599673Z"
     },
     "note": "ForebetNFL matched 12 published prediction(s) against 12 official 2026-12-06 matchup(s).",
-    "ok": true,
+    "ok": false,
     "picks": [
       {
         "away_team": "Detroit Lions",
@@ -3369,7 +3348,7 @@
         "units": 0
       }
     ],
-    "refreshStatus": "ok",
+    "refreshStatus": "error",
     "scraped_tip_feed": true,
     "updatedAt": "2026-12-06T20:09:35.599673Z"
   },
@@ -3377,8 +3356,23 @@
     "date": "2026-12-06",
     "generatedAt": "2026-12-06T20:09:47.924514Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-06T20:09:47.924514Z",
+    "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
     "lastAttemptDate": "2026-12-06",
+    "lastAttemptMeta": {
+      "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
+      "blockedUrls": 1,
+      "matchedPicks": 0,
+      "missingMatchups": [
+        "San Jose Sharks @ Pittsburgh Penguins",
+        "Nashville Predators @ St. Louis Blues",
+        "Ottawa Senators @ Montreal Canadiens",
+        "Edmonton Oilers @ Chicago Blackhawks",
+        "Winnipeg Jets @ Anaheim Ducks",
+        "Buffalo Sabres @ Seattle Kraken"
+      ],
+      "officialMatchups": 6
+    },
+    "lastError": "ForebetNHL: listing fetch blocked by Cloudflare",
     "lastSuccessAt": "2026-12-06T20:09:47.924514Z",
     "meta": {
       "attemptedUrls": 1,
@@ -3396,7 +3390,7 @@
       "updatedAt": "2026-12-06T20:09:47.924514Z"
     },
     "note": "ForebetNHL matched 6 published prediction(s) against 6 official 2026-12-06 matchup(s).",
-    "ok": true,
+    "ok": false,
     "picks": [
       {
         "away_team": "San Jose Sharks",
@@ -3555,36 +3549,36 @@
         "units": 0
       }
     ],
-    "refreshStatus": "ok",
+    "refreshStatus": "error",
     "scraped_tip_feed": true,
     "updatedAt": "2026-12-06T20:09:47.924514Z"
   },
   "forebet_wnba": {
     "date": "2026-12-06",
-    "generatedAt": "2026-12-06T20:09:11.232536Z",
-    "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-06T20:09:11.232536Z",
+    "generatedAt": "2026-12-06T21:00:46.317236Z",
+    "generatedBy": "github-actions:external-feed-refresh",
+    "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
     "lastAttemptDate": "2026-12-06",
-    "lastSuccessAt": "2026-12-06T20:09:11.232536Z",
+    "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
     "meta": {
       "attemptedUrls": 0,
       "blockedUrls": 0,
       "date": "2026-12-06",
       "expectedMatchups": 0,
       "feed": "forebet_wnba",
-      "from": "local",
-      "leagues": "mlb,wnba,mls,cfb,nfl",
+      "from": "github-actions",
+      "leagues": "nba,mlb,wnba,cfb,nfl",
       "matchedPicks": 0,
       "missingMatchups": [],
       "officialMatchups": 0,
       "unpublishedMatchups": [],
-      "updatedAt": "2026-12-06T20:09:11.232536Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "note": "ForebetWNBA has no official 2026-12-06 matchups.",
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-06T20:09:11.232536Z"
+    "updatedAt": "2026-12-06T21:00:46.317236Z"
   },
   "generatedAt": "2026-12-06T20:51:51.946021Z",
   "generatedBy": "github-actions:model-cache-refresh",
@@ -5121,64 +5115,76 @@
     },
     "forebet_cfb": {
       "date": "2026-12-06",
-      "generatedAt": "2026-12-06T20:09:28.439827Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T20:09:28.439827Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T20:09:28.439827Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-06",
         "expectedMatchups": 0,
         "feed": "forebet_cfb",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-06T20:09:28.439827Z"
+        "updatedAt": "2026-12-06T21:00:46.317236Z"
       },
       "note": "ForebetCFB has no official 2026-12-06 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-06T20:09:28.439827Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "forebet_mlb": {
       "date": "2026-12-06",
-      "generatedAt": "2026-12-06T20:09:04.473006Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T20:09:04.473006Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T20:09:04.473006Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-06",
         "expectedMatchups": 0,
         "feed": "forebet_mlb",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-06T20:09:04.473006Z"
+        "updatedAt": "2026-12-06T21:00:46.317236Z"
       },
       "note": "ForebetMLB has no official 2026-12-06 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-06T20:09:04.473006Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "forebet_mls": {
       "date": "2026-12-06",
       "generatedAt": "2026-12-06T20:09:18.503497Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T20:09:18.503497Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "FC Cincinnati @ Charlotte FC",
+          "St. Louis CITY SC @ FC Dallas",
+          "San Jose Earthquakes @ Vancouver Whitecaps"
+        ],
+        "officialMatchups": 3
+      },
+      "lastError": "ForebetMLS: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-06T20:09:18.503497Z",
       "meta": {
         "attemptedUrls": 1,
@@ -5196,7 +5202,7 @@
         "updatedAt": "2026-12-06T20:09:18.503497Z"
       },
       "note": "ForebetMLS matched 3 published prediction(s) against 3 official 2026-12-06 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "FC Cincinnati",
@@ -5307,7 +5313,7 @@
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-12-06T20:09:18.503497Z"
     },
@@ -5315,8 +5321,24 @@
       "date": "2026-12-06",
       "generatedAt": "2026-12-06T20:10:01.772090Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T20:10:01.772090Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "Phoenix Suns @ Houston Rockets",
+          "Milwaukee Bucks @ Utah Jazz",
+          "Orlando Magic @ Cleveland Cavaliers",
+          "Washington Wizards @ New York Knicks",
+          "LA Clippers @ Minnesota Timberwolves",
+          "Los Angeles Lakers @ Oklahoma City Thunder",
+          "Sacramento Kings @ Denver Nuggets"
+        ],
+        "officialMatchups": 7
+      },
+      "lastError": "ForebetNBA: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-06T20:10:01.772090Z",
       "meta": {
         "attemptedUrls": 1,
@@ -5334,7 +5356,7 @@
         "updatedAt": "2026-12-06T20:10:01.772090Z"
       },
       "note": "ForebetNBA matched 7 published prediction(s) against 7 official 2026-12-06 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "Phoenix Suns",
@@ -5897,7 +5919,7 @@
           "units": 0.0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-12-06T20:10:01.772090Z"
     },
@@ -5905,8 +5927,29 @@
       "date": "2026-12-06",
       "generatedAt": "2026-12-06T20:09:35.599673Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T20:09:35.599673Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/american-football/usa/nfl",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "Detroit Lions @ Atlanta Falcons",
+          "Jacksonville Jaguars @ Chicago Bears",
+          "Cincinnati Bengals @ Cleveland Browns",
+          "Washington Commanders @ Tennessee Titans",
+          "Green Bay Packers @ New Orleans Saints",
+          "San Francisco 49ers @ New York Giants",
+          "Los Angeles Chargers @ Tampa Bay Buccaneers",
+          "Miami Dolphins @ Denver Broncos",
+          "Philadelphia Eagles @ Arizona Cardinals",
+          "Carolina Panthers @ Minnesota Vikings",
+          "Buffalo Bills @ New England Patriots",
+          "Houston Texans @ Pittsburgh Steelers"
+        ],
+        "officialMatchups": 12
+      },
+      "lastError": "ForebetNFL: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-06T20:09:35.599673Z",
       "meta": {
         "attemptedUrls": 1,
@@ -5924,7 +5967,7 @@
         "updatedAt": "2026-12-06T20:09:35.599673Z"
       },
       "note": "ForebetNFL matched 12 published prediction(s) against 12 official 2026-12-06 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "Detroit Lions",
@@ -6887,7 +6930,7 @@
           "units": 0.0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-12-06T20:09:35.599673Z"
     },
@@ -6895,8 +6938,23 @@
       "date": "2026-12-06",
       "generatedAt": "2026-12-06T20:09:47.924514Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T20:09:47.924514Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
+      "lastAttemptMeta": {
+        "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
+        "blockedUrls": 1,
+        "matchedPicks": 0,
+        "missingMatchups": [
+          "San Jose Sharks @ Pittsburgh Penguins",
+          "Nashville Predators @ St. Louis Blues",
+          "Ottawa Senators @ Montreal Canadiens",
+          "Edmonton Oilers @ Chicago Blackhawks",
+          "Winnipeg Jets @ Anaheim Ducks",
+          "Buffalo Sabres @ Seattle Kraken"
+        ],
+        "officialMatchups": 6
+      },
+      "lastError": "ForebetNHL: listing fetch blocked by Cloudflare",
       "lastSuccessAt": "2026-12-06T20:09:47.924514Z",
       "meta": {
         "attemptedUrls": 1,
@@ -6914,7 +6972,7 @@
         "updatedAt": "2026-12-06T20:09:47.924514Z"
       },
       "note": "ForebetNHL matched 6 published prediction(s) against 6 official 2026-12-06 matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [
         {
           "away_team": "San Jose Sharks",
@@ -7121,36 +7179,36 @@
           "units": 0
         }
       ],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "scraped_tip_feed": true,
       "updatedAt": "2026-12-06T20:09:47.924514Z"
     },
     "forebet_wnba": {
       "date": "2026-12-06",
-      "generatedAt": "2026-12-06T20:09:11.232536Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T20:09:11.232536Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T20:09:11.232536Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "attemptedUrls": 0,
         "blockedUrls": 0,
         "date": "2026-12-06",
         "expectedMatchups": 0,
         "feed": "forebet_wnba",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
         "missingMatchups": [],
         "officialMatchups": 0,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-06T20:09:11.232536Z"
+        "updatedAt": "2026-12-06T21:00:46.317236Z"
       },
       "note": "ForebetWNBA has no official 2026-12-06 matchups.",
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-06T20:09:11.232536Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "mlb_first_five": {
       "consensus_gate_version": "mlb_team_consensus_v1.2.0",
@@ -51980,11 +52038,11 @@
     "sportsgambler_cfb": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportsgambler_cfb",
@@ -51999,7 +52057,7 @@
         "pick_count": 0,
         "provider": "sportsgambler",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -52010,16 +52068,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "sportsgambler_mlb": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportsgambler_mlb",
@@ -52034,7 +52092,7 @@
         "pick_count": 0,
         "provider": "sportsgambler",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -52045,16 +52103,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "sportsgambler_nba": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportsgambler_nba",
@@ -52069,7 +52127,7 @@
         "pick_count": 6,
         "provider": "sportsgambler",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -52358,16 +52416,16 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "sportsgambler_nfl": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportsgambler_nfl",
@@ -52379,363 +52437,19 @@
           "nfl": 12
         },
         "optionalErrors": [],
-        "pick_count": 12,
+        "pick_count": 5,
         "provider": "sportsgambler",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
           "cfb"
         ]
       },
-      "note": "Scheduled sportsgambler_nfl refresh returned 12 pick(s).",
+      "note": "Scheduled sportsgambler_nfl refresh returned 5 pick(s).",
       "ok": true,
       "picks": [
-        {
-          "date": "2026-12-06",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Cincinnati Bengals @ Cleveland Browns",
-          "market_line": 40.5,
-          "market_no_vig_selected_probability": 0.491336,
-          "market_odds_captured_at": "2026-12-06T01:04:41.968388Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_over_odds": -106,
-          "market_under_odds": -114,
-          "market_updated_at": "2026-12-06T01:04:41.968388Z",
-          "matchup": "Cincinnati Bengals @ Cleveland Browns",
-          "odds": -115,
-          "opposite_odds": -114,
-          "pick": "Over 40.5 Points (Cincinnati Bengals @ Cleveland Browns)",
-          "pregame_snapshot": {
-            "date": "2026-12-06",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Cincinnati Bengals @ Cleveland Browns",
-            "market_line": 40.5,
-            "market_no_vig_selected_probability": 0.491336,
-            "market_odds_captured_at": "2026-12-06T01:04:41.968388Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_over_odds": -106,
-            "market_under_odds": -114,
-            "market_updated_at": "2026-12-06T01:04:41.968388Z",
-            "matchup": "Cincinnati Bengals @ Cleveland Browns",
-            "odds": -115,
-            "opposite_odds": -114,
-            "pick": "Over 40.5 Points (Cincinnati Bengals @ Cleveland Browns)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": -106,
-            "source": "SportsGamblerNFL",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "NFL",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": -106,
-          "source": "SportsGamblerNFL",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "NFL",
-          "units": 0
-        },
-        {
-          "date": "2026-12-06",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Jacksonville Jaguars @ Chicago Bears",
-          "market_away_odds": 140,
-          "market_home_odds": -167,
-          "market_no_vig_selected_probability": 0.39982,
-          "market_odds_captured_at": "2026-12-06T01:04:41.968388Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_updated_at": "2026-12-06T01:04:41.968388Z",
-          "matchup": "Jacksonville Jaguars @ Chicago Bears",
-          "odds": -110,
-          "opposite_odds": -167,
-          "pick": "Jaguars +3 (Jacksonville Jaguars @ Chicago Bears)",
-          "pregame_snapshot": {
-            "date": "2026-12-06",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Jacksonville Jaguars @ Chicago Bears",
-            "market_away_odds": 140,
-            "market_home_odds": -167,
-            "market_no_vig_selected_probability": 0.39982,
-            "market_odds_captured_at": "2026-12-06T01:04:41.968388Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_updated_at": "2026-12-06T01:04:41.968388Z",
-            "matchup": "Jacksonville Jaguars @ Chicago Bears",
-            "odds": -110,
-            "opposite_odds": -167,
-            "pick": "Jaguars +3 (Jacksonville Jaguars @ Chicago Bears)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": 140,
-            "source": "SportsGamblerNFL",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "NFL",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": 140,
-          "source": "SportsGamblerNFL",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "NFL",
-          "units": 0
-        },
-        {
-          "date": "2026-12-06",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Washington Commanders @ Tennessee Titans",
-          "market_line": 42.5,
-          "market_no_vig_selected_probability": 0.50109,
-          "market_odds_captured_at": "2026-12-06T01:04:41.968388Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_over_odds": -110,
-          "market_under_odds": -109,
-          "market_updated_at": "2026-12-06T01:04:41.968388Z",
-          "matchup": "Washington Commanders @ Tennessee Titans",
-          "odds": -115,
-          "opposite_odds": -109,
-          "pick": "Over 42.5 Points (Washington Commanders @ Tennessee Titans)",
-          "pregame_snapshot": {
-            "date": "2026-12-06",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Washington Commanders @ Tennessee Titans",
-            "market_line": 42.5,
-            "market_no_vig_selected_probability": 0.50109,
-            "market_odds_captured_at": "2026-12-06T01:04:41.968388Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_over_odds": -110,
-            "market_under_odds": -109,
-            "market_updated_at": "2026-12-06T01:04:41.968388Z",
-            "matchup": "Washington Commanders @ Tennessee Titans",
-            "odds": -115,
-            "opposite_odds": -109,
-            "pick": "Over 42.5 Points (Washington Commanders @ Tennessee Titans)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": -110,
-            "source": "SportsGamblerNFL",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "NFL",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": -110,
-          "source": "SportsGamblerNFL",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "NFL",
-          "units": 0
-        },
-        {
-          "date": "2026-12-06",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Los Angeles Chargers @ Tampa Bay Buccaneers",
-          "market_away_odds": 243,
-          "market_home_odds": -298,
-          "market_no_vig_selected_probability": 0.719746,
-          "market_odds_captured_at": "2026-12-06T01:04:41.968388Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_updated_at": "2026-12-06T01:04:41.968388Z",
-          "matchup": "Los Angeles Chargers @ Tampa Bay Buccaneers",
-          "odds": -120,
-          "opposite_odds": 243,
-          "pick": "Buccaneers -5.5 (Los Angeles Chargers @ Tampa Bay Buccaneers)",
-          "pregame_snapshot": {
-            "date": "2026-12-06",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Los Angeles Chargers @ Tampa Bay Buccaneers",
-            "market_away_odds": 243,
-            "market_home_odds": -298,
-            "market_no_vig_selected_probability": 0.719746,
-            "market_odds_captured_at": "2026-12-06T01:04:41.968388Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_updated_at": "2026-12-06T01:04:41.968388Z",
-            "matchup": "Los Angeles Chargers @ Tampa Bay Buccaneers",
-            "odds": -120,
-            "opposite_odds": 243,
-            "pick": "Buccaneers -5.5 (Los Angeles Chargers @ Tampa Bay Buccaneers)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": -298,
-            "source": "SportsGamblerNFL",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "NFL",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": -298,
-          "source": "SportsGamblerNFL",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "NFL",
-          "units": 0
-        },
-        {
-          "date": "2026-12-06",
-          "decision": "PASS",
-          "edge": null,
-          "game": "San Francisco 49ers @ New York Giants",
-          "market_line": 46.5,
-          "market_no_vig_selected_probability": 0.516387,
-          "market_odds_captured_at": "2026-12-06T01:04:41.968388Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_over_odds": -117,
-          "market_under_odds": -102,
-          "market_updated_at": "2026-12-06T01:04:41.968388Z",
-          "matchup": "San Francisco 49ers @ New York Giants",
-          "odds": -105,
-          "opposite_odds": -102,
-          "pick": "Over 46.5 Points (San Francisco 49ers @ New York Giants)",
-          "pregame_snapshot": {
-            "date": "2026-12-06",
-            "decision": "PASS",
-            "edge": null,
-            "game": "San Francisco 49ers @ New York Giants",
-            "market_line": 46.5,
-            "market_no_vig_selected_probability": 0.516387,
-            "market_odds_captured_at": "2026-12-06T01:04:41.968388Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_over_odds": -117,
-            "market_under_odds": -102,
-            "market_updated_at": "2026-12-06T01:04:41.968388Z",
-            "matchup": "San Francisco 49ers @ New York Giants",
-            "odds": -105,
-            "opposite_odds": -102,
-            "pick": "Over 46.5 Points (San Francisco 49ers @ New York Giants)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": -117,
-            "source": "SportsGamblerNFL",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "NFL",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": -117,
-          "source": "SportsGamblerNFL",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "NFL",
-          "units": 0
-        },
-        {
-          "date": "2026-12-06",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Detroit Lions @ Atlanta Falcons",
-          "market_line": 53.5,
-          "market_no_vig_selected_probability": 0.491336,
-          "market_odds_captured_at": "2026-12-06T01:04:41.968388Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_over_odds": -114,
-          "market_under_odds": -106,
-          "market_updated_at": "2026-12-06T01:04:41.968388Z",
-          "matchup": "Detroit Lions @ Atlanta Falcons",
-          "odds": -110,
-          "opposite_odds": -114,
-          "pick": "Under 53.5 Points (Detroit Lions @ Atlanta Falcons)",
-          "pregame_snapshot": {
-            "date": "2026-12-06",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Detroit Lions @ Atlanta Falcons",
-            "market_line": 53.5,
-            "market_no_vig_selected_probability": 0.491336,
-            "market_odds_captured_at": "2026-12-06T01:04:41.968388Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_over_odds": -114,
-            "market_under_odds": -106,
-            "market_updated_at": "2026-12-06T01:04:41.968388Z",
-            "matchup": "Detroit Lions @ Atlanta Falcons",
-            "odds": -110,
-            "opposite_odds": -114,
-            "pick": "Under 53.5 Points (Detroit Lions @ Atlanta Falcons)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": -106,
-            "source": "SportsGamblerNFL",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "NFL",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": -106,
-          "source": "SportsGamblerNFL",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "NFL",
-          "units": 0
-        },
-        {
-          "date": "2026-12-06",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Green Bay Packers @ New Orleans Saints",
-          "market_away_odds": -274,
-          "market_home_odds": 225,
-          "market_no_vig_selected_probability": 0.704231,
-          "market_odds_captured_at": "2026-12-06T01:04:41.968388Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_updated_at": "2026-12-06T01:04:41.968388Z",
-          "matchup": "Green Bay Packers @ New Orleans Saints",
-          "odds": -104,
-          "opposite_odds": 225,
-          "pick": "Packers -6.5 (Green Bay Packers @ New Orleans Saints)",
-          "pregame_snapshot": {
-            "date": "2026-12-06",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Green Bay Packers @ New Orleans Saints",
-            "market_away_odds": -274,
-            "market_home_odds": 225,
-            "market_no_vig_selected_probability": 0.704231,
-            "market_odds_captured_at": "2026-12-06T01:04:41.968388Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_updated_at": "2026-12-06T01:04:41.968388Z",
-            "matchup": "Green Bay Packers @ New Orleans Saints",
-            "odds": -104,
-            "opposite_odds": 225,
-            "pick": "Packers -6.5 (Green Bay Packers @ New Orleans Saints)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": -274,
-            "source": "SportsGamblerNFL",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "NFL",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": -274,
-          "source": "SportsGamblerNFL",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "NFL",
-          "units": 0
-        },
         {
           "date": "2026-12-06",
           "decision": "PASS",
@@ -52944,16 +52658,16 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "sportsgambler_wnba": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportsgambler_wnba",
@@ -52968,7 +52682,7 @@
         "pick_count": 0,
         "provider": "sportsgambler",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -52979,16 +52693,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "sportytrader_cfb": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportytrader_cfb",
@@ -53003,7 +52717,7 @@
         "pick_count": 0,
         "provider": "sportytrader",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -53014,16 +52728,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "sportytrader_mlb": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportytrader_mlb",
@@ -53038,7 +52752,7 @@
         "pick_count": 0,
         "provider": "sportytrader",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -53049,16 +52763,16 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "sportytrader_nba": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportytrader_nba",
@@ -53070,17 +52784,17 @@
           "nfl": 12
         },
         "optionalErrors": [],
-        "pick_count": 6,
+        "pick_count": 5,
         "provider": "sportytrader",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
           "cfb"
         ]
       },
-      "note": "Scheduled sportytrader_nba refresh returned 6 pick(s).",
+      "note": "Scheduled sportytrader_nba refresh returned 5 pick(s).",
       "ok": true,
       "picks": [
         {
@@ -53129,54 +52843,6 @@
           "probability": null,
           "scraped_tip_demoted": true,
           "selected_odds": -130,
-          "source": "SportyTraderNBA",
-          "source_decision": "BET",
-          "source_units": 1,
-          "sport": "NBA",
-          "units": 0
-        },
-        {
-          "date": "2026-12-06",
-          "decision": "PASS",
-          "edge": null,
-          "game": "Houston Rockets vs Phoenix Suns",
-          "market_away_odds": 322,
-          "market_home_odds": -410,
-          "market_no_vig_selected_probability": 0.772342,
-          "market_odds_captured_at": "2026-12-06T01:04:41.968388Z",
-          "market_odds_provider": "espn_scoreboard:Draft Kings",
-          "market_updated_at": "2026-12-06T01:04:41.968388Z",
-          "matchup": "Houston Rockets vs Phoenix Suns",
-          "odds": null,
-          "opposite_odds": 322,
-          "pick": "Rockets -9.5 (Rockets vs Suns)",
-          "pregame_snapshot": {
-            "date": "2026-12-06",
-            "decision": "PASS",
-            "edge": null,
-            "game": "Houston Rockets vs Phoenix Suns",
-            "market_away_odds": 322,
-            "market_home_odds": -410,
-            "market_no_vig_selected_probability": 0.772342,
-            "market_odds_captured_at": "2026-12-06T01:04:41.968388Z",
-            "market_odds_provider": "espn_scoreboard:Draft Kings",
-            "market_updated_at": "2026-12-06T01:04:41.968388Z",
-            "matchup": "Houston Rockets vs Phoenix Suns",
-            "odds": null,
-            "opposite_odds": 322,
-            "pick": "Rockets -9.5 (Rockets vs Suns)",
-            "probability": null,
-            "scraped_tip_demoted": true,
-            "selected_odds": -410,
-            "source": "SportyTraderNBA",
-            "source_decision": "BET",
-            "source_units": 1,
-            "sport": "NBA",
-            "units": 0
-          },
-          "probability": null,
-          "scraped_tip_demoted": true,
-          "selected_odds": -410,
           "source": "SportyTraderNBA",
           "source_decision": "BET",
           "source_units": 1,
@@ -53384,16 +53050,16 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "sportytrader_nfl": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportytrader_nfl",
@@ -53408,7 +53074,7 @@
         "pick_count": 5,
         "provider": "sportytrader",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -53663,16 +53329,16 @@
       ],
       "refreshStatus": "ok",
       "scraped_tip_feed": true,
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "sportytrader_wnba": {
       "date": "2026-12-06",
       "errors": [],
-      "generatedAt": "2026-12-06T19:15:37.610344Z",
+      "generatedAt": "2026-12-06T21:00:46.317236Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
-      "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+      "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
       "meta": {
         "date": "2026-12-06",
         "feed": "sportytrader_wnba",
@@ -53687,7 +53353,7 @@
         "pick_count": 0,
         "provider": "sportytrader",
         "sportErrors": {},
-        "updatedAt": "2026-12-06T19:15:37.610344Z",
+        "updatedAt": "2026-12-06T21:00:46.317236Z",
         "zeroSlateSports": [
           "mlb",
           "wnba",
@@ -53698,7 +53364,7 @@
       "ok": true,
       "picks": [],
       "refreshStatus": "ok",
-      "updatedAt": "2026-12-06T19:15:37.610344Z"
+      "updatedAt": "2026-12-06T21:00:46.317236Z"
     },
     "tennis": {
       "date": "2026-12-06",
@@ -53940,21 +53606,25 @@
       "date": "2026-12-06",
       "generatedAt": "2026-12-06T20:11:46.615484Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-06T20:11:46.615484Z",
+      "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
       "lastAttemptDate": "2026-12-06",
+      "lastError": "TennisTonic incomplete 2026-12-06 slate (blocked or failed requests): 0 verified pick(s) of 2 official matchup(s).",
       "lastSuccessAt": "2026-12-06T20:11:46.615484Z",
       "meta": {
         "attemptedUrls": 4,
         "blockedUrls": 0,
         "date": "2026-12-06",
-        "expectedMatchups": 0,
+        "expectedMatchups": 2,
         "failedUrls": 0,
         "feed": "tennistonic_tennis",
         "from": "local",
         "interrupted": false,
         "leagues": "tennis",
         "matchedPicks": 0,
-        "missingMatchups": [],
+        "missingMatchups": [
+          "Aliona Falei vs Clara Burel",
+          "Darja Semenistaja vs Ipek Oz"
+        ],
         "officialMatchups": 2,
         "timedOut": false,
         "unattemptedMatchups": [],
@@ -53966,9 +53636,9 @@
         "updatedAt": "2026-12-06T20:11:46.615484Z"
       },
       "note": "TennisTonic matched 0 tennis prediction(s) against 2 official 2026-12-06 singles matchup(s).",
-      "ok": true,
+      "ok": false,
       "picks": [],
-      "refreshStatus": "ok",
+      "refreshStatus": "error",
       "updatedAt": "2026-12-06T20:11:46.615484Z"
     },
     "wnba": {
@@ -96304,7 +95974,7 @@
     "standings_date": "2026-04-17",
     "team_totals_without_mean": 0
   },
-  "publishedAt": "2026-12-06T20:52:55.986594Z",
+  "publishedAt": "2026-12-06T21:01:07.977880Z",
   "scores24_cfb": {
     "date": "2026-12-06",
     "generatedAt": "2026-12-06T19:49:31.460885Z",
@@ -96898,11 +96568,11 @@
   "sportsgambler_cfb": {
     "date": "2026-12-06",
     "errors": [],
-    "generatedAt": "2026-12-06T19:15:37.610344Z",
+    "generatedAt": "2026-12-06T21:00:46.317236Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+    "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
     "lastAttemptDate": "2026-12-06",
-    "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+    "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
     "meta": {
       "date": "2026-12-06",
       "feed": "sportsgambler_cfb",
@@ -96917,7 +96587,7 @@
       "pick_count": 0,
       "provider": "sportsgambler",
       "sportErrors": {},
-      "updatedAt": "2026-12-06T19:15:37.610344Z",
+      "updatedAt": "2026-12-06T21:00:46.317236Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -96928,16 +96598,16 @@
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-06T19:15:37.610344Z"
+    "updatedAt": "2026-12-06T21:00:46.317236Z"
   },
   "sportsgambler_mlb": {
     "date": "2026-12-06",
     "errors": [],
-    "generatedAt": "2026-12-06T19:15:37.610344Z",
+    "generatedAt": "2026-12-06T21:00:46.317236Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+    "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
     "lastAttemptDate": "2026-12-06",
-    "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+    "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
     "meta": {
       "date": "2026-12-06",
       "feed": "sportsgambler_mlb",
@@ -96952,7 +96622,7 @@
       "pick_count": 0,
       "provider": "sportsgambler",
       "sportErrors": {},
-      "updatedAt": "2026-12-06T19:15:37.610344Z",
+      "updatedAt": "2026-12-06T21:00:46.317236Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -96963,16 +96633,16 @@
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-06T19:15:37.610344Z"
+    "updatedAt": "2026-12-06T21:00:46.317236Z"
   },
   "sportsgambler_nba": {
     "date": "2026-12-06",
     "errors": [],
-    "generatedAt": "2026-12-06T19:15:37.610344Z",
+    "generatedAt": "2026-12-06T21:00:46.317236Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+    "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
     "lastAttemptDate": "2026-12-06",
-    "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+    "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
     "meta": {
       "date": "2026-12-06",
       "feed": "sportsgambler_nba",
@@ -96987,7 +96657,7 @@
       "pick_count": 6,
       "provider": "sportsgambler",
       "sportErrors": {},
-      "updatedAt": "2026-12-06T19:15:37.610344Z",
+      "updatedAt": "2026-12-06T21:00:46.317236Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -97098,16 +96768,16 @@
     ],
     "refreshStatus": "ok",
     "scraped_tip_feed": true,
-    "updatedAt": "2026-12-06T19:15:37.610344Z"
+    "updatedAt": "2026-12-06T21:00:46.317236Z"
   },
   "sportsgambler_nfl": {
     "date": "2026-12-06",
     "errors": [],
-    "generatedAt": "2026-12-06T19:15:37.610344Z",
+    "generatedAt": "2026-12-06T21:00:46.317236Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+    "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
     "lastAttemptDate": "2026-12-06",
-    "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+    "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
     "meta": {
       "date": "2026-12-06",
       "feed": "sportsgambler_nfl",
@@ -97119,131 +96789,19 @@
         "nfl": 12
       },
       "optionalErrors": [],
-      "pick_count": 12,
+      "pick_count": 5,
       "provider": "sportsgambler",
       "sportErrors": {},
-      "updatedAt": "2026-12-06T19:15:37.610344Z",
+      "updatedAt": "2026-12-06T21:00:46.317236Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
         "cfb"
       ]
     },
-    "note": "Scheduled sportsgambler_nfl refresh returned 12 pick(s).",
+    "note": "Scheduled sportsgambler_nfl refresh returned 5 pick(s).",
     "ok": true,
     "picks": [
-      {
-        "date": "2026-12-06",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Cincinnati Bengals @ Cleveland Browns",
-        "matchup": "Cincinnati Bengals @ Cleveland Browns",
-        "odds": -115,
-        "pick": "Over 40.5 Points (Cincinnati Bengals @ Cleveland Browns)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerNFL",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "NFL",
-        "units": 0
-      },
-      {
-        "date": "2026-12-06",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Jacksonville Jaguars @ Chicago Bears",
-        "matchup": "Jacksonville Jaguars @ Chicago Bears",
-        "odds": -110,
-        "pick": "Jaguars +3 (Jacksonville Jaguars @ Chicago Bears)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerNFL",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "NFL",
-        "units": 0
-      },
-      {
-        "date": "2026-12-06",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Washington Commanders @ Tennessee Titans",
-        "matchup": "Washington Commanders @ Tennessee Titans",
-        "odds": -115,
-        "pick": "Over 42.5 Points (Washington Commanders @ Tennessee Titans)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerNFL",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "NFL",
-        "units": 0
-      },
-      {
-        "date": "2026-12-06",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Los Angeles Chargers @ Tampa Bay Buccaneers",
-        "matchup": "Los Angeles Chargers @ Tampa Bay Buccaneers",
-        "odds": -120,
-        "pick": "Buccaneers -5.5 (Los Angeles Chargers @ Tampa Bay Buccaneers)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerNFL",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "NFL",
-        "units": 0
-      },
-      {
-        "date": "2026-12-06",
-        "decision": "PASS",
-        "edge": null,
-        "game": "San Francisco 49ers @ New York Giants",
-        "matchup": "San Francisco 49ers @ New York Giants",
-        "odds": -105,
-        "pick": "Over 46.5 Points (San Francisco 49ers @ New York Giants)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerNFL",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "NFL",
-        "units": 0
-      },
-      {
-        "date": "2026-12-06",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Detroit Lions @ Atlanta Falcons",
-        "matchup": "Detroit Lions @ Atlanta Falcons",
-        "odds": -110,
-        "pick": "Under 53.5 Points (Detroit Lions @ Atlanta Falcons)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerNFL",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "NFL",
-        "units": 0
-      },
-      {
-        "date": "2026-12-06",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Green Bay Packers @ New Orleans Saints",
-        "matchup": "Green Bay Packers @ New Orleans Saints",
-        "odds": -104,
-        "pick": "Packers -6.5 (Green Bay Packers @ New Orleans Saints)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportsGamblerNFL",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "NFL",
-        "units": 0
-      },
       {
         "date": "2026-12-06",
         "decision": "PASS",
@@ -97327,16 +96885,16 @@
     ],
     "refreshStatus": "ok",
     "scraped_tip_feed": true,
-    "updatedAt": "2026-12-06T19:15:37.610344Z"
+    "updatedAt": "2026-12-06T21:00:46.317236Z"
   },
   "sportsgambler_wnba": {
     "date": "2026-12-06",
     "errors": [],
-    "generatedAt": "2026-12-06T19:15:37.610344Z",
+    "generatedAt": "2026-12-06T21:00:46.317236Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+    "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
     "lastAttemptDate": "2026-12-06",
-    "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+    "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
     "meta": {
       "date": "2026-12-06",
       "feed": "sportsgambler_wnba",
@@ -97351,7 +96909,7 @@
       "pick_count": 0,
       "provider": "sportsgambler",
       "sportErrors": {},
-      "updatedAt": "2026-12-06T19:15:37.610344Z",
+      "updatedAt": "2026-12-06T21:00:46.317236Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -97362,16 +96920,16 @@
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-06T19:15:37.610344Z"
+    "updatedAt": "2026-12-06T21:00:46.317236Z"
   },
   "sportytrader_cfb": {
     "date": "2026-12-06",
     "errors": [],
-    "generatedAt": "2026-12-06T19:15:37.610344Z",
+    "generatedAt": "2026-12-06T21:00:46.317236Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+    "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
     "lastAttemptDate": "2026-12-06",
-    "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+    "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
     "meta": {
       "date": "2026-12-06",
       "feed": "sportytrader_cfb",
@@ -97386,7 +96944,7 @@
       "pick_count": 0,
       "provider": "sportytrader",
       "sportErrors": {},
-      "updatedAt": "2026-12-06T19:15:37.610344Z",
+      "updatedAt": "2026-12-06T21:00:46.317236Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -97397,16 +96955,16 @@
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-06T19:15:37.610344Z"
+    "updatedAt": "2026-12-06T21:00:46.317236Z"
   },
   "sportytrader_mlb": {
     "date": "2026-12-06",
     "errors": [],
-    "generatedAt": "2026-12-06T19:15:37.610344Z",
+    "generatedAt": "2026-12-06T21:00:46.317236Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+    "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
     "lastAttemptDate": "2026-12-06",
-    "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+    "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
     "meta": {
       "date": "2026-12-06",
       "feed": "sportytrader_mlb",
@@ -97421,7 +96979,7 @@
       "pick_count": 0,
       "provider": "sportytrader",
       "sportErrors": {},
-      "updatedAt": "2026-12-06T19:15:37.610344Z",
+      "updatedAt": "2026-12-06T21:00:46.317236Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -97432,16 +96990,16 @@
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-06T19:15:37.610344Z"
+    "updatedAt": "2026-12-06T21:00:46.317236Z"
   },
   "sportytrader_nba": {
     "date": "2026-12-06",
     "errors": [],
-    "generatedAt": "2026-12-06T19:15:37.610344Z",
+    "generatedAt": "2026-12-06T21:00:46.317236Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+    "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
     "lastAttemptDate": "2026-12-06",
-    "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+    "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
     "meta": {
       "date": "2026-12-06",
       "feed": "sportytrader_nba",
@@ -97453,17 +97011,17 @@
         "nfl": 12
       },
       "optionalErrors": [],
-      "pick_count": 6,
+      "pick_count": 5,
       "provider": "sportytrader",
       "sportErrors": {},
-      "updatedAt": "2026-12-06T19:15:37.610344Z",
+      "updatedAt": "2026-12-06T21:00:46.317236Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
         "cfb"
       ]
     },
-    "note": "Scheduled sportytrader_nba refresh returned 6 pick(s).",
+    "note": "Scheduled sportytrader_nba refresh returned 5 pick(s).",
     "ok": true,
     "picks": [
       {
@@ -97476,22 +97034,6 @@
         "matchup": "Oklahoma City Thunder vs Los Angeles Lakers",
         "odds": 236,
         "pick": "The Lakers -2.5 points + Shai Gilgeous-Alexander 30+ points (2-Leg Parlay) (Thunder vs Lakers)",
-        "probability": null,
-        "scraped_tip_demoted": true,
-        "source": "SportyTraderNBA",
-        "source_decision": "BET",
-        "source_units": 1,
-        "sport": "NBA",
-        "units": 0
-      },
-      {
-        "date": "2026-12-06",
-        "decision": "PASS",
-        "edge": null,
-        "game": "Houston Rockets vs Phoenix Suns",
-        "matchup": "Houston Rockets vs Phoenix Suns",
-        "odds": null,
-        "pick": "Rockets -9.5 (Rockets vs Suns)",
         "probability": null,
         "scraped_tip_demoted": true,
         "source": "SportyTraderNBA",
@@ -97569,16 +97111,16 @@
     ],
     "refreshStatus": "ok",
     "scraped_tip_feed": true,
-    "updatedAt": "2026-12-06T19:15:37.610344Z"
+    "updatedAt": "2026-12-06T21:00:46.317236Z"
   },
   "sportytrader_nfl": {
     "date": "2026-12-06",
     "errors": [],
-    "generatedAt": "2026-12-06T19:15:37.610344Z",
+    "generatedAt": "2026-12-06T21:00:46.317236Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+    "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
     "lastAttemptDate": "2026-12-06",
-    "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+    "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
     "meta": {
       "date": "2026-12-06",
       "feed": "sportytrader_nfl",
@@ -97593,7 +97135,7 @@
       "pick_count": 5,
       "provider": "sportytrader",
       "sportErrors": {},
-      "updatedAt": "2026-12-06T19:15:37.610344Z",
+      "updatedAt": "2026-12-06T21:00:46.317236Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -97686,16 +97228,16 @@
     ],
     "refreshStatus": "ok",
     "scraped_tip_feed": true,
-    "updatedAt": "2026-12-06T19:15:37.610344Z"
+    "updatedAt": "2026-12-06T21:00:46.317236Z"
   },
   "sportytrader_wnba": {
     "date": "2026-12-06",
     "errors": [],
-    "generatedAt": "2026-12-06T19:15:37.610344Z",
+    "generatedAt": "2026-12-06T21:00:46.317236Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-06T19:15:37.610344Z",
+    "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
     "lastAttemptDate": "2026-12-06",
-    "lastSuccessAt": "2026-12-06T19:15:37.610344Z",
+    "lastSuccessAt": "2026-12-06T21:00:46.317236Z",
     "meta": {
       "date": "2026-12-06",
       "feed": "sportytrader_wnba",
@@ -97710,7 +97252,7 @@
       "pick_count": 0,
       "provider": "sportytrader",
       "sportErrors": {},
-      "updatedAt": "2026-12-06T19:15:37.610344Z",
+      "updatedAt": "2026-12-06T21:00:46.317236Z",
       "zeroSlateSports": [
         "mlb",
         "wnba",
@@ -97721,27 +97263,31 @@
     "ok": true,
     "picks": [],
     "refreshStatus": "ok",
-    "updatedAt": "2026-12-06T19:15:37.610344Z"
+    "updatedAt": "2026-12-06T21:00:46.317236Z"
   },
   "tennistonic_tennis": {
     "date": "2026-12-06",
     "generatedAt": "2026-12-06T20:11:46.615484Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-06T20:11:46.615484Z",
+    "lastAttemptAt": "2026-12-06T21:00:46.317236Z",
     "lastAttemptDate": "2026-12-06",
+    "lastError": "TennisTonic incomplete 2026-12-06 slate (blocked or failed requests): 0 verified pick(s) of 2 official matchup(s).",
     "lastSuccessAt": "2026-12-06T20:11:46.615484Z",
     "meta": {
       "attemptedUrls": 4,
       "blockedUrls": 0,
       "date": "2026-12-06",
-      "expectedMatchups": 0,
+      "expectedMatchups": 2,
       "failedUrls": 0,
       "feed": "tennistonic_tennis",
       "from": "local",
       "interrupted": false,
       "leagues": "tennis",
       "matchedPicks": 0,
-      "missingMatchups": [],
+      "missingMatchups": [
+        "Aliona Falei vs Clara Burel",
+        "Darja Semenistaja vs Ipek Oz"
+      ],
       "officialMatchups": 2,
       "timedOut": false,
       "unattemptedMatchups": [],
@@ -97753,12 +97299,12 @@
       "updatedAt": "2026-12-06T20:11:46.615484Z"
     },
     "note": "TennisTonic matched 0 tennis prediction(s) against 2 official 2026-12-06 singles matchup(s).",
-    "ok": true,
+    "ok": false,
     "picks": [],
-    "refreshStatus": "ok",
+    "refreshStatus": "error",
     "updatedAt": "2026-12-06T20:11:46.615484Z"
   },
-  "updatedAt": "2026-12-06T20:51:51.946021Z",
+  "updatedAt": "2026-12-06T21:00:46.317236Z",
   "wnba": {
     "date": "2026-12-06",
     "note": "No WNBA picks today \u2014 off-season or no edge found.",
