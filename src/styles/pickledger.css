@@ -1,11 +1,11 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --bg: #0b0c10; --surface: #121319; --card: #171922; --card-2: #1d202b; --border: #272b38; --border-strong: #363b4d;
-    --accent: #8b93ff; --accent3: #5cc8ff; --gold: #f5c451; --on-accent: #0b0c10;
-    --text: #eef0f6; --muted: #9aa0b4; --danger: #ff6b6b;
-    --win: #3ddc97; --loss: #ff6b6b; --push: #f5c451;
-    --accent-rgb: 139,147,255; --accent3-rgb: 92,200,255; --win-rgb: 61,220,151; --loss-rgb: 255,107,107;
+    --bg: #0a0e13; --surface: #111821; --card: #151d28; --card-2: #1a2330; --border: #233042; --border-strong: #31415a;
+    --accent: #2ee6a6; --accent3: #62b0ff; --gold: #ffd166; --on-accent: #06140e;
+    --text: #eef3f8; --muted: #94a3b8; --danger: #ff8a80;
+    --win: #2ee6a6; --loss: #ff8a80; --push: #ffd166;
+    --accent-rgb: 46,230,166; --accent3-rgb: 98,176,255; --win-rgb: 46,230,166; --loss-rgb: 255,138,128;
     --radius: 18px;
     --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -15,20 +15,20 @@
     --panel-tint: transparent;
   }
   body[data-theme="light"] {
-    --bg: #f6f7fb; --surface: #eceef5; --card: #ffffff; --card-2: #f8f9fc; --border: #dfe2ec; --border-strong: #c8ccdb;
-    --accent: #4f46e5; --accent3: #0369a1; --gold: #a16207; --on-accent: #ffffff;
-    --text: #12131a; --muted: #5b6070; --danger: #c62828;
-    --win: #0f8a5f; --loss: #c62828; --push: #a16207;
-    --accent-rgb: 79,70,229; --accent3-rgb: 3,105,161; --win-rgb: 15,138,95; --loss-rgb: 198,40,40;
+    --bg: #f4f6f9; --surface: #e8edf3; --card: #ffffff; --card-2: #f7f9fb; --border: #d6dee8; --border-strong: #bfcad8;
+    --accent: #047857; --accent3: #1d5fbf; --gold: #8a6a00; --on-accent: #ffffff;
+    --text: #0f1722; --muted: #4a5a6e; --danger: #b42318;
+    --win: #047857; --loss: #b42318; --push: #8a6a00;
+    --accent-rgb: 4,120,87; --accent3-rgb: 29,95,191; --win-rgb: 4,120,87; --loss-rgb: 180,35,24;
     --grid-line: rgba(var(--accent-rgb),0.04);
-    --shadow-soft: 0 4px 20px rgba(18,19,26,0.08), 0 1px 4px rgba(18,19,26,0.04);
+    --shadow-soft: 0 4px 20px rgba(15,23,34,0.08), 0 1px 4px rgba(15,23,34,0.04);
     --panel-tint: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(248,249,252,0.98));
   }
 
   /* The pre-paint resolver stamps the theme on <html> first, so the page canvas
      and form controls are correct from the very first frame. */
-  :root[data-theme="dark"]  { background: #0b0c10; color-scheme: dark; }
-  :root[data-theme="light"] { background: #f6f7fb; color-scheme: light; }
+  :root[data-theme="dark"]  { background: #0a0e13; color-scheme: dark; }
+  :root[data-theme="light"] { background: #f4f6f9; color-scheme: light; }
 
   body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; overflow-x: hidden; transition: background-color 0.3s, color 0.3s; }
   body::before {
