@@ -459,7 +459,7 @@ function isBestBetsWindowPick(pick: Pick): boolean {
 // Source calls view: every BET or LEAN a model or feed actually called,
 // including the ones the staking gate held at 0u, re-scored at one unit at
 // the listed price. Display only; the posted decision and stake never change.
-let rankingCallsView = false;
+let rankingCallsView = true;
 
 function americanPayout(odds: number): number {
   return odds > 0 ? odds / 100 : 100 / Math.abs(odds);
@@ -2067,8 +2067,8 @@ function renderRankingFilters(comparablePicks: Pick[], scopedPicks: Pick[]): voi
   container.innerHTML = `<div class="rank-filter-row">
       <div class="rank-filter-row-label">Record</div>
       <div class="rank-filter-pills">
-        <button type="button" class="rank-filter-btn ${rankingCallsView ? '' : 'active'}" data-rank-view="posted" aria-pressed="${!rankingCallsView}" title="What PickLedger posted and staked"><span class="rank-filter-label">Posted</span></button>
         <button type="button" class="rank-filter-btn ${rankingCallsView ? 'active' : ''}" data-rank-view="calls" aria-pressed="${rankingCallsView}" title="Every BET or LEAN a model or feed called, 1u at the listed price"><span class="rank-filter-label">Source calls</span></button>
+        <button type="button" class="rank-filter-btn ${rankingCallsView ? '' : 'active'}" data-rank-view="posted" aria-pressed="${!rankingCallsView}" title="What PickLedger posted and staked"><span class="rank-filter-label">Posted</span></button>
       </div>
     </div>
     <div class="rank-filter-row">
