@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "Simulator",
-  "ledger_revision": "a3c7e48b9cac349473f45d70b9223a047f73f06d",
+  "ledger_revision": "cbc1435ea806c8e193e818de1bb9bfe13466bbc0",
   "picks": [
     {
       "category": "spread",
@@ -3567,7 +3567,13 @@
       "first_seen_at": "2026-12-11T04:23:22Z",
       "ingestion": "after_start",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "win",
+        "actual": -1,
+        "units": 0.9615,
+        "settled_at": "2026-12-11T04:26:55Z"
+      },
+      "result_revision": "005cb45f264ff3dcf79c0234ebe9ceef9544164d"
     },
     {
       "category": "cbb_spread",
@@ -3675,7 +3681,13 @@
       "first_seen_at": "2026-12-11T04:23:22Z",
       "ingestion": "after_start",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "loss",
+        "actual": 34,
+        "units": -1,
+        "settled_at": "2026-12-11T04:26:55Z"
+      },
+      "result_revision": "005cb45f264ff3dcf79c0234ebe9ceef9544164d"
     },
     {
       "category": "nhl_prop",
@@ -3707,7 +3719,13 @@
       "first_seen_at": "2026-12-11T04:23:22Z",
       "ingestion": "after_start",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "loss",
+        "actual": 0,
+        "units": -1,
+        "settled_at": "2026-12-11T06:10:02Z"
+      },
+      "result_revision": "cb7c9da421ac856d776ac5f0b49af5709169c059"
     },
     {
       "category": "spread",
@@ -3739,7 +3757,13 @@
       "first_seen_at": "2026-12-11T04:23:22Z",
       "ingestion": "after_start",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "loss",
+        "actual": -1,
+        "units": -1,
+        "settled_at": "2026-12-11T06:06:16Z"
+      },
+      "result_revision": "cb7c9da421ac856d776ac5f0b49af5709169c059"
     },
     {
       "category": "spread",
@@ -3771,8 +3795,78 @@
       "first_seen_at": "2026-12-11T04:23:22Z",
       "ingestion": "after_start",
       "pickledger_units": 0,
+      "result": {
+        "outcome": "loss",
+        "actual": -14,
+        "units": -1,
+        "settled_at": "2026-12-11T06:06:16Z"
+      },
+      "result_revision": "cb7c9da421ac856d776ac5f0b49af5709169c059"
+    },
+    {
+      "category": "cbb_spread",
+      "date": "2026-12-11",
+      "eventId": "401909803",
+      "title": "Wichita State Shockers -7.5",
+      "projectionLabel": "Model spread WICH -13.5",
+      "matchup": "WICH at KSU",
+      "tip": "2026-12-12T01:30:00Z",
+      "pricedAt": "2026-12-11T06:06:58Z",
+      "posted_at": "2026-12-11T06:10:02Z",
+      "book": "Draft Kings",
+      "odds": -108,
+      "modelProbability": 0.5336272597241047,
+      "breakEven": 0.5192307692307693,
+      "expectedReturn": 0.02772657428346098,
+      "grade": "THIN",
+      "settle": {
+        "kind": "spread",
+        "side": "away",
+        "home_spread": 7.5,
+        "home": "KSU",
+        "away": "WICH"
+      },
+      "evidence": "Below the edge bar: the simulation’s cover chance of 67.4% and the market’s 49.7% blend to 53.4%, 1.4 points over the 51.9% break-even, short of the 3.0 a lean needs.",
+      "source_first_revision": "cb7c9da421ac856d776ac5f0b49af5709169c059",
+      "source_first_committed_at": "2026-12-11T06:12:22Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-11T10:23:58Z",
+      "ingestion": "pregame",
+      "pickledger_units": 0,
+      "result": null
+    },
+    {
+      "category": "nhl_prop",
+      "date": "2026-12-11",
+      "eventId": "401892907",
+      "title": "Andrei Svechnikov Under 0.5 assists",
+      "projectionLabel": "Model projection 0 assists",
+      "matchup": "NYI at CAR",
+      "tip": "2026-12-12T00:00:00Z",
+      "pricedAt": "2026-12-11T08:23:22.964Z",
+      "posted_at": "2026-12-11T08:25:32Z",
+      "book": "DraftKings",
+      "odds": -125,
+      "modelProbability": 0.5802037667344689,
+      "breakEven": 0.5555555555555556,
+      "expectedReturn": 0.04436678012204409,
+      "grade": "THIN",
+      "settle": {
+        "kind": "nhl_prop",
+        "athlete_id": "4352683",
+        "market": "assists",
+        "side": "under",
+        "line": 0.5
+      },
+      "evidence": "Below the edge bar: the simulation has it at 70.9% against the market’s 52.0%, which blend to 58.0%; that clears the 55.6% break-even by 2.5 points.",
+      "source_first_revision": "cbc1435ea806c8e193e818de1bb9bfe13466bbc0",
+      "source_first_committed_at": "2026-12-11T08:28:34Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-11T10:23:58Z",
+      "ingestion": "pregame",
+      "pickledger_units": 0,
       "result": null
     }
   ],
-  "imported_at": "2026-12-11T04:23:22Z"
+  "imported_at": "2026-12-11T10:23:58Z"
 }
