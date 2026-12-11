@@ -15,6 +15,7 @@ import {
   setPickMode,
   setHideScrapedPicks,
   setHideTennisPicks,
+  setLocalResult,
 } from '../src/data.ts';
 
 type CachePayload = Record<string, unknown>;
@@ -267,6 +268,19 @@ test('publishes scraped tips and CFB shadow forecasts as research with preserved
   setHideScrapedPicks(true);
   assert.deepEqual(getResearchPicks(date).map(pick => pick.id), ['research-cfb']);
   assert.equal(getSourceStatuses(date).find(source => source.key === 'scores24_cfb')?.researchCount, 1);
+});
+
+test('a grade from the browser shows on outside-site tips right away', { concurrency: false }, async () => {
+  const date = '2026-09-08';
+  installFetch(new Map([
+    ['./data/model_cache/latest.json', { date, external_feeds: {
+      scores24_nba: { ok: true, picks: [{ id: 'tip-graded-live', date, sport: 'NBA', pick: 'Chicago Bulls Handicap (+9,5)', decision: 'PASS' }] },
+    } }],
+  ]));
+  await loadAllData({ includeHistory: false });
+  assert.equal(getResearchPicks(date)[0]?.result, 'pending');
+  setLocalResult('tip-graded-live', 'win');
+  assert.equal(getResearchPicks(date)[0]?.result, 'win');
 });
 
 test('keeps scraped BET/LEAN out of tracked picks and restores source_decision for research', { concurrency: false }, async () => {

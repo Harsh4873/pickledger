@@ -1804,11 +1804,16 @@ export function getResults(): Record<string, PickResult> {
   return resultOverrides;
 }
 
+// Grades written in the browser have to reach the outside-site tips too,
+// not just the main ledger, or those rows stay Open until a reload.
+function picksWithId(id: string): Pick[] {
+  return [...getAllPicks(), ...researchPicks].filter(item => item.id === id);
+}
+
 export function setLocalResult(id: string, result: PickResult): void {
   resultOverrides[id] = result;
   writeStorage(RESULT_STORAGE_KEY, resultOverrides);
-  const pick = getAllPicks().find(item => item.id === id);
-  if (pick) {
+  for (const pick of picksWithId(id)) {
     pick.result = result;
     pick.pl = calculateProfit(pick, result);
   }
@@ -1817,8 +1822,7 @@ export function setLocalResult(id: string, result: PickResult): void {
 export function setLocalGameTime(id: string, startTime: string): void {
   gameTimes[id] = startTime;
   writeStorage(GAME_TIME_STORAGE_KEY, gameTimes);
-  const pick = getAllPicks().find(item => item.id === id);
-  if (pick) {
+  for (const pick of picksWithId(id)) {
     pick.start_time = startTime;
     pick.game_start_time = startTime;
   }
