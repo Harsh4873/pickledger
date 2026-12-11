@@ -42,6 +42,7 @@ the failure.
 
 ```bash
 npm ci
+npm test
 npm run build
 python3 -m pytest tests/smoke/test_static_viewer.py -q
 python3 scripts/auto_grade_picks.py
