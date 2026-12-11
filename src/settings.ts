@@ -66,22 +66,22 @@ export function toggleTheme(): void {
   applyTheme(next);
 }
 
+// Phones get the compact layout on their own; there is no switch for it.
+const PHONE_QUERY = '(max-width: 760px)';
+
 function applyMobileMode(enabled: boolean): void {
   document.body.classList.toggle('mobile-app-mode', enabled);
-  const btn = document.getElementById('mobile-mode-toggle');
-  const label = document.getElementById('mobile-mode-label');
-  if (btn) btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-  if (label) label.textContent = enabled ? 'MOBILE' : 'DESK';
 }
 
 export function initMobileMode(): void {
-  applyMobileMode(localStorage.getItem(MOBILE_MODE_KEY) === 'mobile');
-}
-
-export function toggleMobileMode(): void {
-  const enabled = !document.body.classList.contains('mobile-app-mode');
-  localStorage.setItem(MOBILE_MODE_KEY, enabled ? 'mobile' : 'desktop');
-  applyMobileMode(enabled);
+  try {
+    localStorage.removeItem(MOBILE_MODE_KEY);
+  } catch {
+    // An old saved choice is harmless if it can't be cleared.
+  }
+  const query = window.matchMedia?.(PHONE_QUERY);
+  applyMobileMode(Boolean(query?.matches));
+  query?.addEventListener?.('change', event => applyMobileMode(event.matches));
 }
 
 function applyPickMode(mode: PickMode): void {
@@ -111,7 +111,6 @@ export function setPickMode(mode: PickMode): void {
 export function initSettingsUI(): void {
   Object.assign(window, {
     toggleTheme,
-    toggleMobileMode,
     setPickMode,
   });
 }

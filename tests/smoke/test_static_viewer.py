@@ -28,7 +28,7 @@ def test_frontend_is_static_json_only():
     assert "./data/model_cache/index.json" in data
     assert "cannon_mlb_daily" not in data
     assert '<link rel="stylesheet" href="./src/styles/pickledger.css">' in html
-    assert "See how every source has performed across the picks and results collected here." in html
+    assert "How each source has done." in html
     assert "sportytrader_cfb: 'SportyTraderCFB'" in data
     assert "sportsgambler_cfb: 'SportsGamblerCFB'" in data
     assert "sportytrader_nfl: 'SportyTraderNFL'" in data
@@ -347,7 +347,7 @@ def test_static_viewer_keeps_public_tabs_and_client_grading():
     assert "home-decision-board" in css
     assert "rankingDecisionFilter" in main
     assert "function isPublishedDailyPick(" in main
-    assert "Scraped source picks" in main
+    assert "Tips from outside sites" in main
     assert "researchDecisionFilter" in main
     assert "function setResearchDecisionFilter(" in main
     assert "function setDailyDecisionFilter(" in main
@@ -360,7 +360,7 @@ def test_static_viewer_keeps_public_tabs_and_client_grading():
     assert "function setDailyResearchDecisionFilter(" not in main
     assert "researchHistoryPicks" in main
     assert "dailyResearchPool(posted, pickProbability)" in main
-    assert "the record is the full graded history" in main
+    assert "The record covers every graded tip" in main
 
 
 def test_rich_static_viewer_restores_consensus_table_and_scores():
@@ -403,7 +403,7 @@ def test_source_rankings_expand_period_records_and_static_cards_do_not_fake_clic
     assert 'id="source-rankings-title"' in html
     assert 'id="source-rankings-subtitle"' in html
     assert 'id="dow-subtitle"' in html
-    assert "Select a source for today, yesterday, last 7 days, and all-time records." in html
+    assert "Tap one for its record today, yesterday, this week and all time." in html
     assert ".source-expand-control" in css
     assert ".source-card.expanded .source-deep-dive" in css
     assert ".trend-game-card:hover" not in css
@@ -419,19 +419,19 @@ def test_profit_desk_is_its_own_precomputed_decision_first_tab():
     css = (ROOT / "src" / "styles" / "pickledger.css").read_text(encoding="utf-8")
     html = (ROOT / "index.html").read_text(encoding="utf-8")
 
-    for section in ("Live Card", "Watchlist & Rejections", "How a pick earns promotion"):
+    for section in ("Live Card", "Almost made it", "How a pick earns a stake"):
         assert section in main
     assert 'id="profit-container"' in html
     assert "type ProfitView = 'card' | 'watchlist' | 'research' | 'method'" in main
     # The research shortlist is a separate 0u view, never part of the live card.
     assert "function profitDeskResearchSection(" in main
-    assert "RESEARCH/ENTERTAINMENT — NO VERIFIED EDGE" in main
+    assert "FOR READING ONLY, NO MONEY ON THESE" in main
     assert "NOT MODEL-APPROVED" in main
     assert "desk_research_shortlist?: ProfitDeskResearchShortlist" in data
     # Player-prop research rows render in the same 0u Research view.
     assert "desk_research_shortlist_props?: ProfitDeskResearchShortlist" in data
     assert "function profitDeskResearchPropSection(" in main
-    assert "Player Prop Research" in main
+    assert "Player props worth a look" in main
     assert "let profitView: ProfitView = 'card'" in main
     assert "function renderProfit(" in main
     assert "getProfitDeskPayload(key)" in main
@@ -441,19 +441,19 @@ def test_profit_desk_is_its_own_precomputed_decision_first_tab():
     assert "function toggleProfitDatePicker(" in main
     assert "role=\"tablist\" aria-label=\"Profit Desk views\"" in main
     assert "Sit out" in main
-    assert "RESEARCH ONLY • 0U" in main
+    assert "NO MONEY YET" in main
     assert "No recommendation" in main
-    assert "will not improvise a recommendation from raw pick feeds or client-side scoring" in main
-    assert "Conservative probability" in main
-    assert "Expected value" in main
-    assert "Pr(EV &gt; 0)" in main
+    assert "so there's nothing to bet" in main
+    assert "Our careful guess" in main
+    assert "Expected profit" in main
+    assert "Chance it's a good bet" in main
     assert "distinct dates" in main
-    assert "Flat-stake evidence" in main
+    assert "Past profit" in main
     assert "LIVE STAKE" in main
-    assert "Research context is not live proof" in main
+    assert "For reading only. No money on it." in main
     assert "CLOSING LINE" in main
     assert "record.avgClv" in main
-    assert "EDGE clears strict segment-level market-alpha gates" in main
+    assert "Only picks with a proven record behind them." in main
     assert "./data/profit_desk/index.json" in data
     assert "./data/profit_desk/latest.json" in data
     assert "export interface ProfitDeskPayload" in data
@@ -509,7 +509,7 @@ def test_profit_and_roi_exclude_missing_assumed_and_unverified_prices():
     assert "raw.market_priced === true && observedMarker" in data
     assert "if (pick.price_verified !== true) return 0" in data
     assert "const pricedPicks = picks.filter(pick => pick.price_verified === true" in main
-    assert "P/L untracked" in main
+    assert "'No price'" in main
 
 
 def test_rankings_show_untracked_units_instead_of_zero_when_nothing_is_priced():
@@ -521,9 +521,9 @@ def test_rankings_show_untracked_units_instead_of_zero_when_nothing_is_priced():
     assert "function trackedUnits(" in main
     assert "return stats.priced ? signedUnits(stats.net) : '—'" in main
     assert "priced: pricedPicks.filter(isSettledPick).length" in main
-    assert "P/L untracked — no verified-price picks yet" in main
+    assert "No profit shown yet: none of these had a real sportsbook price" in main
     assert "'— (no priced picks)'" in main
-    assert "Units and ROI count only picks settled at verified sportsbook prices." in html
+    assert "Profit only counts picks that had a real sportsbook price." in html
     assert '<div class="stat-box-val" id="stat-units">&mdash;</div>' in html
 
 
@@ -1783,8 +1783,8 @@ def test_rankings_boards_and_overall_stats_follow_sport_source_and_decision_filt
     assert "Filter Rankings" in html
     # The filter sits between Overall Stats and the three boards it drives.
     assert html.index("Overall Stats") < html.index('id="rank-filter-groups"')
-    assert html.index('id="rank-filter-groups"') < html.index("Sport Profitability")
-    assert "Overall Stats and the boards below all follow sport, source, and BET / LEAN / PASS." in html
+    assert html.index('id="rank-filter-groups"') < html.index("Profit by sport")
+    assert "Everything below follows these filters." in html
 
     # Rankings scope is its own state — sharing Home's Set would make every
     # Home tag silently rewrite the leaderboard.

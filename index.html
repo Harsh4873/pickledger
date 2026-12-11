@@ -60,14 +60,6 @@
           <button type="button" class="pick-mode-btn active" data-pick-mode="team" aria-pressed="true" onclick="setPickMode('team')">Team</button>
           <button type="button" class="pick-mode-btn" data-pick-mode="player" aria-pressed="false" onclick="setPickMode('player')">Player</button>
         </div>
-        <button id="mobile-mode-toggle" class="mobile-mode-toggle" onclick="toggleMobileMode()" aria-label="Toggle mobile app view" aria-pressed="false" title="Mobile app view">
-          <svg class="mobile-phone-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <rect x="7" y="2.75" width="10" height="18.5" rx="2.4" stroke="currentColor" stroke-width="1.7"></rect>
-            <path d="M10 5.2h4M11 18.2h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
-          </svg>
-          <div class="mobile-toggle-track"><div class="mobile-toggle-thumb"></div></div>
-          <span class="toggle-label" id="mobile-mode-label">DESK</span>
-        </button>
         <button id="scraped-mode-toggle" class="scraped-mode-toggle" onclick="toggleScrapedPicks()" aria-label="Show or hide scraped feed picks" aria-pressed="false" title="Hide picks from scraped tipster feeds">
           <svg class="scraped-feed-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M5 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" fill="currentColor"></path>
@@ -84,7 +76,7 @@
           <div class="mobile-toggle-track"><div class="mobile-toggle-thumb"></div></div>
           <span class="toggle-label" id="tennis-mode-label">TENNIS</span>
         </button>
-        <button id="refresh-btn" class="refresh-btn" onclick="refreshAutoGrades()" aria-label="Check for new picks and final scores">REFRESH PICKS</button>
+        <button id="refresh-btn" class="refresh-btn" onclick="refreshAutoGrades()" aria-label="Check for new picks and final scores">Refresh</button>
         <span id="sync-status" class="sync-status" role="status">Finding the latest picks...</span>
 
       </div>
@@ -126,8 +118,8 @@
       <div class="home-filter-shell">
         <div class="home-filter-head">
           <div>
-            <div class="home-filter-title">Explore The Board</div>
-            <div class="home-filter-sub">Pick a sport, source or date.</div>
+            <div class="home-filter-title">Filter picks</div>
+            <div class="home-filter-sub">By sport, source or day.</div>
           </div>
           <div class="home-date-wrap" id="home-date-wrap">
             <button
@@ -149,7 +141,7 @@
           </div>
         </div>
         <div class="filter-bar" id="filter-bar"></div>
-        <div class="filter-bar decision-filter-bar" id="decision-filter-bar" role="group" aria-label="Decision tier"></div>
+        <div class="filter-bar decision-filter-bar" id="decision-filter-bar" role="group" aria-label="Bet, lean or pass"></div>
       </div>
 
       <div id="source-status"></div>
@@ -176,15 +168,15 @@
   <!-- RANKINGS TAB -->
   <div id="tab-rankings" class="tab-content">
     <details class="method-note backtest-panel" id="model-backtests">
-      <summary>Model backtests</summary>
-      <p>Lower Brier scores mean more accurate probabilities. Each row compares the native model, the market after removing the bookmaker margin, and a challenger fitted on earlier results. Paper picks risk one unit when the challenger’s probability beats the break-even probability at the recorded odds.</p>
+      <summary>How accurate are the models?</summary>
+      <p>Lower scores mean the model's chances were closer to what happened. Each row compares our model, the sportsbook, and a tuned version of the model. Practice picks risk one unit when the tuned model beats the price.</p>
       <p id="backtest-status" role="status"></p>
       <div class="backtest-scroll" id="backtest-results"></div>
       <p><a href="./data/backtests/walk_forward.json">Download scores by model version</a></p>
     </details>
     <details class="method-note backtest-panel" id="forecast-grades">
-      <summary>Forecast grades and projection errors</summary>
-      <p>Each record follows frozen pregame forecasts by market. Average absolute error uses that market’s units, such as yards for passing yards and catches for receptions.</p>
+      <summary>How close were player projections?</summary>
+      <p>Each row is a pregame projection against what really happened. The average miss is in that stat's own units, like yards or catches.</p>
       <p id="grade-status" role="status"></p>
       <div class="backtest-scroll" id="grade-results"></div>
     </details>
@@ -203,16 +195,16 @@
       <div class="home-filter-head">
         <div>
           <div class="home-filter-title">Filter Rankings</div>
-          <div class="home-filter-sub" id="rank-filter-sub">Pick a sport, then one or more sources. Overall Stats and the boards below all follow sport, source, and BET / LEAN / PASS.</div>
+          <div class="home-filter-sub" id="rank-filter-sub">Pick a sport, then one or more sources. Everything below follows these filters.</div>
         </div>
         <div class="rank-scope-summary" id="rank-scope-summary"></div>
       </div>
       <div class="rank-filter-groups" id="rank-filter-groups"></div>
     </div>
-    <div class="section-title clean-title">Sport Profitability</div>
+    <div class="section-title clean-title">Profit by sport</div>
     <details class="method-note">
       <summary>How these numbers work</summary>
-      <p>Units and ROI count only picks settled at verified sportsbook prices. Sports still show their full win-loss record, but P/L stays untracked until verified-price picks settle.</p>
+      <p>Profit only counts picks that had a real sportsbook price. The win-loss record counts every pick.</p>
     </details>
     <div class="sport-board" id="sport-board"><div class="empty-state" style="grid-column:1/-1">No decided picks yet</div></div>
     <div class="rankings-section-bar">
@@ -220,16 +212,16 @@
         <div class="section-title clean-title" id="source-rankings-title">Source Rankings</div>
         <details class="method-note">
           <summary>How these rankings work</summary>
-          <p class="section-subtitle" id="source-rankings-subtitle">See how every source has performed across the picks and results collected here. Select a source for today, yesterday, last 7 days, and all-time records.</p>
+          <p class="section-subtitle" id="source-rankings-subtitle">How each source has done. Tap one for its record today, yesterday, this week and all time.</p>
         </details>
       </div>
     </div>
     <div class="leaderboard" id="leaderboard"><div class="empty-state" style="grid-column:1/-1">Waiting for results...</div></div>
     <section id="day-of-week-section">
-      <h2 class="section-title">Performance By Day of Week</h2>
+      <h2 class="section-title">Record by day of the week</h2>
       <details class="method-note">
         <summary>How this table works</summary>
-        <p class="dow-subtitle" id="dow-subtitle">Source win rates by weekday. Green cells have at least three decided picks and a 55%+ win rate.</p>
+        <p class="dow-subtitle" id="dow-subtitle">Win rate by weekday. Green means 3+ graded picks and 55% or better.</p>
       </details>
       <div id="dow-model-breakdown"></div>
     </section>
