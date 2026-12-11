@@ -814,6 +814,9 @@ test('Simulator research keeps voids and pushes out of the win-loss record', () 
   const pick = { category: 'prop', result: null } as SimulatorPick;
   assert.equal(simulatorSport(pick), 'NBA');
   assert.equal(simulatorSport({ ...pick, category: 'nfl_spread' }), 'NFL');
+  assert.equal(simulatorSport({ ...pick, category: 'nhl_spread' }), 'NHL');
+  assert.equal(simulatorSport({ ...pick, category: 'nhl_prop' }), 'NHL');
+  assert.equal(simulatorSport({ ...pick, category: 'cbb_spread' }), 'CBB');
   assert.equal(simulatorRecord([
     pick,
     { ...pick, result: { outcome: 'win', units: 0.9091 } },

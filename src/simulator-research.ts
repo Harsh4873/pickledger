@@ -1,6 +1,6 @@
 export interface SimulatorPick {
   date: string;
-  category: 'prop' | 'spread' | 'nfl_spread';
+  category: 'prop' | 'spread' | 'nfl_spread' | 'nhl_spread' | 'nhl_prop' | 'cbb_spread';
   eventId: string;
   title: string;
   matchup: string;
@@ -24,7 +24,13 @@ export interface SimulatorLedger {
 }
 
 export function simulatorSport(pick: SimulatorPick): string {
-  return pick.category === 'nfl_spread' ? 'NFL' : 'NBA';
+  switch (pick.category) {
+    case 'nfl_spread': return 'NFL';
+    case 'nhl_spread':
+    case 'nhl_prop': return 'NHL';
+    case 'cbb_spread': return 'CBB';
+    default: return 'NBA';
+  }
 }
 
 export function simulatorRecord(picks: SimulatorPick[]): string {
