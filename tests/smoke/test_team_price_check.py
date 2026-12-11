@@ -114,3 +114,29 @@ def test_other_models_are_not_checked():
     pick = game_pick(odds=-150, opposite_odds=130, probability=0.62, raw_probability=0.62)
     apply_team_price_check(payload("mlb_new", pick), now=NOW)
     assert pick["source_decision"] == "LEAN"
+
+
+def test_nhl_totals_are_exempt_and_an_earlier_demotion_is_undone():
+    pick = game_pick(market="totals", pick="Under 6.5", odds=-150, opposite_odds=130,
+                     probability=0.62, raw_probability=0.62)
+    data = payload("nhl", pick)
+    before = copy.deepcopy(pick)
+    assert apply_team_price_check(data, now=NOW)["checked"] == 0
+    assert pick == before
+    # A row an earlier refresh demoted gets its call back.
+    demoted = copy.deepcopy(before)
+    demoted.update(price_check_model_call={"decision": "PASS", "source_decision": "LEAN", "shadow_decision": "LEAN",
+                                           "shadow_units": 0.25, "staking_policy": "awaiting_approved_holdout",
+                                           "decision_reason": "awaiting_approved_holdout"},
+                   decision="PASS", source_decision="PASS", price_check_reason="price_check:no_positive_expected_value")
+    demoted.pop("shadow_decision")
+    apply_team_price_check(payload("nhl", demoted), now=NOW)
+    assert demoted["source_decision"] == "LEAN" and demoted["shadow_decision"] == "LEAN"
+    assert "price_check_model_call" not in demoted and "price_check_reason" not in demoted
+
+
+def test_other_totals_are_still_checked():
+    pick = game_pick(source="CFB Total", market="totals", odds=-150, opposite_odds=130,
+                     probability=0.62, raw_probability=0.62)
+    apply_team_price_check(payload("cfb", pick), now=NOW)
+    assert pick["source_decision"] == "PASS"

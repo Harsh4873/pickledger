@@ -13,7 +13,8 @@ rule as the NBA winner check (``scripts.nba_linked_margin``):
 * the blend must beat the break-even of the posted price.
 
 A call that fails becomes a PASS. The check never turns a PASS into a call, and
-it never touches player props, team totals, started games or settled rows.
+it never touches player props, team totals, NHL game totals, started games
+or settled rows.
 
 It runs after calibration, so the immutable first-publication snapshot each
 row carries (which the frozen staking evaluations read) still records the
@@ -38,6 +39,9 @@ from scripts.nba_linked_margin import (
 
 PRICE_CHECK_MODEL_KEYS = ("mls", "nhl", "cfb", "nfl")
 GAME_MARKETS = {"moneyline", "h2h", "spread", "total", "totals"}
+# The owner turned the check off for NHL totals: on held-out dates it took
+# them from +13.2u on 80 calls to -3.9u on 32.
+EXEMPT = {("nhl", "total"), ("nhl", "totals")}
 MODEL_WEIGHT = NBA_MODEL_WEIGHT
 MAX_PRICE_GAP = NBA_MAX_PRICE_GAP
 _CALL_FIELDS = (
@@ -84,6 +88,14 @@ def price_check(pick: dict[str, Any]) -> tuple[bool, str, float | None, float | 
     return True, "price_check:positive_expected_value", blended, edge
 
 
+def _restore(pick: dict[str, Any], stored: dict[str, Any]) -> None:
+    for field in _CALL_FIELDS:
+        if stored.get(field) is None:
+            pick.pop(field, None)
+        else:
+            pick[field] = stored[field]
+
+
 def apply_team_price_check(payload: dict[str, Any], *, now: datetime | None = None) -> dict[str, int]:
     clock = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     models = payload.get("models") if isinstance(payload.get("models"), dict) else {}
@@ -101,6 +113,13 @@ def apply_team_price_check(payload: dict[str, Any], *, now: datetime | None = No
             if start is None or start <= clock:
                 continue
             stored = pick.get(_STORE)
+            if (model_key, _market(pick)) in EXEMPT:
+                # Put back anything an earlier refresh demoted, then leave it alone.
+                if isinstance(stored, dict):
+                    _restore(pick, stored)
+                    for field in (_STORE, "price_check_reason", "market_blended_probability", "price_check_edge"):
+                        pick.pop(field, None)
+                continue
             if not isinstance(stored, dict):
                 if not _model_call(pick):
                     continue
@@ -112,11 +131,7 @@ def apply_team_price_check(payload: dict[str, Any], *, now: datetime | None = No
             pick["price_check_edge"] = None if edge is None else round(edge * 100, 2)
             if keep:
                 # Restore the model's own call (a better price can bring it back).
-                for field in _CALL_FIELDS:
-                    if stored.get(field) is None:
-                        pick.pop(field, None)
-                    else:
-                        pick[field] = stored[field]
+                _restore(pick, stored)
                 summary["kept"] += 1
                 continue
             pick.update(
