@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cut">
+<title>PickLedger · Documentation</title>
+<meta name="description" content="How PickLedger gathers picks, checks every call against the posted price, grades results and decides what earns a stake.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="index,follow">
+<style>
+/* harsh.bet docs kit v1. One self-contained page per app; edit --accent per app. */
+:root{
+  --accent:#4f46e5;--accent-ink:var(--accent);
+  --bg:#f7f7f5;--panel:#ffffff;--panel-2:#f1f1ee;--ink:#17181b;--ink-2:#4a4d55;--ink-3:#7a7e88;
+  --line:#e3e3df;--code:#f3f2ee;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
+  --soft:color-mix(in oklab,var(--accent) 12%,transparent);
+  --soft-2:color-mix(in oklab,var(--accent) 22%,transparent);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){:root{--accent-ink:color-mix(in oklab,var(--accent) 50%,#fff);
+  --bg:#0e0f12;--panel:#16181d;--panel-2:#1c1f25;--ink:#eceef2;--ink-2:#b7bcc6;--ink-3:#868c98;
+  --line:#272b33;--code:#1b1e24;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:hidden}
+a{color:var(--accent-ink);text-underline-offset:2px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:9;background:var(--panel);padding:8px 12px}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:5;backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);
+  background:color-mix(in oklab,var(--bg) 82%,transparent);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;color:var(--ink);text-decoration:none;min-width:0}
+.dot{width:22px;height:22px;border-radius:7px;background:var(--accent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);flex:none}
+.brand small{color:var(--ink-3);font-weight:500}
+.bar .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:550;white-space:nowrap}
+.btn:hover{border-color:var(--accent-ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent-ink);color:#fff}
+
+/* hero */
+.hero{max-width:1180px;margin:0 auto;padding:44px 20px 8px}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent-ink);background:var(--soft);padding:7px 10px;border-radius:999px}
+.hero h1{font-size:clamp(32px,6vw,54px);line-height:1.05;letter-spacing:-.02em;margin:16px 0 10px}
+.hero p.lede{font-size:clamp(17px,2.2vw,20px);color:var(--ink-2);max-width:760px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink-2)}
+
+/* layout */
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 80px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
+nav.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:14px}
+nav.toc b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin-bottom:8px}
+nav.toc a{display:block;padding:6px 10px;border-left:2px solid var(--line);color:var(--ink-2);text-decoration:none}
+nav.toc a.on{color:var(--ink);border-left-color:var(--accent-ink);background:var(--soft);border-radius:0 8px 8px 0}
+nav.toc details summary{display:none}
+main{min-width:0}
+section{scroll-margin-top:80px;padding-top:8px;margin-bottom:56px}
+h2{font-size:clamp(24px,3.2vw,30px);letter-spacing:-.01em;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+h2 .n{font:600 13px/1 var(--mono);color:var(--accent-ink);background:var(--soft);padding:6px 8px;border-radius:8px}
+h3{font-size:19px;margin:28px 0 8px}
+h4{font-size:15px;margin:18px 0 6px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.sub{color:var(--ink-2);margin:0 0 18px}
+p,li{color:var(--ink)}
+ul,ol{padding-left:22px}
+li+li{margin-top:4px}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+
+/* cards */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:18px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;box-shadow:var(--shadow)}
+.card h4{margin:0 0 6px;text-transform:none;letter-spacing:0;font-size:16px;color:var(--ink)}
+.card p{margin:0;color:var(--ink-2);font-size:15px}
+.card .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--accent-ink);margin-bottom:10px;font-size:18px}
+.stat{font:700 clamp(24px,3vw,30px)/1.1 var(--sans);letter-spacing:-.02em}
+.stat+small{color:var(--ink-3);font-size:13px}
+
+/* flow diagram */
+.flow{display:flex;align-items:stretch;gap:0;margin:20px 0;overflow-x:auto;padding-bottom:4px}
+.flow .step{flex:1 1 0;min-width:150px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;position:relative}
+.flow .step b{display:block;font-size:15px}
+.flow .step span{display:block;color:var(--ink-2);font-size:13.5px;margin-top:4px}
+.flow .step .k{font:600 11px/1 var(--mono);color:var(--accent-ink);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;display:block}
+.flow .arrow{flex:0 0 28px;display:grid;place-items:center;color:var(--ink-3)}
+.flow .arrow::before{content:"→";font-size:20px}
+@media (max-width:760px){.flow{flex-direction:column}.flow .arrow{flex-basis:26px}.flow .arrow::before{content:"↓"}}
+
+/* callouts */
+.note{border:1px solid var(--soft-2);background:var(--soft);border-radius:var(--r);padding:14px 16px;margin:18px 0}
+.note.warn{border-color:color-mix(in oklab,#d97706 40%,transparent);background:color-mix(in oklab,#d97706 10%,transparent)}
+.note b:first-child{display:block;margin-bottom:2px}
+.note p{margin:4px 0 0}
+
+/* math */
+.eq{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;margin:14px 0;overflow-x:auto}
+.eq math{font-size:1.15em}
+.eq .cap{display:block;font-size:13px;color:var(--ink-3);margin-top:8px}
+math{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",serif}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);margin:16px 0;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);background:var(--panel-2)}
+tr:last-child td{border-bottom:0}
+td code,li code,p code{font:13.5px var(--mono);background:var(--code);padding:1px 5px;border-radius:5px;word-break:break-word}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;font:13px/1.55 var(--mono)}
+
+/* key-value + tags */
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:14px 0}
+dl.kv dt{font-weight:600}
+dl.kv dd{margin:0;color:var(--ink-2)}
+@media (max-width:560px){dl.kv{grid-template-columns:1fr}dl.kv dd{margin-bottom:8px}}
+.tag{display:inline-block;font:600 12px/1 var(--sans);padding:5px 8px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink-2);margin:2px 4px 2px 0}
+.tag.a{background:var(--soft);border-color:var(--soft-2);color:var(--accent-ink)}
+
+/* numbered steps */
+ol.steps{list-style:none;padding:0;counter-reset:s;margin:16px 0}
+ol.steps>li{counter-increment:s;position:relative;padding:2px 0 14px 44px;margin:0}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--accent-ink);font:700 13px/28px var(--sans);text-align:center}
+ol.steps>li::after{content:"";position:absolute;left:13.5px;top:32px;bottom:2px;width:1px;background:var(--line)}
+ol.steps>li:last-child::after{display:none}
+
+/* faq */
+details.faq{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
+details.faq summary{cursor:pointer;font-weight:600;list-style:none}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"+";float:right;color:var(--ink-3)}
+details.faq[open] summary::after{content:"–"}
+figure{margin:18px 0}
+figure svg{max-width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--ink-3);margin-top:6px}
+
+footer{border-top:1px solid var(--line);color:var(--ink-3);font-size:14px}
+footer .in{max-width:1180px;margin:0 auto;padding:24px 20px calc(32px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+
+/* phone */
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;gap:12px;padding-top:12px}
+  nav.toc{position:static;max-height:none}
+  nav.toc details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  nav.toc details summary{display:block;cursor:pointer;font-weight:600}
+  nav.toc b{display:none}
+  nav.toc details[open] summary{margin-bottom:8px}
+  .hero{padding-top:28px}
+  .brand small{display:none}
+}
+@media print{.bar,nav.toc{display:none}.wrap{display:block}body{background:#fff}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="bar"><div class="bar-in">
+  <a class="brand" href="../"><span class="dot" aria-hidden="true"></span>PickLedger <small>Documentation</small></a>
+  <span class="sp"></span>
+  <a class="btn primary" href="../">Open PickLedger</a>
+</div></header>
+
+<div class="hero">
+  <span class="eyebrow">Documentation</span>
+  <h1>PickLedger</h1>
+  <p class="lede">How PickLedger gathers picks, checks every call against the posted price, grades results and decides what earns a stake.</p>
+  <div class="meta"><span class="chip">harsh.bet/pickledger</span><span class="chip">Updated Dec 11, 2026</span></div>
+</div>
+
+<div class="wrap">
+  <nav class="toc" aria-label="On this page"><details open><summary>Contents</summary><b>On this page</b>
+    <!-- TOC links are filled in by the script below from the section headings -->
+  </details></nav>
+  <main id="content">
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p class="sub">PickLedger collects sports picks from its own models and from outside tipster feeds, checks each one against the posted price, grades every result automatically, and keeps an honest record of what has and hasn't made money. There's no login: everything on the page is public JSON that scheduled jobs write to the repository.</p>
+  <div class="grid">
+    <div class="card"><div class="stat">10+</div><small>in-house models across NBA, MLB, NFL, college football, NHL, MLS, tennis, WNBA and more</small></div>
+    <div class="card"><div class="stat">15 min</div><small>between automatic grading runs</small></div>
+    <div class="card"><div class="stat">25%</div><small>weight a model gets against the market in the price check</small></div>
+    <div class="card"><div class="stat">0u</div><small>staked on any pick kind that hasn't earned approval on held-out games</small></div>
+  </div>
+  <div class="note"><b>Tracked picks versus research</b><p>Only in-house model picks that pass the price check count toward tracked profit, Best Bets, parlays and Rankings stake cards. Scraped tipster picks and evaluation forecasts are shown as research with their own graded record, but never staked.</p></div>
+</section>
+
+<section id="using">
+  <h2>Using it</h2>
+  <div class="grid">
+    <div class="card"><div class="ico">🏠</div><h4>Home</h4><p>Today's picks, with Open, All and Results views and a date picker. Each card shows the pick, price, the model's chance and its call.</p></div>
+    <div class="card"><div class="ico">🔎</div><h4>Find picks</h4><p>Search the selected date's open picks by team, matchup or source, and filter by sport, model or call.</p></div>
+    <div class="card"><div class="ico">🏆</div><h4>Rankings</h4><p>Records by source and model: wins, losses, win rate and units, worked out in your browser from graded picks. Also holds the model backtests.</p></div>
+    <div class="card"><div class="ico">⭐</div><h4>Best Bets</h4><p>A short daily list of the strongest tracked picks across sports.</p></div>
+    <div class="card"><div class="ico">💼</div><h4>Profit Desk</h4><p>The price-first screen: which picks the evidence says pay at today's price, how much to stake, and parlays. Says <i>Sit out</i> when nothing qualifies.</p></div>
+  </div>
+  <dl class="kv">
+    <dt>Team / Player</dt><dd>Switches the board between game picks and player props.</dd>
+    <dt>Feeds</dt><dd>Hides or shows picks from scraped tipster feeds. Home shows a notice while they're hidden.</dd>
+    <dt>Tennis</dt><dd>Hides or shows tennis on the board and in Rankings.</dd>
+    <dt>Refresh</dt><dd>Checks for new picks and grades finished games right away from ESPN's scoreboard. Those grades stay in your browser until the grading job saves the official ones.</dd>
+    <dt>Theme</dt><dd>Dark or light, saved in this browser.</dd>
+  </dl>
+</section>
+
+<section id="data">
+  <h2>Where the data comes from</h2>
+  <p class="sub">Each model fits on public sports data. Prices are attached afterwards from one sportsbook feed, so every call can be checked against the same kind of price.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Source</th><th>What it supplies</th></tr></thead>
+    <tbody>
+      <tr><td><b>ESPN APIs</b></td><td>Schedules, scores, records, injuries and box scores for most leagues; the grading feed; and DraftKings prices for moneylines, spreads, totals and MLB props</td></tr>
+      <tr><td><b>MLB Stats API</b></td><td>Probable pitchers, lineups and game data for the MLB models</td></tr>
+      <tr><td><b>NHL API</b></td><td>Game and player data for the NHL model</td></tr>
+      <tr><td><b>nflverse</b></td><td>NFL game results and play-level efficiency (EPA)</td></tr>
+      <tr><td><b>SportsDataverse</b></td><td>College football history for the CFB model</td></tr>
+      <tr><td><b>football-data.co.uk</b></td><td>Historical MLS results for the soccer model</td></tr>
+      <tr><td><b>tennis-data.co.uk</b></td><td>ATP and WTA match history with surfaces</td></tr>
+      <tr><td><b>Simulator</b></td><td>The sibling site's NBA and NFL spread picks, NBA props and projected NBA margins, from its public ledger</td></tr>
+      <tr><td><b>Tipster sites</b></td><td>Scores24, Forebet, SportyTrader, SportsGambler, TennisTonic and Covers picks, scraped as research</td></tr>
+      <tr><td><b>Sharp prices (optional)</b></td><td>Near game time, a second sportsbook's prices can be logged beside DraftKings as another fair-value baseline. Nothing depends on them.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note warn"><b>Missing prices are never made up</b><p>A pick with no real two-sided price can't pass the price check, so it's shown as a pass. Assumed prices like −110 never count toward a financial record.</p></div>
+</section>
+
+<section id="models">
+  <h2>The in-house models</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Model</th><th>How it works</th></tr></thead>
+    <tbody>
+      <tr><td><b>NBA New</b></td><td>Team strength from ESPN records: this season weighted by games/(games + 15), last season's edge kept at 70%, injury impact from on/off splits once a player has 10+ games, Platt-calibrated, chances held between 3% and 97%. Its winner pick shares a margin with Simulator (below).</td></tr>
+      <tr><td><b>MLB</b></td><td>A three-layer build (base rate, situation such as park, weather, rest and bullpen, then the starting pitchers), with the margin removed from prices. Variants cover full game, first five innings, single innings and team totals.</td></tr>
+      <tr><td><b>MLS v2</b></td><td>Dixon-Coles attack and defense ratings fitted on 6,054 matches: home advantage about +0.26 log-goals, low-score correction ρ ≈ −0.04, one-year half-life.</td></tr>
+      <tr><td><b>NHL</b></td><td>Poisson goal rates per team. Published at 0 units until it earns approval.</td></tr>
+      <tr><td><b>NFL</b></td><td>Margin-of-victory Elo plus efficiency features, all computed as of each game so nothing leaks from the future.</td></tr>
+      <tr><td><b>College football</b></td><td>Features built without market data from SportsDataverse history.</td></tr>
+      <tr><td><b>Tennis</b></td><td>Surface-aware Elo and weighted Elo feeding a calibrated classifier, with an isotonic map on top.</td></tr>
+      <tr><td><b>WNBA, NBA Summer League, FIFA World Cup</b></td><td>Smaller models: WNBA layers over 40-minute games, a conservative summer model, and a squad-rating Poisson model for the World Cup.</td></tr>
+      <tr><td><b>NBA player props</b></td><td>Prop projections checked against DraftKings lines. A consensus gate needs 70% on validation and holdout before any stake; until then props publish at 0 units.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="pipeline">
+  <h2>The refresh pipeline</h2>
+  <p class="sub">Every model refresh writes one dated cache file. The steps run in this order, so each later step sees the earlier ones' result.</p>
+  <ol class="steps">
+    <li><b>Freeze started games.</b> Any game that has begun keeps the picks published before it started.</li>
+    <li><b>Merge.</b> New model and feed output joins the day's file; grades and start times already saved are kept.</li>
+    <li><b>Share the NBA margin.</b> NBA New's winner pick is tied to one projected margin shared with Simulator.</li>
+    <li><b>Attach prices.</b> DraftKings prices from ESPN are matched to each pick.</li>
+    <li><b>NBA price check.</b> Each NBA winner pick becomes BET, LEAN or PASS at its price.</li>
+    <li><b>Calibrate.</b> Platt maps adjust model chances, and MLB picks get a team-level consensus check.</li>
+    <li><b>Team price check.</b> MLS, NHL, college football and NFL calls must still pay at the price.</li>
+    <li><b>Drop unpriced calls.</b> A model call with no real price becomes a pass. Preseason games are held back.</li>
+    <li><b>Stamp the clock.</b> The publication time is recorded so later steps can't backdate a pick.</li>
+    <li><b>Apply the stake policy.</b> Only approved pick kinds carry units.</li>
+    <li><b>Write.</b> The dated file, the latest file and the manifest are saved, and a frozen pregame snapshot is kept for evaluation.</li>
+  </ol>
+  <div class="note"><b>Scraped picks stay research</b><p>Tipster feeds go through the same merge but are set to PASS for tracking. Their original BET, LEAN or PASS is kept for filtering and for their own record.</p></div>
+</section>
+
+<section id="math">
+  <h2>The math</h2>
+  <h3>Prices</h3>
+  <div class="eq">
+    <math display="block"><mrow><mtext>break-even</mtext><mo>=</mo><mrow><mo>{</mo><mtable columnalign="left"><mtr><mtd><mfrac><mrow><mo>−</mo><mi>o</mi></mrow><mrow><mo>−</mo><mi>o</mi><mo>+</mo><mn>100</mn></mrow></mfrac></mtd><mtd><mi>o</mi><mo>&lt;</mo><mn>0</mn></mtd></mtr><mtr><mtd><mfrac><mn>100</mn><mrow><mi>o</mi><mo>+</mo><mn>100</mn></mrow></mfrac></mtd><mtd><mi>o</mi><mo>&gt;</mo><mn>0</mn></mtd></mtr></mtable></mrow><mspace width="1.5em"/><msub><mi>p</mi><mtext>fair</mtext></msub><mo>=</mo><mfrac><msub><mi>b</mi><mtext>side</mtext></msub><mrow><msub><mi>b</mi><mtext>side</mtext></msub><mo>+</mo><msub><mi>b</mi><mtext>other</mtext></msub></mrow></mfrac></mrow></math>
+    <span class="cap">American odds <i>o</i> to the win rate needed to break even, and the market's fair chance once the sportsbook's margin is taken out of both sides.</span>
+  </div>
+
+  <h3>NBA: one shared margin</h3>
+  <p>NBA New used to give a winner chance from one part of the model and a margin from another, and Simulator posted its own spread pick. They could point at opposite teams. Now every NBA New winner pick reads from one home margin:</p>
+  <div class="eq">
+    <math display="block"><mrow><mi>m</mi><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mtext>NBA New</mtext></msub><mo>+</mo><msub><mi>m</mi><mtext>Simulator</mtext></msub></mrow><mn>2</mn></mfrac><mspace width="1.5em"/><mi>P</mi><mo>(</mo><mtext>win</mtext><mo>)</mo><mo>=</mo><mi>Φ</mi><mrow><mo>(</mo><mfrac><mi>m</mi><mn>12.5</mn></mfrac><mo>)</mo></mrow></mrow></math>
+    <span class="cap">The average is used when Simulator posted a spread for the game; otherwise NBA New's margin alone. Both models missed by about 12.5 points (RMSE) on the 29 games they shared, and the average did best. Φ is the normal curve. If the averaged margin and Simulator's disagree on the winner, the pick shows Simulator's side at 50% and passes.</span>
+  </div>
+
+  <h3>The price check</h3>
+  <p>On 290 graded NBA games the no-vig price forecast better than NBA New (Brier 0.206 against 0.220), and the MLS, NHL, college football and NFL game picks went 474–523 for −86 units over 2026. So a call now has to still pay once the model is pulled toward the market:</p>
+  <div class="eq">
+    <math display="block"><mrow><msub><mi>p</mi><mtext>blend</mtext></msub><mo>=</mo><mi>σ</mi><mo>(</mo><mn>0.25</mn><mo>·</mo><mtext>logit</mtext><mo>(</mo><msub><mi>p</mi><mtext>model</mtext></msub><mo>)</mo><mo>+</mo><mn>0.75</mn><mo>·</mo><mtext>logit</mtext><mo>(</mo><msub><mi>p</mi><mtext>fair</mtext></msub><mo>)</mo><mo>)</mo><mspace width="1.5em"/><mtext>edge</mtext><mo>=</mo><msub><mi>p</mi><mtext>blend</mtext></msub><mo>−</mo><mtext>break-even</mtext></mrow></math>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Rule</th><th>NBA winner</th><th>MLS, NHL, CFB, NFL</th></tr></thead>
+    <tbody>
+      <tr><td>Model more than 12 points from the fair price</td><td>PASS (treated as a model error)</td><td>PASS</td></tr>
+      <tr><td>Edge of 3 points or more</td><td>BET</td><td rowspan="2">Keeps the model's own BET or LEAN</td></tr>
+      <tr><td>Edge above 0</td><td>LEAN</td></tr>
+      <tr><td>No positive edge, or no two-sided price</td><td>PASS</td><td>PASS</td></tr>
+    </tbody>
+  </table></div>
+  <p>The team check only ever turns a call into a pass, never the reverse, and it leaves player props, team totals, started and settled games alone. The model's original call is stored on the pick, so a better price on a later refresh can bring it back.</p>
+  <div class="note"><b>NHL totals are exempt</b><p>The owner turned the check off for NHL game totals: on held-out dates it took them from +13.2 units on 80 calls to −3.9 units on 32. Picks it had already passed got their calls back.</p></div>
+
+  <h3>Calibration</h3>
+  <div class="eq">
+    <math display="block"><mrow><msub><mi>p</mi><mtext>cal</mtext></msub><mo>=</mo><mo>clamp</mo><mo>(</mo><mi>σ</mi><mo>(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>·</mo><mtext>logit</mtext><mspace width="0.2em"/><mi>p</mi><mo>)</mo><mo>,</mo><mspace width="0.3em"/><mn>0.01</mn><mo>,</mo><mspace width="0.3em"/><mn>0.99</mn><mo>)</mo></mrow></math>
+    <span class="cap">Platt scaling, refit weekly. <i>a</i> and <i>b</i> come from 3,000 steps of gradient descent on log loss, pulled toward no change (a global prior worth 120 picks) and each group toward the global fit (80 picks). A group needs 30 settled picks; <i>a</i> stays within ±3 and <i>b</i> within 0.1 to 3.</span>
+  </div>
+  <p>Models that already run their own calibration (college football, NFL, NHL, tennis, the World Cup model and the Forebet feeds) are left out, and in-house team models keep their own decision.</p>
+
+  <h3>Units and profit</h3>
+  <div class="eq">
+    <math display="block"><mrow><mtext>win</mtext><mo>=</mo><mrow><mo>{</mo><mtable columnalign="left"><mtr><mtd><mi>u</mi><mo>·</mo><mfrac><mi>o</mi><mn>100</mn></mfrac></mtd><mtd><mi>o</mi><mo>&gt;</mo><mn>0</mn></mtd></mtr><mtr><mtd><mi>u</mi><mo>·</mo><mfrac><mn>100</mn><mrow><mo>|</mo><mi>o</mi><mo>|</mo></mrow></mfrac></mtd><mtd><mi>o</mi><mo>&lt;</mo><mn>0</mn></mtd></mtr></mtable></mrow><mspace width="1.5em"/><mtext>loss</mtext><mo>=</mo><mo>−</mo><mi>u</mi><mspace width="1.5em"/><mtext>push</mtext><mo>=</mo><mn>0</mn></mrow></math>
+    <span class="cap">How Rankings turns a graded pick staked at <i>u</i> units into profit.</span>
+  </div>
+</section>
+
+<section id="staking">
+  <h2>Who gets units</h2>
+  <p>A pick carries units only when its exact model version, market and variant have an approval on file. An approval needs a rule frozen in advance and a held-out stretch the rule never saw, with at least 100 priced, settled picks. Everything else still publishes its BET or LEAN, at 0 units, marked as awaiting approval.</p>
+  <div class="grid">
+    <div class="card"><h4><span class="tag a">EDGE</span> 1.0u</h4><p>Profit Desk's strict lane: the segment has to show it beats the market, not just wins.</p></div>
+    <div class="card"><h4><span class="tag a">VALUE</span> 0.5u</h4><p>Both the source and the market type show a flat profit at posted prices.</p></div>
+    <div class="card"><h4><span class="tag">Sit out</span></h4><p>Nothing qualified. Watchlist picks show exactly what they're missing.</p></div>
+  </div>
+  <p>Profit Desk's live record starts on July 11, 2026. Earlier slates are rebuilt as zero-stake research, so a live record can never be filled in after the fact.</p>
+</section>
+
+<section id="grading">
+  <h2>Grading and the record</h2>
+  <dl class="kv">
+    <dt>Automatic</dt><dd>Every 15 minutes a job reads ESPN's final scores and saves results for finished games.</dd>
+    <dt>In your browser</dt><dd>Refresh grades finished games straight away; those local grades give way to the saved ones.</dd>
+    <dt>Snapshots</dt><dd>In-house team picks keep a pregame snapshot that can't change, which the staking checks read.</dd>
+    <dt>Closing lines</dt><dd>Prices are captured every 30 minutes through the afternoon and evening, so picks can be compared with where the line closed.</dd>
+    <dt>Backtests</dt><dd>A walk-forward check scores each model's earliest pregame call per game, fitting its market blend only on earlier days.</dd>
+  </dl>
+</section>
+
+<section id="schedule">
+  <h2>Schedule</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Job</th><th>When (UTC)</th></tr></thead>
+    <tbody>
+      <tr><td>Auto-grade picks</td><td>Every 15 minutes</td></tr>
+      <tr><td>Daily model refresh</td><td>06:30 and 13:00</td></tr>
+      <tr><td>Simulator research import</td><td>Minutes 7, 22, 37 and 52 of every hour</td></tr>
+      <tr><td>Closing-line capture</td><td>Every 30 minutes, 15:00–23:30 and 00:00–04:30</td></tr>
+      <tr><td>Forebet retry</td><td>09:15, 11:15, 15:15 and 17:15</td></tr>
+      <tr><td>Staking status check</td><td>12:45</td></tr>
+      <tr><td>Calibration refresh</td><td>Mondays at 11:00</td></tr>
+      <tr><td>Freshness guard</td><td>06:42 and 06:57</td></tr>
+      <tr><td>Feeds, props, training</td><td>Started by other jobs or by hand</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="privacy">
+  <h2>Privacy and storage</h2>
+  <p>No accounts and no analytics. Your browser stores only display choices (theme, layout, pick type, feed and tennis filters, the day's filters) and any grades it worked out itself. Requests go to the site's own JSON files, ESPN's public scoreboard and images, and MLB's public game feed for grading.</p>
+</section>
+
+<section id="dev">
+  <h2>Development and deploy</h2>
+  <p>Vite and TypeScript for the page; Python for the models and jobs. GitHub Pages copies the committed data into the build on each push to <code>main</code>, and holds the deploy if today's data isn't ready yet.</p>
+  <pre>npm ci
+npm test
+npm run build
+python3 -m pytest tests/smoke/test_static_viewer.py -q
+python3 scripts/auto_grade_picks.py</pre>
+</section>
+
+<section id="faq">
+  <h2>FAQ</h2>
+  <details class="faq"><summary>Why does a confident model pick show as a PASS?</summary><p>It didn't survive the price check: either it sat too far from the price to trust, or once pulled toward the market it no longer beat break-even.</p></details>
+  <details class="faq"><summary>Why do BET picks show 0 units?</summary><p>That pick kind hasn't earned an approval on held-out games yet. The call is still published and graded so it can earn one.</p></details>
+  <details class="faq"><summary>Why are tipster picks graded but not counted?</summary><p>They're research. Their record is kept honestly, but they don't feed profit or stake cards.</p></details>
+  <details class="faq"><summary>What if a feed is down?</summary><p>Source status shows each feed's date and last failure. A stale feed stays on its own date and is never relabeled as today's.</p></details>
+</section>
+
+</main>
+</div>
+
+<footer><div class="in">
+  <span>PickLedger · harsh.bet</span>
+  <a href="../">Back to PickLedger</a>
+  <a href="https://github.com/Harsh4873/pickledger">Source on GitHub</a>
+</div></footer>
+
+<script>
+(function(){
+  var nav=document.querySelector('nav.toc details'),secs=[].slice.call(document.querySelectorAll('main section[id]'));
+  secs.forEach(function(s,i){
+    var h=s.querySelector('h2');if(!h)return;
+    if(!h.querySelector('.n')){var n=document.createElement('span');n.className='n';n.textContent=String(i+1).padStart(2,'0');h.prepend(n)}
+    var a=document.createElement('a');a.href='#'+s.id;a.textContent=h.textContent.replace(/^\d+/,'').trim();nav.appendChild(a);
+  });
+  if(matchMedia('(max-width:900px)').matches)nav.open=false;
+  nav.addEventListener('click',function(e){if(e.target.tagName==='A'&&matchMedia('(max-width:900px)').matches)nav.open=false});
+  var links=[].slice.call(nav.querySelectorAll('a'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-20% 0px -70% 0px'});
+    secs.forEach(function(s){io.observe(s)});
+  }
+})();
+</script>
+</body>
+</html>
