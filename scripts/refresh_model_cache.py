@@ -32,6 +32,7 @@ from scripts.merge_model_cache_payload import (  # noqa: E402
 )
 from scripts.mlb_team_consensus import apply_mlb_team_consensus_to_payload  # noqa: E402
 from scripts.nba_linked_margin import link_nba_winner_to_margin, price_check_nba_winner  # noqa: E402
+from scripts.team_price_check import apply_team_price_check  # noqa: E402
 from scripts.pick_calibration import apply_calibration_to_payload  # noqa: E402
 from scripts.team_prop_pregame_ledger import (  # noqa: E402
     TEAM_PROP_MODEL_KEYS,
@@ -332,6 +333,10 @@ def _write_json_cache(date_iso: str, payload: dict[str, Any]) -> dict[str, Any]:
     # prices, so they run only after the market attach; recalibration is
     # idempotent because it always restarts from each pick's raw probability.
     apply_mlb_team_consensus_to_payload(apply_calibration_to_payload(merged))
+    # MLS, NHL, college football and NFL game picks keep BET/LEAN only when
+    # they still pay at the posted price. After calibration, so each row's
+    # first-publication snapshot keeps the model's own call.
+    print(f"[team-price-check] {apply_team_price_check(merged)}")
     # A stake with no executable price is research. This runs last so a row
     # that just received a real posted price keeps its stake.
     demoted = demote_unpriced_team_model_picks(merged)
