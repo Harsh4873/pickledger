@@ -824,3 +824,25 @@ test('Simulator research keeps voids and pushes out of the win-loss record', () 
     { ...pick, result: { outcome: 'void', units: 0, reason: 'dnp' } },
   ]), '1W–0L · 1 push · 1 void · 1 pending · +0.91u');
 });
+
+test('a feed copied into models keeps the grade written to external_feeds', { concurrency: false }, async () => {
+  const date = '2026-11-20';
+  const stamp = '2026-11-21T00:15:11Z';
+  const tip = {
+    date, sport: 'NBA', source: 'Scores24NBA', matchup: 'Charlotte Hornets @ Atlanta Hawks',
+    pick: 'Atlanta Hawks Total Over (112,5)', decision: 'PASS', source_decision: 'BET', scraped_tip_demoted: true, odds: -116,
+  };
+  const other = { ...tip, pick: 'Total Under (236,5)', matchup: 'Indiana Pacers @ Cleveland Cavaliers' };
+  installFetch(new Map([
+    ['./data/model_cache/latest.json', { date, models: {
+      scores24_nba: { ok: true, updatedAt: stamp, picks: [tip, other] },
+    }, external_feeds: {
+      scores24_nba: { ok: true, updatedAt: stamp, picks: [{ ...tip, result: 'loss' }, other] },
+    } }],
+  ]));
+  await loadAllData({ includeHistory: false });
+  const research = getResearchPicks(date);
+  assert.equal(research.length, 2);
+  assert.equal(research.find(pick => pick.pick.startsWith('Atlanta'))?.result, 'loss');
+  assert.equal(research.find(pick => pick.pick.startsWith('Total Under'))?.result, 'pending');
+});

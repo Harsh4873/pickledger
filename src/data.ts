@@ -968,9 +968,44 @@ function cacheBuckets(payload: ModelCachePayload): Record<string, ModelBucket> {
     const feedTime = Date.parse(bucketUpdatedAt(feed) || '') || 0;
     const newer = feedTime > modelTime ? feed : model;
     const older = newer === model ? feed : model;
-    buckets[key] = { ...older, ...newer, meta: { ...recordValue(older.meta), ...recordValue(newer.meta) } };
+    buckets[key] = {
+      ...older,
+      ...newer,
+      picks: withCarriedResults(newer.picks, older.picks),
+      meta: { ...recordValue(older.meta), ...recordValue(newer.meta) },
+    };
   }
   return buckets;
+}
+
+const SETTLED_RESULTS = new Set(['win', 'loss', 'push']);
+
+function bucketPickIdentity(raw: unknown): string {
+  const row = recordValue(raw);
+  return [row.date, row.sport, row.source, row.pick, row.matchup || row.game]
+    .map(value => String(value ?? '').trim().toLowerCase()).join('|');
+}
+
+/**
+ * A feed can sit in both models[] and external_feeds[] with the same
+ * timestamp, and only one copy may carry the grader's result. Keep the
+ * newer copy's rows but never let it hide a settled result from the other.
+ */
+function withCarriedResults(primary: unknown, secondary: unknown): unknown[] | undefined {
+  if (!Array.isArray(primary)) return Array.isArray(secondary) ? secondary : undefined;
+  if (!Array.isArray(secondary) || !secondary.length) return primary;
+  const settled = new Map<string, unknown>();
+  for (const raw of secondary) {
+    const row = recordValue(raw);
+    if (SETTLED_RESULTS.has(String(row.result || '').toLowerCase())) settled.set(bucketPickIdentity(row), row.result);
+  }
+  if (!settled.size) return primary;
+  return primary.map(raw => {
+    const row = recordValue(raw);
+    if (SETTLED_RESULTS.has(String(row.result || '').toLowerCase())) return raw;
+    const result = settled.get(bucketPickIdentity(row));
+    return result === undefined || !raw || typeof raw !== 'object' ? raw : { ...row, result };
+  });
 }
 
 function normalizedBucketPicks(modelKey: string, bucket: ModelBucket, fallbackDate: string): Pick[] {
