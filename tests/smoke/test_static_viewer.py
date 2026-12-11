@@ -1802,7 +1802,12 @@ def test_rankings_boards_and_overall_stats_follow_sport_source_and_decision_filt
     # Overall Stats recompute from the same scoped pool whenever filters change.
     stats_start = main.index("function updateOverallStats(): void {")
     stats_end = main.index("function ", stats_start + 1)
-    assert "rankingScopedPicks(rankingComparablePicks(getAllPicks()))" in main[stats_start:stats_end]
+    assert "rankingScopedPicks(rankingViewPicks(getAllPicks()))" in main[stats_start:stats_end]
+    # The Source calls view re-scores held calls at 1u; the posted view stays the default.
+    view_start = main.index("function rankingViewPicks(picks: Pick[]): Pick[] {")
+    view_end = main.index("function ", view_start + 1)
+    assert "if (!rankingCallsView) return rankingComparablePicks(picks);" in main[view_start:view_end]
+    assert "let rankingCallsView = false;" in main
     assert "getAllPicks().filter(isPublishedDailyPick)" not in main[stats_start:stats_end]
     rankings_start = main.index("function renderRankings(): void {")
     rankings_end = main.index("function bindSourceCards(", rankings_start)

@@ -1,5 +1,6 @@
 import { fetchJsonWithTimeout } from './http';
-import { simulatorRecord, simulatorSport, type SimulatorLedger, type SimulatorPick } from './simulator-research';
+import { isSimulatorProp, simulatorRecord, simulatorSport, type SimulatorLedger, type SimulatorPick } from './simulator-research';
+import { accentColor, findTeam, gameTeams, headshotUrl, pickedTeam, teamInitials, type TeamInfo } from './teams';
 import { initModelBacktests } from './backtests';
 import { initMobileMode, initPickMode, initSettingsUI, initTheme, type PickMode } from './settings';
 import {
@@ -455,6 +456,48 @@ function isBestBetsWindowPick(pick: Pick): boolean {
   return isTeamRankingWindowPick(pick);
 }
 
+// Source calls view: every BET or LEAN a model or feed actually called,
+// including the ones the staking gate held at 0u, re-scored at one unit at
+// the listed price. Display only; the posted decision and stake never change.
+let rankingCallsView = false;
+
+function americanPayout(odds: number): number {
+  return odds > 0 ? odds / 100 : 100 / Math.abs(odds);
+}
+
+function originalCallDecision(pick: Pick): string {
+  const posted = dailyDecision(pick);
+  if (posted === 'BET' || posted === 'LEAN') return posted;
+  const held = String(pick.source_decision || pick.shadow_decision || '').trim().toUpperCase();
+  return held === 'BET' || held === 'LEAN' ? held : '';
+}
+
+function paperCall(pick: Pick): Pick | null {
+  const decision = originalCallDecision(pick);
+  if (!decision) return null;
+  const odds = Number(pick.odds);
+  const priced = Number.isFinite(odds) && odds !== 0;
+  const pl = !priced ? 0
+    : pick.result === 'win' ? Number(americanPayout(odds).toFixed(4))
+      : pick.result === 'loss' ? -1 : 0;
+  return { ...pick, decision, units: 1, pl, price_verified: priced, paper_call: true };
+}
+
+function rankingViewPicks(picks: Pick[]): Pick[] {
+  if (!rankingCallsView) return rankingComparablePicks(picks);
+  const pool = activePickMode === 'team' ? [...picks, ...getResearchPicks()] : picks;
+  const seen = new Set<string>();
+  return rankingComparablePicks(pool)
+    .filter(pick => (seen.has(pick.id) ? false : (seen.add(pick.id), true)))
+    .map(paperCall)
+    .filter((pick): pick is Pick => pick !== null);
+}
+
+function setRankingCallsView(on: boolean): void {
+  rankingCallsView = on;
+  renderRankings();
+}
+
 function rankingComparablePicks(picks: Pick[]): Pick[] {
   if (activePickMode !== 'player') {
     return picks.filter(isTeamRankingWindowPick);
@@ -566,7 +609,7 @@ function rankingFacetCounts(pool: Pick[]): { sports: Map<string, number>; source
 function pruneRankingSourceFilters(): void {
   if (!rankingSourceFilters.size) return;
   const available = new Set<string>();
-  rankingPoolPicks(rankingComparablePicks(getAllPicks()))
+  rankingPoolPicks(rankingViewPicks(getAllPicks()))
     .filter(matchesRankingSports)
     .forEach(pick => rankingBucketNames(pick).forEach(name => available.add(name)));
   [...rankingSourceFilters].forEach(name => {
@@ -960,6 +1003,8 @@ function homeDecisionSectionMeta(decision: string, count: number, itemLabel: str
   return `${count} ${itemLabel}`;
 }
 
+let passBoardOpen = false;
+
 function renderDecisionBoardHtml(picks: Pick[], itemLabel: string): string {
   const tiers: Array<'BET' | 'LEAN' | 'PASS'> = homeDecisionFilter === 'ALL'
     ? (['BET', 'LEAN', 'PASS'] as const).filter(decision => picks.some(pick => dailyDecision(pick) === decision))
@@ -969,6 +1014,21 @@ function renderDecisionBoardHtml(picks: Pick[], itemLabel: string): string {
   return tiers.map(decision => {
     const sectionPicks = picks.filter(pick => dailyDecision(pick) === decision);
     if (!sectionPicks.length) return '';
+    // Passes fold away below real bets; a pass-only slate stays open.
+    if (decision === 'PASS' && tiers.length > 1) {
+      const held = sectionPicks.filter(pick => originalCallDecision(pick)).length;
+      return `<details class="home-decision-board home-decision-pass home-pass-fold" data-home-decision="PASS"${passBoardOpen ? ' open' : ''}>
+      <summary class="home-decision-head">
+        <div>
+          <div class="home-decision-kicker">POSTED AS PASS</div>
+          <div class="home-decision-title">${sectionPicks.length} passes</div>
+          <div class="home-decision-meta">${held ? `${held} were called BET or LEAN by their source · ` : ''}0u · tap to ${passBoardOpen ? 'hide' : 'show'}</div>
+        </div>
+        <div class="home-decision-count">${sectionPicks.length}</div>
+      </summary>
+      ${renderSportFeedHtml(sectionPicks, itemLabel)}
+    </details>`;
+    }
     return `<section class="home-decision-board home-decision-${decision.toLowerCase()}" data-home-decision="${decision}">
       <div class="home-decision-head">
         <div>
@@ -1155,7 +1215,7 @@ function renderHome(): void {
   const researchCount = filteredResearchPicks().filter(pick => pickDateKey(pick) === selectedDate).length;
   if (sub) {
     const decisionSummary = `${decisionCounts.BET} BET · ${decisionCounts.LEAN} LEAN · ${decisionCounts.PASS} PASS`;
-    sub.textContent = `${selectedAll.length} ${activePickMode === 'player' ? 'player props' : 'tracked picks'} from ${new Set(selectedAll.map(sourceName)).size} sources · ${decisionSummary}${researchCount ? ` · ${researchCount} research forecasts below` : ''}. Updated automatically.`;
+    sub.textContent = `${selectedAll.length} ${activePickMode === 'player' ? 'props' : 'picks'} from ${new Set(selectedAll.map(sourceName)).size} sources · ${decisionSummary}`;
   }
   if (triggerValue) triggerValue.textContent = dateLabel(selectedDate, true);
   if (triggerMeta) triggerMeta.textContent = selectedDate === centralDateKey() ? 'Today | CT' : `${selectedAll.length} picks`;
@@ -1169,7 +1229,6 @@ function renderHome(): void {
     [stats.total, homeMode === 'pending' ? `Open ${itemTitle}` : itemTitle],
     [groups.size, 'Matchups'],
     [new Set(picks.map(sourceName)).size, 'Sources'],
-    [stats.pending, 'Open'],
     [trackedUnits(stats), 'Net Units'],
   ].map(([value, label]) => `<div class="home-summary-card"><div class="home-summary-value">${escapeHtml(value)}</div><div class="home-summary-label">${label}</div></div>`).join('');
 
@@ -1197,6 +1256,12 @@ function renderHome(): void {
     return;
   }
   feed.innerHTML = renderDecisionBoardHtml(picks, itemLabel);
+  feed.querySelector<HTMLDetailsElement>('.home-pass-fold')?.addEventListener('toggle', event => {
+    const fold = event.currentTarget as HTMLDetailsElement;
+    passBoardOpen = fold.open;
+    const meta = fold.querySelector('.home-decision-meta');
+    if (meta) meta.textContent = meta.textContent?.replace(/tap to (show|hide)$/, `tap to ${fold.open ? 'hide' : 'show'}`) ?? '';
+  });
   bindPickCards(feed);
 }
 
@@ -1240,7 +1305,30 @@ async function refreshSimulatorResearch(): Promise<void> {
 }
 
 function simulatorModePicks(): SimulatorPick[] {
-  return (simulatorLedger?.picks ?? []).filter(pick => (pick.category === 'prop') === (activePickMode === 'player'));
+  return (simulatorLedger?.picks ?? []).filter(pick => isSimulatorProp(pick) === (activePickMode === 'player'));
+}
+
+function simulatorPickVisual(pick: SimulatorPick): string {
+  const sport = simulatorSport(pick);
+  if (isSimulatorProp(pick)) {
+    const name = pick.title.replace(/\s+(?:Over|Under)\b.*$/i, '').trim() || pick.title;
+    return playerFaceHtml(headshotUrl(sport, pick.settle?.athlete_id), name);
+  }
+  const team = pickedTeam({ sport, pick: pick.title, matchup: pick.matchup });
+  return teamLogoHtml(team, team?.name || pick.title, 'md');
+}
+
+function simulatorStatus(pick: SimulatorPick): { label: string; tone: string } {
+  const outcome = pick.result?.outcome;
+  const units = pick.result?.units ?? 0;
+  if (outcome === 'win') return { label: `Won +${units.toFixed(2)}u`, tone: 'win' };
+  if (outcome === 'loss') return { label: `Lost ${units.toFixed(2)}u`, tone: 'loss' };
+  if (outcome === 'push') return { label: 'Push', tone: 'push' };
+  if (outcome === 'void') return { label: 'Void', tone: 'push' };
+  const tip = new Date(pick.tip).getTime();
+  return Number.isFinite(tip) && tip <= Date.now()
+    ? { label: 'Awaiting final', tone: 'live' }
+    : { label: 'Pregame', tone: 'open' };
 }
 
 function renderSimulatorResearch(): void {
@@ -1250,31 +1338,43 @@ function renderSimulatorResearch(): void {
     !activeFilters.size || activeFilters.has('Simulator') || activeFilters.has(simulatorSport(pick)));
   section.hidden = Boolean(activeFilters.size && !activeFilters.has('Simulator') && !filtered.length);
   if (section.hidden) return;
-  const dated = filtered.filter(pick => pick.date === selectedDate);
+  // The selected date's card, or the most recent card before it so the
+  // strip never sits empty while Simulator has yet to post today.
+  const cardDate = filtered.some(pick => pick.date === selectedDate)
+    ? selectedDate
+    : filtered.map(pick => pick.date).filter(date => date <= selectedDate).sort().at(-1) || '';
+  const dated = filtered.filter(pick => pick.date === cardDate)
+    .sort((left, right) => left.tip.localeCompare(right.tip) || left.title.localeCompare(right.title));
   const records = [
     ['Published pregame by Simulator', filtered.filter(pick => pick.source_origin === 'pregame')],
     ['Also captured pregame by PickLedger', filtered.filter(pick => pick.ingestion === 'pregame')],
     ['Retrospective source history', filtered.filter(pick => pick.source_origin === 'retrospective')],
   ] as const;
-  const heading = activePickMode === 'player' ? 'Simulator player props' : 'Simulator spreads';
-  const message = simulatorFetchFailed ? 'Couldn’t refresh Simulator research.' : '';
-  const empty = !simulatorLedger && !simulatorFetchFailed ? 'Loading Simulator records…' : 'No Simulator picks for this slate.';
-  section.innerHTML = `<div class="research-board-head"><h2>${heading}</h2><span class="research-count">Research · 0u PickLedger stake</span></div>
-    <p class="research-board-note">Simulator grades its picks at the original book price with a one-unit stake. All-time records below follow the selected sport and pick type.</p>
+  const heading = activePickMode === 'player' ? 'Simulator props of the day' : 'Simulator bets of the day';
+  const message = simulatorFetchFailed ? 'Couldn’t refresh Simulator picks.' : '';
+  const empty = !simulatorLedger && !simulatorFetchFailed ? 'Loading Simulator picks…' : 'No Simulator picks yet.';
+  const dateNote = !cardDate ? ''
+    : cardDate === selectedDate ? dateLabel(cardDate)
+      : `Latest card · ${dateLabel(cardDate)}`;
+  section.innerHTML = `<div class="sim-strip-head">
+      <div><div class="sim-strip-kicker">SIMULATOR${dateNote ? ` · ${escapeHtml(dateNote.toUpperCase())}` : ''}</div><h2>${heading}</h2></div>
+      ${simulatorLedger ? `<div class="sim-strip-record"><span>Record</span><strong>${escapeHtml(simulatorRecord(filtered))}</strong></div>` : ''}
+    </div>
     ${message ? `<p class="research-board-note">${message}</p>` : ''}
-    ${simulatorLedger ? `<div class="source-record-list research-period-records">${records.map(([label, picks]) =>
-      `<div class="source-record-item"><div class="source-record-label">${label}</div><div class="source-record-value">${simulatorRecord(picks)}</div></div>`).join('')}</div>` : ''}
-    <div class="research-grid">${dated.length ? dated.map(pick => {
-      const result = pick.result?.outcome ?? 'pending';
+    <div class="sim-strip-grid">${dated.length ? dated.map(pick => {
+      const status = simulatorStatus(pick);
+      const odds = pick.odds > 0 ? `+${pick.odds}` : String(pick.odds);
       const origin = pick.source_origin === 'retrospective' ? 'Retrospective source history'
         : pick.ingestion === 'pregame' ? 'Captured pregame by PickLedger' : 'Imported after game start';
-      const odds = pick.odds > 0 ? `+${pick.odds}` : String(pick.odds);
-      return `<article class="research-game"><div class="research-game-head"><span class="home-sport-pill">${simulatorSport(pick)}</span><span>${escapeHtml(pick.grade)} · ${escapeHtml(result)}${pick.result?.reason ? ` (${escapeHtml(pick.result.reason)})` : ''}</span></div>
-        <h3>${escapeHtml(pick.title)}</h3><div class="research-forecast-meta">${escapeHtml(pick.matchup)} · ${escapeHtml(pick.book)} ${escapeHtml(odds)}</div>
-        <div class="research-forecast-meta">${escapeHtml(pick.projectionLabel)} · ${(pick.modelProbability * 100).toFixed(1)}% model chance</div>
-        <div class="research-forecast-meta">${origin} · Posted ${escapeHtml(formatStart(pick.posted_at))} · Game ${escapeHtml(formatStart(pick.tip))}</div>
-        <details class="research-reason"><summary>Grade and capture time</summary>${pick.evidence ? `<p>${escapeHtml(pick.evidence)}</p>` : ''}<p>First seen by PickLedger ${escapeHtml(pick.first_seen_at)}</p></details></article>`;
-    }).join('') : `<p class="research-empty">${empty}</p>`}</div>`;
+      return `<article class="sim-card tone-${status.tone}">
+        <div class="sim-card-top"><span class="sim-card-grade">${escapeHtml(simulatorSport(pick))} · ${escapeHtml(pick.grade)}</span><span class="sim-card-status tone-${status.tone}">${escapeHtml(status.label)}</span></div>
+        <div class="sim-card-pick">${simulatorPickVisual(pick)}<div><div class="sim-card-title">${escapeHtml(pick.title)}</div><div class="sim-card-price"><strong>${escapeHtml(odds)}</strong> at ${escapeHtml(pick.book)}</div></div></div>
+        <div class="sim-card-meta">${escapeHtml(pick.matchup)} · ${escapeHtml(formatStart(pick.tip))}</div>
+        <details class="research-reason"><summary>Why and when</summary><p>${escapeHtml(pick.projectionLabel)} · ${(pick.modelProbability * 100).toFixed(1)}% model chance</p>${pick.evidence ? `<p>${escapeHtml(pick.evidence)}</p>` : ''}<p>${origin} · Posted ${escapeHtml(formatStart(pick.posted_at))}</p></details>
+      </article>`;
+    }).join('') : `<p class="research-empty">${empty}</p>`}</div>
+    ${simulatorLedger ? `<details class="research-reason sim-strip-more"><summary>How these are graded</summary><p>Simulator grades each pick at the posted book price with a one-unit stake. PickLedger tracks them at 0u.</p><div class="source-record-list research-period-records">${records.map(([label, picks]) =>
+      `<div class="source-record-item"><div class="source-record-label">${label}</div><div class="source-record-value">${simulatorRecord(picks)}</div></div>`).join('')}</div></details>` : ''}`;
 }
 
 function renderResearchBoard(): void {
@@ -1727,6 +1827,78 @@ function laneConsensusPill(lanes: MarketLane[]): string {
   return `<span class="home-consensus-pill tone-${splits ? 'split' : 'consensus'}">${escapeHtml(label)}</span>`;
 }
 
+function teamLogoHtml(team: TeamInfo | null, label: string, size: 'xs' | 'sm' | 'md' | 'lg' = 'md'): string {
+  const initials = teamInitials(team?.abbr || label);
+  const style = ` style="--team:${accentColor(team)}"`;
+  if (!team?.logo) return `<span class="team-logo is-${size} is-initials"${style} aria-hidden="true">${escapeHtml(initials)}</span>`;
+  return `<span class="team-logo is-${size}"${style} aria-hidden="true"><img src="${escapeHtml(team.logo)}" alt="" loading="lazy" decoding="async" data-fallback="${escapeHtml(initials)}"></span>`;
+}
+
+function playerFaceHtml(url: string | null, name: string): string {
+  const initials = teamInitials(name);
+  if (!url) return `<span class="player-face is-initials" aria-hidden="true">${escapeHtml(initials)}</span>`;
+  return `<span class="player-face" aria-hidden="true"><img src="${escapeHtml(url)}" alt="" loading="lazy" decoding="async" data-fallback="${escapeHtml(initials)}"></span>`;
+}
+
+// ESPN athlete ids are only known to be ESPN's for basketball rows.
+const HEADSHOT_SPORTS = new Set(['NBA', 'WNBA', 'NBA SUMMER']);
+
+function pickWhoHtml(pick: Pick): string {
+  const sport = String(pick.sport || '');
+  const player = String(pick.player || pick.player_name || '').trim();
+  if (player) {
+    const team = findTeam(sport, pick.team);
+    const url = HEADSHOT_SPORTS.has(sport) ? headshotUrl(sport, pick.player_id ?? pick.market_athlete_id) : null;
+    return `<div class="pick-who">${playerFaceHtml(url, player)}<span class="pick-who-name">${escapeHtml(player)}</span>${team ? `<span class="pick-who-sub">${teamLogoHtml(team, team.abbr, 'xs')}${escapeHtml(team.abbr)}</span>` : ''}</div>`;
+  }
+  const team = pickedTeam(pick);
+  if (!team) return '';
+  return `<div class="pick-who">${teamLogoHtml(team, team.name, 'sm')}<span class="pick-who-name">${escapeHtml(team.name)}</span></div>`;
+}
+
+// When a row is posted as PASS or at 0u, the call its model or feed
+// actually made, so a held BET no longer reads like nothing happened.
+function heldCallHtml(pick: Pick): string {
+  const posted = dailyDecision(pick);
+  const units = Number(pick.units) || 0;
+  if ((posted === 'BET' || posted === 'LEAN') && units > 0) return '';
+  const call = originalCallDecision(pick);
+  if (!call) return '';
+  const why = pick.scraped === true || pick.source_decision
+    ? 'Feed tip, tracked at 0u'
+    : String(pick.staking_policy || '') === 'awaiting_approved_holdout'
+      ? 'Held at 0u until the model has a proven record'
+      : 'Held at 0u by the staking rules';
+  return `<div class="held-call"><span class="held-call-badge tone-${call.toLowerCase()}">Called ${call}</span><span class="held-call-why">${escapeHtml(why)}</span></div>`;
+}
+
+function gameMatchupHtml(pick: Pick): string {
+  const game = gameTeams(pick);
+  if (!game || (!game.away && !game.home)) return '';
+  const side = (team: TeamInfo | null, label: string, tag: string): string => `<div class="game-side${tag === 'HOME' ? ' is-home' : ''}">
+      ${teamLogoHtml(team, label, 'lg')}
+      <div class="game-side-copy"><div class="game-side-tag">${tag}</div><div class="game-side-abbr">${escapeHtml(team?.abbr || teamInitials(label))}</div><div class="game-side-name">${escapeHtml(team?.name || label)}</div></div>
+    </div>`;
+  return `<div class="game-matchup">${side(game.away, game.awayLabel, 'AWAY')}<span class="game-at" aria-hidden="true">@</span>${side(game.home, game.homeLabel, 'HOME')}</div>`;
+}
+
+function gamePaletteStyle(pick: Pick): string {
+  const game = gameTeams(pick);
+  if (!game || (!game.away && !game.home)) return '';
+  return ` style="--away:${accentColor(game.away)};--home:${accentColor(game.home)}"`;
+}
+
+function installImageFallbacks(): void {
+  document.addEventListener('error', event => {
+    const image = event.target;
+    if (!(image instanceof HTMLImageElement) || image.dataset.fallback == null) return;
+    const wrap = image.parentElement;
+    if (!wrap) return;
+    wrap.classList.add('is-initials');
+    wrap.textContent = image.dataset.fallback;
+  }, true);
+}
+
 function renderGameCard(picks: Pick[]): string {
   const sortedPicks = [...picks].sort(compareHomePickRows);
   const lanes = buildMarketLanes(sortedPicks);
@@ -1735,12 +1907,13 @@ function renderGameCard(picks: Pick[]): string {
   const start = picks.map(pick => pick.start_time).filter(Boolean).sort()[0];
   const scoreChip = homeScoreChipHtml(homeScores.get(gameKey(picks[0])), start, gameName(picks[0]));
   const itemLabel = activePickMode === 'player' ? 'props' : 'picks';
-  return `<article class="home-game-card status-${statusClass(picks)}">
+  const matchup = gameMatchupHtml(picks[0]);
+  return `<article class="home-game-card status-${statusClass(picks)}${matchup ? ' has-teams' : ''}"${gamePaletteStyle(picks[0])}>
     <div class="home-game-top">
       <div class="home-game-kicker"><span class="home-sport-pill">${escapeHtml(picks[0]?.sport)}</span><span class="home-status-pill ${statusClass(picks)}">${pending ? 'OPEN' : `${stats.wins}-${stats.losses}${stats.pushes ? `-${stats.pushes}` : ''}`}</span>${laneConsensusPill(lanes)}</div>
       <div class="home-game-right-stack">${scoreChip}<div class="home-game-pl ${trackedUnitsClass(stats)}">${pending ? `${stats.pending} open` : trackedUnits(stats)}</div><div class="home-game-caption">${formatStart(start)}</div></div>
     </div>
-    <div><div class="home-game-title">${escapeHtml(gameName(picks[0]))}</div><div class="home-game-meta">${escapeHtml(dateLabel(pickDateKey(picks[0])))} | ${picks.length} ${itemLabel} | ${new Set(picks.map(sourceName)).size} sources | ${lanes.length} ${lanes.length === 1 ? 'market' : 'markets'}</div></div>
+    <div>${matchup || `<div class="home-game-title">${escapeHtml(gameName(picks[0]))}</div>`}<div class="home-game-meta">${picks.length} ${itemLabel} · ${new Set(picks.map(sourceName)).size} ${new Set(picks.map(sourceName)).size === 1 ? 'source' : 'sources'}</div></div>
     <div class="home-game-picks home-market-lanes">${lanes.length ? lanes.map(marketLaneHtml).join('') : sortedPicks.map(renderPickRow).join('')}</div>
   </article>`;
 }
@@ -1772,7 +1945,7 @@ function renderPickRow(pick: Pick): string {
       : ' data-home-pick-text role="button" tabindex="0" aria-expanded="false"';
   return `<div class="home-feed-row result-${pick.result}${isPlayer ? ' player-row' : ''}${hasResearch ? ' is-expandable' : ''}${expanded ? ' expanded' : ''}"${researchAttrs}>
     ${isPlayer ? '' : `<span class="home-feed-row-sport">${escapeHtml(pick.sport)}</span>`}
-    <div class="home-feed-row-body"><div class="home-feed-row-source">${escapeHtml(sourceName(pick))}</div><div class="home-feed-row-pick"${pickTextAttrs} title="${escapeHtml(pick.pick)}">${escapeHtml(pickSelectionText(pick))}</div><div class="home-feed-row-meta">${escapeHtml([formatOdds(pick), pick.odds != null && pick.price_verified !== true ? 'price unverified' : '', decision === 'PASS' ? '' : `${pick.units}u`, stakingPolicyNote(pick), quarterKellyLabel(pick), formatStart(pick.start_time), activePickMode === 'player' ? '' : pick.decision].filter(Boolean).join(' | '))}</div>${researchDetailsHtml(pick, expanded)}</div>
+    <div class="home-feed-row-body">${pickWhoHtml(pick)}<div class="home-feed-row-source">${escapeHtml(sourceName(pick))}</div><div class="home-feed-row-pick"${pickTextAttrs} title="${escapeHtml(pick.pick)}">${escapeHtml(pickSelectionText(pick))}</div><div class="home-feed-row-meta">${escapeHtml([pick.odds != null && pick.price_verified !== true ? `${formatOdds(pick)} listed` : formatOdds(pick), decision === 'PASS' ? '' : `${pick.units}u`, quarterKellyLabel(pick), formatStart(pick.start_time), activePickMode === 'player' ? '' : pick.decision].filter(Boolean).join(' · '))}</div>${heldCallHtml(pick)}${researchDetailsHtml(pick, expanded)}</div>
     <div class="home-feed-row-pl ${pick.pl > 0 ? 'positive' : pick.pl < 0 ? 'negative' : 'neutral'}">${isUnsupportedPendingPick(pick) || (pick.result !== 'pending' && pick.price_verified !== true) ? 'P/L untracked' : pick.result === 'pending' ? decision === 'PASS' ? 'Pass' : `${pick.units}u risk` : signedUnits(pick.pl)}</div>
     <div class="home-feed-row-control">${pickResultBadge(pick)}</div>
   </div>`;
@@ -1830,7 +2003,7 @@ function bindPickCards(container: HTMLElement): void {
 }
 
 function updateOverallStats(): void {
-  const stats = statsFor(rankingScopedPicks(rankingComparablePicks(getAllPicks())));
+  const stats = statsFor(rankingScopedPicks(rankingViewPicks(getAllPicks())));
   const values: Record<string, string | number> = {
     'stat-picks': stats.total,
     'stat-wins': stats.wins,
@@ -1888,6 +2061,13 @@ function renderRankingFilters(comparablePicks: Pick[], scopedPicks: Pick[]): voi
   }
 
   container.innerHTML = `<div class="rank-filter-row">
+      <div class="rank-filter-row-label">Record</div>
+      <div class="rank-filter-pills">
+        <button type="button" class="rank-filter-btn ${rankingCallsView ? '' : 'active'}" data-rank-view="posted" aria-pressed="${!rankingCallsView}" title="What PickLedger posted and staked"><span class="rank-filter-label">Posted</span></button>
+        <button type="button" class="rank-filter-btn ${rankingCallsView ? 'active' : ''}" data-rank-view="calls" aria-pressed="${rankingCallsView}" title="Every BET or LEAN a model or feed called, 1u at the listed price"><span class="rank-filter-label">Source calls</span></button>
+      </div>
+    </div>
+    <div class="rank-filter-row">
       <div class="rank-filter-row-label">Decision</div>
       <div class="rank-filter-pills">
         ${RANKING_DECISION_FILTERS.map(filter => rankingFilterButton(
@@ -1928,6 +2108,9 @@ function renderRankingFilters(comparablePicks: Pick[], scopedPicks: Pick[]): voi
       renderRankings();
     });
   });
+  container.querySelectorAll<HTMLButtonElement>('[data-rank-view]').forEach(button => {
+    button.addEventListener('click', () => setRankingCallsView(button.dataset.rankView === 'calls'));
+  });
   container.querySelectorAll<HTMLButtonElement>('[data-rank-decision]').forEach(button => {
     button.addEventListener('click', () => {
       setRankingDecisionFilter(button.dataset.rankDecision || 'STAKED');
@@ -1939,7 +2122,9 @@ function renderRankingFilters(comparablePicks: Pick[], scopedPicks: Pick[]): voi
   const scopedPool = rankingPoolPicks(scopedPicks);
   const scopedSources = new Set<string>();
   scopedPool.forEach(pick => rankingBucketNames(pick).forEach(name => scopedSources.add(name)));
-  const decisionLabel = rankingDecisionFilter === 'STAKED' ? 'BET+LEAN record, not a live stake' : rankingDecisionFilter;
+  const decisionLabel = rankingCallsView
+    ? `Source calls, ${rankingDecisionFilter === 'STAKED' ? 'BET+LEAN' : rankingDecisionFilter} at 1u, listed prices`
+    : rankingDecisionFilter === 'STAKED' ? 'BET+LEAN record, not a live stake' : rankingDecisionFilter;
   const tags = [
     decisionLabel,
     ...[...rankingSportFilters].sort().map(filterLabel),
@@ -1953,7 +2138,7 @@ function renderRankingFilters(comparablePicks: Pick[], scopedPicks: Pick[]): voi
 
 function renderRankings(): void {
   const allPicks = getAllPicks();
-  const comparablePicks = rankingComparablePicks(allPicks);
+  const comparablePicks = rankingViewPicks(allPicks);
   const scopedPicks = rankingScopedPicks(comparablePicks);
   const scoped = rankingSportFilters.size > 0 || rankingSourceFilters.size > 0 || rankingDecisionFilter !== 'STAKED';
   updateOverallStats();
@@ -4867,6 +5052,7 @@ document.addEventListener('pickledger:modechange', event => {
 });
 
 document.addEventListener('DOMContentLoaded', async () => {
+  installImageFallbacks();
   initModelBacktests();
   initTheme();
   initMobileMode();

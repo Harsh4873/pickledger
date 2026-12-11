@@ -16,6 +16,16 @@ export interface SimulatorPick {
   source_origin: 'pregame' | 'retrospective';
   ingestion: 'pregame' | 'after_start';
   result: { outcome: 'win' | 'loss' | 'push' | 'void'; units: number; reason?: string } | null;
+  settle?: { athlete_id?: string; kind?: string; side?: string; line?: number; market?: string };
+}
+
+export function isSimulatorProp(pick: Pick<SimulatorPick, 'category'>): boolean {
+  return pick.category === 'prop' || pick.category === 'nhl_prop';
+}
+
+/** Net units across settled picks at Simulator's one-unit stake. */
+export function simulatorUnits(picks: SimulatorPick[]): number {
+  return Number(picks.reduce((sum, pick) => sum + (pick.result?.units ?? 0), 0).toFixed(2));
 }
 
 export interface SimulatorLedger {
