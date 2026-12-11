@@ -1864,12 +1864,13 @@ function heldCallHtml(pick: Pick): string {
   if ((posted === 'BET' || posted === 'LEAN') && units > 0) return '';
   const call = originalCallDecision(pick);
   if (!call) return '';
-  const why = pick.scraped === true || pick.source_decision
-    ? 'Feed tip, tracked at 0u'
-    : String(pick.staking_policy || '') === 'awaiting_approved_holdout'
-      ? 'Held at 0u until the model has a proven record'
+  const why = String(pick.staking_policy || '') === 'awaiting_approved_holdout'
+    ? 'Held at 0u until this model has a proven record'
+    : pick.scraped === true || pick.scraped_tip_demoted === true
+      ? 'Feed tip, tracked at 0u'
       : 'Held at 0u by the staking rules';
-  return `<div class="held-call"><span class="held-call-badge tone-${call.toLowerCase()}">Called ${call}</span><span class="held-call-why">${escapeHtml(why)}</span></div>`;
+  const label = posted === call ? `${call} at 0u` : `Called ${call}`;
+  return `<div class="held-call"><span class="held-call-badge tone-${call.toLowerCase()}">${label}</span><span class="held-call-why">${escapeHtml(why)}</span></div>`;
 }
 
 function gameMatchupHtml(pick: Pick): string {
@@ -1905,15 +1906,18 @@ function renderGameCard(picks: Pick[]): string {
   const stats = statsFor(picks);
   const pending = stats.pending > 0;
   const start = picks.map(pick => pick.start_time).filter(Boolean).sort()[0];
-  const scoreChip = homeScoreChipHtml(homeScores.get(gameKey(picks[0])), start, gameName(picks[0]));
+  const scoreInfo = homeScores.get(gameKey(picks[0]));
+  const scoreChip = homeScoreChipHtml(scoreInfo, start, gameName(picks[0]));
+  // Final on the scoreboard but not yet graded here: say so instead of OPEN.
+  const grading = pending && scoreInfo?.tone === 'final';
   const itemLabel = activePickMode === 'player' ? 'props' : 'picks';
   const matchup = gameMatchupHtml(picks[0]);
   return `<article class="home-game-card status-${statusClass(picks)}${matchup ? ' has-teams' : ''}"${gamePaletteStyle(picks[0])}>
     <div class="home-game-top">
-      <div class="home-game-kicker"><span class="home-sport-pill">${escapeHtml(picks[0]?.sport)}</span><span class="home-status-pill ${statusClass(picks)}">${pending ? 'OPEN' : `${stats.wins}-${stats.losses}${stats.pushes ? `-${stats.pushes}` : ''}`}</span>${laneConsensusPill(lanes)}</div>
-      <div class="home-game-right-stack">${scoreChip}<div class="home-game-pl ${trackedUnitsClass(stats)}">${pending ? `${stats.pending} open` : trackedUnits(stats)}</div><div class="home-game-caption">${formatStart(start)}</div></div>
+      <div class="home-game-kicker"><span class="home-sport-pill">${escapeHtml(picks[0]?.sport)}</span><span class="home-status-pill ${statusClass(picks)}">${pending ? grading ? 'FINAL · GRADING' : 'OPEN' : `${stats.wins}-${stats.losses}${stats.pushes ? `-${stats.pushes}` : ''}`}</span>${laneConsensusPill(lanes)}</div>
+      <div class="home-game-right-stack">${scoreChip}${pending ? '' : `<div class="home-game-pl ${trackedUnitsClass(stats)}">${trackedUnits(stats)}</div>`}</div>
     </div>
-    <div>${matchup || `<div class="home-game-title">${escapeHtml(gameName(picks[0]))}</div>`}<div class="home-game-meta">${picks.length} ${itemLabel} · ${new Set(picks.map(sourceName)).size} ${new Set(picks.map(sourceName)).size === 1 ? 'source' : 'sources'}</div></div>
+    <div>${matchup || `<div class="home-game-title">${escapeHtml(gameName(picks[0]))}</div>`}<div class="home-game-meta">${picks.length} ${picks.length === 1 ? itemLabel.replace(/s$/, '') : itemLabel} · ${new Set(picks.map(sourceName)).size} ${new Set(picks.map(sourceName)).size === 1 ? 'source' : 'sources'} · ${escapeHtml(formatStart(start))}</div></div>
     <div class="home-game-picks home-market-lanes">${lanes.length ? lanes.map(marketLaneHtml).join('') : sortedPicks.map(renderPickRow).join('')}</div>
   </article>`;
 }
