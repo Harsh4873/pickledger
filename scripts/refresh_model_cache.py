@@ -31,6 +31,7 @@ from scripts.merge_model_cache_payload import (  # noqa: E402
     suppress_preseason_team_model_picks,
 )
 from scripts.mlb_team_consensus import apply_mlb_team_consensus_to_payload  # noqa: E402
+from scripts.nba_linked_margin import link_nba_winner_to_margin, price_check_nba_winner  # noqa: E402
 from scripts.pick_calibration import apply_calibration_to_payload  # noqa: E402
 from scripts.team_prop_pregame_ledger import (  # noqa: E402
     TEAM_PROP_MODEL_KEYS,
@@ -316,9 +317,17 @@ def _write_json_cache(date_iso: str, payload: dict[str, Any]) -> dict[str, Any]:
         f"frozen={frozen['frozen']} kept={frozen['kept']} unknown_start={frozen['unknown_start']}"
     )
     merged = merge_payload(payload, MODEL_CACHE_DIR)
+    # NBA New's winner pick and Simulator's NBA spread pick share one margin,
+    # so the two can never back opposite teams. This sets the side before the
+    # market attach so the attached price is the right side's price.
+    linked = link_nba_winner_to_margin(merged)
+    print(f"[nba-shared-margin] {linked}")
     # Attach real pregame market prices to every bucket in the merged slate
     # (in-house models and external feeds alike) before it is snapshotted.
     apply_market_odds_to_payload(merged)
+    # NBA New's winner rows are only BET/LEAN when the shared-margin view,
+    # leaned toward the no-vig price, still beats the posted price.
+    print(f"[nba-price-check] {price_check_nba_winner(merged)}")
     # Calibration and the MLB consensus gate must see the real observed
     # prices, so they run only after the market attach; recalibration is
     # idempotent because it always restarts from each pick's raw probability.
