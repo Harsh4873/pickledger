@@ -92,6 +92,56 @@ def test_invalid_upstream_revision_cannot_overwrite_published_ledger(tmp_path, m
             return json.dumps({"schema_version": 1, "date": p["date"], "picks": [dict(p, odds=-120)]})
         return "revision"
     monkeypatch.setattr(source, "git", git)
+    monkeypatch.setattr(source, "is_ancestor", lambda *_: True)
     with pytest.raises(ValueError, match="terms changed"):
         source.sync(tmp_path, "HEAD", target)
     assert target.read_text() == data
+
+
+def _commit(repo, message, when, content):
+    import subprocess
+    (repo / "data.txt").write_text(content)
+    env = {"GIT_AUTHOR_DATE": when, "GIT_COMMITTER_DATE": when, "GIT_AUTHOR_NAME": "a",
+           "GIT_AUTHOR_EMAIL": "a@example.com", "GIT_COMMITTER_NAME": "a",
+           "GIT_COMMITTER_EMAIL": "a@example.com", "PATH": "/usr/bin:/bin"}
+    subprocess.run(["git", "-C", str(repo), "add", "data.txt"], check=True, env=env)
+    subprocess.run(["git", "-C", str(repo), "-c", "commit.gpgsign=false", "commit", "-qm", message],
+                   check=True, env=env)
+    return source.git(repo, "rev-parse", "HEAD")
+
+
+def test_resume_follows_a_rewritten_history_with_the_same_tree(tmp_path):
+    import subprocess
+    repo = tmp_path / "upstream"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q", "-b", "main", str(repo)], check=True)
+    first = _commit(repo, "one", "2026-12-01T10:00:00Z", "a")
+    recorded = _commit(repo, "two", "2026-12-01T11:00:00Z", "b")
+    assert source.resume_point(repo, recorded, recorded) == recorded
+    # Rewrite: same trees and commit times, different hashes.
+    subprocess.run(["git", "-C", str(repo), "checkout", "-q", "--orphan", "rewritten"], check=True)
+    subprocess.run(["git", "-C", str(repo), "rm", "-rqf", "."], check=True)
+    _commit(repo, "one (rewritten)", "2026-12-01T10:00:00Z", "a")
+    twin = _commit(repo, "two (rewritten)", "2026-12-01T11:00:00Z", "b")
+    head = _commit(repo, "three", "2026-12-01T12:00:00Z", "c")
+    assert twin != recorded
+    assert source.resume_point(repo, recorded, head) == twin
+    other = _commit(repo, "four", "2026-12-01T13:00:00Z", "d")
+    subprocess.run(["git", "-C", str(repo), "checkout", "-q", "main"], check=True)
+    changed = _commit(repo, "changed", "2026-12-01T14:00:00Z", "z")
+    with pytest.raises(ValueError, match="no rewritten twin"):
+        source.resume_point(repo, changed, other)
+    assert first
+
+
+def test_later_simulator_categories_validate():
+    p = offer()
+    for category in ("nhl_spread", "cbb_spread"):
+        source.validate_offer(dict(p, category=category), p["date"])
+    prop = dict(p, category="nhl_prop", settle={"kind": "nhl_prop", "athlete_id": "1", "market": "assists",
+                                                  "side": "under", "line": .5})
+    source.validate_offer(prop, p["date"])
+    source.validate_result(prop, {"outcome": "loss", "actual": 2, "units": -1,
+                                  "settled_at": source.utc_string(at(21))})
+    with pytest.raises(ValueError, match="Unidentified market"):
+        source.validate_offer(dict(prop, settle=dict(prop["settle"], kind="prop")), p["date"])

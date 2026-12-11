@@ -15,6 +15,11 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data" / "simulator_research" / "ledger.json"
 LEDGER_DIR = "data/daily-ledger"
 SHARD = re.compile(r"data/daily-ledger/(\d{4}-\d{2}-\d{2})\.json")
+# Simulator posts one pick per category per game. NBA, NFL, NHL and college
+# basketball spreads settle on the home spread; NBA and NHL player props settle
+# on the athlete's stat against the posted line.
+SPREAD_CATEGORIES = frozenset({"spread", "nfl_spread", "nhl_spread", "cbb_spread"})
+PROP_CATEGORIES = frozenset({"prop", "nhl_prop"})
 TERMS = ("category", "date", "eventId", "title", "projectionLabel", "matchup", "tip",
          "pricedAt", "posted_at", "book", "odds", "modelProbability", "breakEven",
          "expectedReturn", "grade", "settle")
@@ -45,12 +50,12 @@ def validate_offer(pick: dict, date: str) -> None:
         raise ValueError(f"Incomplete Simulator offer on {date}")
     category = pick["category"]
     settlement = pick["settle"]
-    if pick["date"] != date or category not in {"spread", "nfl_spread", "prop"}:
+    if pick["date"] != date or category not in SPREAD_CATEGORIES | PROP_CATEGORIES:
         raise ValueError(f"Invalid date or category on {date}")
     if pick["grade"] not in {"BET", "LEAN", "EDGE", "THIN", "TOP"}:
         raise ValueError(f"Unknown research grade for {pick_key(pick)}")
-    if category == "prop":
-        valid_market = (settlement["kind"] == "prop" and settlement["side"] in {"over", "under"}
+    if category in PROP_CATEGORIES:
+        valid_market = (settlement["kind"] == category and settlement["side"] in {"over", "under"}
                         and settlement.get("athlete_id") and settlement.get("market")
                         and math.isfinite(settlement["line"]))
     else:
@@ -126,6 +131,33 @@ def include_day(rows: dict, day: dict, date: str, revision: str, committed: date
             row["result_revision"] = revision
 
 
+def is_ancestor(repo: Path, older: str, newer: str) -> bool:
+    return subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", older, newer],
+                          capture_output=True).returncode == 0
+
+
+def resume_point(repo: Path, previous: str, head: str) -> str:
+    """Return the mainline commit that matches the recorded import revision.
+
+    A history rewrite (for example a commit-identity cleanup) gives every
+    commit a new hash while keeping its tree and commit time. Resume from the
+    rewritten twin so the import keeps running; refuse anything else so a
+    changed ledger can never be replayed silently.
+    """
+    if is_ancestor(repo, previous, head):
+        return previous
+    try:
+        stamp, tree = git(repo, "show", "-s", "--format=%ct %T", previous).split()
+    except subprocess.CalledProcessError as exc:
+        raise ValueError(f"Recorded Simulator revision {previous[:12]} is unavailable") from exc
+    candidates = git(repo, "log", "--first-parent", "--format=%H %ct %T", head).splitlines()
+    for line in candidates:
+        commit, commit_stamp, commit_tree = line.split()
+        if commit_stamp == stamp and commit_tree == tree:
+            return commit
+    raise ValueError(f"Recorded Simulator revision {previous[:12]} is not on the mainline and has no rewritten twin")
+
+
 def sync(repo: Path, ref: str, output: Path) -> dict:
     if git(repo, "rev-parse", "--is-shallow-repository") == "true":
         raise ValueError("A full commit history is required to verify first publication")
@@ -135,7 +167,7 @@ def sync(repo: Path, ref: str, output: Path) -> dict:
     }
     previous = ledger["ledger_revision"]
     if previous:
-        git(repo, "merge-base", "--is-ancestor", previous, head)
+        previous = resume_point(repo, previous, head)
     span = f"{previous}..{head}" if previous else head
     history = git(repo, "log", "--reverse", "--first-parent", "--format=@%H %ct", "--name-only", span, "--", LEDGER_DIR)
     if not history:
