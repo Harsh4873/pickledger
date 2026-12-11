@@ -6289,3 +6289,16 @@ body:is([data-theme="light"], :not([data-theme="light"])) .home-game-pl {
 body:is([data-theme="light"], :not([data-theme="light"])) .logo-sub {
   white-space: nowrap;
 }
+body:is([data-theme="light"], :not([data-theme="light"])) .home-score-chip:is(.live, .final, .delayed, .pregame) {
+  color: var(--text);
+  border-color: var(--border);
+}
+body:is([data-theme="light"], :not([data-theme="light"])) .home-score-chip.live {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+body:is([data-theme="light"], :not([data-theme="light"])) a.home-score-chip:is(:hover, :focus-visible) {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--accent);
+}
