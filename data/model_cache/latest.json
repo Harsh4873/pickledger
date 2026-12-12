@@ -587,21 +587,21 @@
   },
   "date": "2026-12-12",
   "errors": [],
-  "externalFeedsUpdatedAt": "2026-12-12T06:15:38.582174Z",
+  "externalFeedsUpdatedAt": "2026-12-12T06:24:24.082895Z",
   "external_feed_errors": [
-    "sportytrader_cfb: cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=0 officialMatchupCards=0.)",
     "forebet_mls: ForebetMLS: listing fetch blocked by Cloudflare",
-    "tennistonic_tennis: TennisTonic incomplete 2026-12-12 slate (blocked or failed requests): 0 verified pick(s) of 2 official matchup(s).",
     "forebet_cfb: ForebetCFB: listing fetch blocked by Cloudflare",
     "forebet_nhl: ForebetNHL: listing fetch blocked by Cloudflare",
-    "forebet_nba: ForebetNBA: listing fetch blocked by Cloudflare"
+    "forebet_nba: ForebetNBA: listing fetch blocked by Cloudflare",
+    "tennistonic_tennis: TennisTonic incomplete 2026-12-12 slate (blocked or failed requests): 0 verified pick(s) of 2 official matchup(s)."
   ],
   "external_feeds": {
     "forebet_cfb": {
-      "date": "2026-12-11",
-      "generatedAt": "2026-12-12T00:50:10.936341Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-12T06:15:38.582174Z",
+      "date": "2026-12-12",
+      "error": "ForebetCFB: listing fetch blocked by Cloudflare",
+      "generatedAt": "2026-12-12T06:24:24.082895Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-12T06:24:24.082895Z",
       "lastAttemptDate": "2026-12-12",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
@@ -613,26 +613,28 @@
         "officialMatchups": 1
       },
       "lastError": "ForebetCFB: listing fetch blocked by Cloudflare",
-      "lastSuccessAt": "2026-12-12T00:50:10.936341Z",
       "meta": {
-        "attemptedUrls": 0,
-        "blockedUrls": 0,
-        "date": "2026-12-11",
-        "expectedMatchups": 0,
+        "attemptedUrls": 1,
+        "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
+        "blockedUrls": 1,
+        "date": "2026-12-12",
+        "expectedMatchups": 1,
         "feed": "forebet_cfb",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
-        "missingMatchups": [],
-        "officialMatchups": 0,
+        "missingMatchups": [
+          "Navy Midshipmen @ Army Black Knights"
+        ],
+        "officialMatchups": 1,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-12T00:50:10.936341Z"
+        "updatedAt": "2026-12-12T06:24:24.082895Z"
       },
-      "note": "ForebetCFB has no official 2026-12-11 matchups.",
+      "note": "Scheduled forebet_cfb refresh returned 0 pick(s).",
       "ok": false,
       "picks": [],
       "refreshStatus": "error",
-      "updatedAt": "2026-12-12T00:50:10.936341Z"
+      "updatedAt": "2026-12-12T06:24:24.082895Z"
     },
     "forebet_mlb": {
       "date": "2026-12-12",
@@ -662,10 +664,11 @@
       "updatedAt": "2026-12-12T06:15:38.582174Z"
     },
     "forebet_mls": {
-      "date": "2026-12-11",
-      "generatedAt": "2026-12-12T00:50:04.757225Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-12T06:15:38.582174Z",
+      "date": "2026-12-12",
+      "error": "ForebetMLS: listing fetch blocked by Cloudflare",
+      "generatedAt": "2026-12-12T06:24:24.082895Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-12T06:24:24.082895Z",
       "lastAttemptDate": "2026-12-12",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
@@ -678,33 +681,36 @@
         "officialMatchups": 2
       },
       "lastError": "ForebetMLS: listing fetch blocked by Cloudflare",
-      "lastSuccessAt": "2026-12-12T00:50:04.757225Z",
       "meta": {
-        "attemptedUrls": 0,
-        "blockedUrls": 0,
-        "date": "2026-12-11",
-        "expectedMatchups": 0,
+        "attemptedUrls": 1,
+        "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
+        "blockedUrls": 1,
+        "date": "2026-12-12",
+        "expectedMatchups": 2,
         "feed": "forebet_mls",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
-        "missingMatchups": [],
-        "officialMatchups": 0,
+        "missingMatchups": [
+          "Charlotte FC @ New England Revolution",
+          "St. Louis CITY SC @ Vancouver Whitecaps"
+        ],
+        "officialMatchups": 2,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-12T00:50:04.757225Z"
+        "updatedAt": "2026-12-12T06:24:24.082895Z"
       },
-      "note": "ForebetMLS has no official 2026-12-11 matchups.",
+      "note": "Scheduled forebet_mls refresh returned 0 pick(s).",
       "ok": false,
       "picks": [],
       "refreshStatus": "error",
-      "updatedAt": "2026-12-12T00:50:04.757225Z"
+      "updatedAt": "2026-12-12T06:24:24.082895Z"
     },
     "forebet_nba": {
       "date": "2026-12-12",
       "error": "ForebetNBA: listing fetch blocked by Cloudflare",
-      "generatedAt": "2026-12-12T06:15:38.582174Z",
+      "generatedAt": "2026-12-12T06:24:24.082895Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-12T06:15:38.582174Z",
+      "lastAttemptAt": "2026-12-12T06:24:24.082895Z",
       "lastAttemptDate": "2026-12-12",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
@@ -745,13 +751,13 @@
         ],
         "officialMatchups": 8,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-12T06:15:38.582174Z"
+        "updatedAt": "2026-12-12T06:24:24.082895Z"
       },
       "note": "Scheduled forebet_nba refresh returned 0 pick(s).",
       "ok": false,
       "picks": [],
       "refreshStatus": "error",
-      "updatedAt": "2026-12-12T06:15:38.582174Z"
+      "updatedAt": "2026-12-12T06:24:24.082895Z"
     },
     "forebet_nfl": {
       "date": "2026-12-12",
@@ -784,7 +790,7 @@
       "date": "2026-12-08",
       "generatedAt": "2026-12-08T23:27:46.739217Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-12T06:15:38.582174Z",
+      "lastAttemptAt": "2026-12-12T06:24:24.082895Z",
       "lastAttemptDate": "2026-12-12",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
@@ -2070,10 +2076,11 @@
     }
   },
   "forebet_cfb": {
-    "date": "2026-12-11",
-    "generatedAt": "2026-12-12T00:50:10.936341Z",
-    "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-12T06:15:38.582174Z",
+    "date": "2026-12-12",
+    "error": "ForebetCFB: listing fetch blocked by Cloudflare",
+    "generatedAt": "2026-12-12T06:24:24.082895Z",
+    "generatedBy": "github-actions:external-feed-refresh",
+    "lastAttemptAt": "2026-12-12T06:24:24.082895Z",
     "lastAttemptDate": "2026-12-12",
     "lastAttemptMeta": {
       "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
@@ -2085,26 +2092,28 @@
       "officialMatchups": 1
     },
     "lastError": "ForebetCFB: listing fetch blocked by Cloudflare",
-    "lastSuccessAt": "2026-12-12T00:50:10.936341Z",
     "meta": {
-      "attemptedUrls": 0,
-      "blockedUrls": 0,
-      "date": "2026-12-11",
-      "expectedMatchups": 0,
+      "attemptedUrls": 1,
+      "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
+      "blockedUrls": 1,
+      "date": "2026-12-12",
+      "expectedMatchups": 1,
       "feed": "forebet_cfb",
-      "from": "local",
-      "leagues": "mlb,wnba,mls,cfb,nfl",
+      "from": "github-actions",
+      "leagues": "nba,mlb,wnba,cfb,nfl",
       "matchedPicks": 0,
-      "missingMatchups": [],
-      "officialMatchups": 0,
+      "missingMatchups": [
+        "Navy Midshipmen @ Army Black Knights"
+      ],
+      "officialMatchups": 1,
       "unpublishedMatchups": [],
-      "updatedAt": "2026-12-12T00:50:10.936341Z"
+      "updatedAt": "2026-12-12T06:24:24.082895Z"
     },
-    "note": "ForebetCFB has no official 2026-12-11 matchups.",
+    "note": "Scheduled forebet_cfb refresh returned 0 pick(s).",
     "ok": false,
     "picks": [],
     "refreshStatus": "error",
-    "updatedAt": "2026-12-12T00:50:10.936341Z"
+    "updatedAt": "2026-12-12T06:24:24.082895Z"
   },
   "forebet_mlb": {
     "date": "2026-12-12",
@@ -2134,10 +2143,11 @@
     "updatedAt": "2026-12-12T06:15:38.582174Z"
   },
   "forebet_mls": {
-    "date": "2026-12-11",
-    "generatedAt": "2026-12-12T00:50:04.757225Z",
-    "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-12T06:15:38.582174Z",
+    "date": "2026-12-12",
+    "error": "ForebetMLS: listing fetch blocked by Cloudflare",
+    "generatedAt": "2026-12-12T06:24:24.082895Z",
+    "generatedBy": "github-actions:external-feed-refresh",
+    "lastAttemptAt": "2026-12-12T06:24:24.082895Z",
     "lastAttemptDate": "2026-12-12",
     "lastAttemptMeta": {
       "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
@@ -2150,33 +2160,36 @@
       "officialMatchups": 2
     },
     "lastError": "ForebetMLS: listing fetch blocked by Cloudflare",
-    "lastSuccessAt": "2026-12-12T00:50:04.757225Z",
     "meta": {
-      "attemptedUrls": 0,
-      "blockedUrls": 0,
-      "date": "2026-12-11",
-      "expectedMatchups": 0,
+      "attemptedUrls": 1,
+      "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
+      "blockedUrls": 1,
+      "date": "2026-12-12",
+      "expectedMatchups": 2,
       "feed": "forebet_mls",
-      "from": "local",
-      "leagues": "mlb,wnba,mls,cfb,nfl",
+      "from": "github-actions",
+      "leagues": "nba,mlb,wnba,cfb,nfl",
       "matchedPicks": 0,
-      "missingMatchups": [],
-      "officialMatchups": 0,
+      "missingMatchups": [
+        "Charlotte FC @ New England Revolution",
+        "St. Louis CITY SC @ Vancouver Whitecaps"
+      ],
+      "officialMatchups": 2,
       "unpublishedMatchups": [],
-      "updatedAt": "2026-12-12T00:50:04.757225Z"
+      "updatedAt": "2026-12-12T06:24:24.082895Z"
     },
-    "note": "ForebetMLS has no official 2026-12-11 matchups.",
+    "note": "Scheduled forebet_mls refresh returned 0 pick(s).",
     "ok": false,
     "picks": [],
     "refreshStatus": "error",
-    "updatedAt": "2026-12-12T00:50:04.757225Z"
+    "updatedAt": "2026-12-12T06:24:24.082895Z"
   },
   "forebet_nba": {
     "date": "2026-12-12",
     "error": "ForebetNBA: listing fetch blocked by Cloudflare",
-    "generatedAt": "2026-12-12T06:15:38.582174Z",
+    "generatedAt": "2026-12-12T06:24:24.082895Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-12T06:15:38.582174Z",
+    "lastAttemptAt": "2026-12-12T06:24:24.082895Z",
     "lastAttemptDate": "2026-12-12",
     "lastAttemptMeta": {
       "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
@@ -2217,13 +2230,13 @@
       ],
       "officialMatchups": 8,
       "unpublishedMatchups": [],
-      "updatedAt": "2026-12-12T06:15:38.582174Z"
+      "updatedAt": "2026-12-12T06:24:24.082895Z"
     },
     "note": "Scheduled forebet_nba refresh returned 0 pick(s).",
     "ok": false,
     "picks": [],
     "refreshStatus": "error",
-    "updatedAt": "2026-12-12T06:15:38.582174Z"
+    "updatedAt": "2026-12-12T06:24:24.082895Z"
   },
   "forebet_nfl": {
     "date": "2026-12-12",
@@ -2256,7 +2269,7 @@
     "date": "2026-12-08",
     "generatedAt": "2026-12-08T23:27:46.739217Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-12T06:15:38.582174Z",
+    "lastAttemptAt": "2026-12-12T06:24:24.082895Z",
     "lastAttemptDate": "2026-12-12",
     "lastAttemptMeta": {
       "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
@@ -4427,10 +4440,11 @@
       "shadow_mode": false
     },
     "forebet_cfb": {
-      "date": "2026-12-11",
-      "generatedAt": "2026-12-12T00:50:10.936341Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-12T06:15:38.582174Z",
+      "date": "2026-12-12",
+      "error": "ForebetCFB: listing fetch blocked by Cloudflare",
+      "generatedAt": "2026-12-12T06:24:24.082895Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-12T06:24:24.082895Z",
       "lastAttemptDate": "2026-12-12",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
@@ -4442,26 +4456,28 @@
         "officialMatchups": 1
       },
       "lastError": "ForebetCFB: listing fetch blocked by Cloudflare",
-      "lastSuccessAt": "2026-12-12T00:50:10.936341Z",
       "meta": {
-        "attemptedUrls": 0,
-        "blockedUrls": 0,
-        "date": "2026-12-11",
-        "expectedMatchups": 0,
+        "attemptedUrls": 1,
+        "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
+        "blockedUrls": 1,
+        "date": "2026-12-12",
+        "expectedMatchups": 1,
         "feed": "forebet_cfb",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
-        "missingMatchups": [],
-        "officialMatchups": 0,
+        "missingMatchups": [
+          "Navy Midshipmen @ Army Black Knights"
+        ],
+        "officialMatchups": 1,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-12T00:50:10.936341Z"
+        "updatedAt": "2026-12-12T06:24:24.082895Z"
       },
-      "note": "ForebetCFB has no official 2026-12-11 matchups.",
+      "note": "Scheduled forebet_cfb refresh returned 0 pick(s).",
       "ok": false,
       "picks": [],
       "refreshStatus": "error",
-      "updatedAt": "2026-12-12T00:50:10.936341Z"
+      "updatedAt": "2026-12-12T06:24:24.082895Z"
     },
     "forebet_mlb": {
       "date": "2026-12-12",
@@ -4491,10 +4507,11 @@
       "updatedAt": "2026-12-12T06:15:38.582174Z"
     },
     "forebet_mls": {
-      "date": "2026-12-11",
-      "generatedAt": "2026-12-12T00:50:04.757225Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-12T06:15:38.582174Z",
+      "date": "2026-12-12",
+      "error": "ForebetMLS: listing fetch blocked by Cloudflare",
+      "generatedAt": "2026-12-12T06:24:24.082895Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-12T06:24:24.082895Z",
       "lastAttemptDate": "2026-12-12",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
@@ -4507,33 +4524,36 @@
         "officialMatchups": 2
       },
       "lastError": "ForebetMLS: listing fetch blocked by Cloudflare",
-      "lastSuccessAt": "2026-12-12T00:50:04.757225Z",
       "meta": {
-        "attemptedUrls": 0,
-        "blockedUrls": 0,
-        "date": "2026-12-11",
-        "expectedMatchups": 0,
+        "attemptedUrls": 1,
+        "blockedUrl": "https://www.forebet.com/en/football-tips-and-predictions-for-usa/mls",
+        "blockedUrls": 1,
+        "date": "2026-12-12",
+        "expectedMatchups": 2,
         "feed": "forebet_mls",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
-        "missingMatchups": [],
-        "officialMatchups": 0,
+        "missingMatchups": [
+          "Charlotte FC @ New England Revolution",
+          "St. Louis CITY SC @ Vancouver Whitecaps"
+        ],
+        "officialMatchups": 2,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-12T00:50:04.757225Z"
+        "updatedAt": "2026-12-12T06:24:24.082895Z"
       },
-      "note": "ForebetMLS has no official 2026-12-11 matchups.",
+      "note": "Scheduled forebet_mls refresh returned 0 pick(s).",
       "ok": false,
       "picks": [],
       "refreshStatus": "error",
-      "updatedAt": "2026-12-12T00:50:04.757225Z"
+      "updatedAt": "2026-12-12T06:24:24.082895Z"
     },
     "forebet_nba": {
       "date": "2026-12-12",
       "error": "ForebetNBA: listing fetch blocked by Cloudflare",
-      "generatedAt": "2026-12-12T06:15:38.582174Z",
+      "generatedAt": "2026-12-12T06:24:24.082895Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-12T06:15:38.582174Z",
+      "lastAttemptAt": "2026-12-12T06:24:24.082895Z",
       "lastAttemptDate": "2026-12-12",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
@@ -4574,13 +4594,13 @@
         ],
         "officialMatchups": 8,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-12T06:15:38.582174Z"
+        "updatedAt": "2026-12-12T06:24:24.082895Z"
       },
       "note": "Scheduled forebet_nba refresh returned 0 pick(s).",
       "ok": false,
       "picks": [],
       "refreshStatus": "error",
-      "updatedAt": "2026-12-12T06:15:38.582174Z"
+      "updatedAt": "2026-12-12T06:24:24.082895Z"
     },
     "forebet_nfl": {
       "date": "2026-12-12",
@@ -4613,7 +4633,7 @@
       "date": "2026-12-08",
       "generatedAt": "2026-12-08T23:27:46.739217Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-12T06:15:38.582174Z",
+      "lastAttemptAt": "2026-12-12T06:24:24.082895Z",
       "lastAttemptDate": "2026-12-12",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
@@ -30077,7 +30097,7 @@
     "standings_date": "2026-04-17",
     "team_totals_without_mean": 0
   },
-  "publishedAt": "2026-12-12T06:16:15.413553Z",
+  "publishedAt": "2026-12-12T06:24:25.426168Z",
   "sportsgambler_cfb": {
     "date": "2026-12-12",
     "errors": [],
@@ -30621,7 +30641,7 @@
     "refreshStatus": "error",
     "updatedAt": "2026-12-12T00:51:46.778126Z"
   },
-  "updatedAt": "2026-12-12T06:15:38.582174Z",
+  "updatedAt": "2026-12-12T06:24:24.082895Z",
   "wnba": {
     "date": "2026-12-12",
     "note": "No WNBA picks today \u2014 off-season or no edge found.",
