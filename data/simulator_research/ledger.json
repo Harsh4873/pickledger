@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "Simulator",
-  "ledger_revision": "98c6e0504003c1705445ff1a5798424e8de64b7e",
+  "ledger_revision": "50237981ee889f194a4c9dc7d14a4629d71139e7",
   "picks": [
     {
       "category": "spread",
@@ -4169,7 +4169,13 @@
       "first_seen_at": "2026-12-13T07:55:51Z",
       "ingestion": "pregame",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "win",
+        "actual": -1,
+        "units": 0.9009,
+        "settled_at": "2026-12-13T21:31:13Z"
+      },
+      "result_revision": "3c8a737989886875deb08de31825d1cff3ca3b93"
     },
     {
       "category": "nhl_spread",
@@ -4201,7 +4207,13 @@
       "first_seen_at": "2026-12-13T07:55:51Z",
       "ingestion": "pregame",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "loss",
+        "actual": 3,
+        "units": -1,
+        "settled_at": "2026-12-13T20:59:46Z"
+      },
+      "result_revision": "838abc1831d4fa64e48696ba745daecdcd69f6b1"
     },
     {
       "category": "cbb_spread",
@@ -4234,7 +4246,141 @@
       "ingestion": "pregame",
       "pickledger_units": 0,
       "result": null
+    },
+    {
+      "category": "nhl_prop",
+      "date": "2026-12-13",
+      "eventId": "401892922",
+      "title": "Sebastian Aho Under 0.5 assists",
+      "projectionLabel": "Model projection 1 assists",
+      "matchup": "BOS at CAR",
+      "tip": "2026-12-13T18:00:00Z",
+      "pricedAt": "2026-12-13T08:23:15.529Z",
+      "posted_at": "2026-12-13T08:25:23Z",
+      "book": "DraftKings",
+      "odds": 135,
+      "modelProbability": 0.4397099522841501,
+      "breakEven": 0.425531914893617,
+      "expectedReturn": 0.03331838786775276,
+      "grade": "THIN",
+      "settle": {
+        "kind": "nhl_prop",
+        "athlete_id": "3904173",
+        "market": "assists",
+        "side": "under",
+        "line": 0.5
+      },
+      "evidence": "Below the edge bar: the simulation has it at 53.9% against the market’s 39.8%, which blend to 44.0%; that clears the 42.6% break-even by 1.4 points.",
+      "source_first_revision": "fbbf955d2fd7a8c29df65fc51c4dcfc8448f4940",
+      "source_first_committed_at": "2026-12-13T08:29:19Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-13T23:42:00Z",
+      "ingestion": "after_start",
+      "pickledger_units": 0,
+      "result": {
+        "outcome": "loss",
+        "actual": 1,
+        "units": -1,
+        "settled_at": "2026-12-13T21:03:52Z"
+      },
+      "result_revision": "838abc1831d4fa64e48696ba745daecdcd69f6b1"
+    },
+    {
+      "category": "nfl_spread",
+      "date": "2026-12-13",
+      "eventId": "401873118",
+      "title": "Las Vegas Raiders -3",
+      "projectionLabel": "Model spread LV -6.5",
+      "matchup": "LAC at LV",
+      "tip": "2026-12-13T21:05:00Z",
+      "pricedAt": "2026-12-13T18:04:45Z",
+      "posted_at": "2026-12-13T18:04:45Z",
+      "book": "Draft Kings",
+      "odds": -107,
+      "modelProbability": 0.5286007068039412,
+      "breakEven": 0.5169082125603864,
+      "expectedReturn": 0.021608942321772365,
+      "grade": "THIN",
+      "settle": {
+        "kind": "spread",
+        "side": "home",
+        "home_spread": -3,
+        "home": "LV",
+        "away": "LAC"
+      },
+      "evidence": "Below the edge bar: the simulation’s cover chance of 62.8% and the market’s 49.5% blend to 52.9%, 1.2 points over the 51.7% break-even, short of the 3.0 a lean needs.",
+      "source_first_revision": "ff0d455272a2efbdee025ee80f5ba6e6fc259bf3",
+      "source_first_committed_at": "2026-12-13T18:07:25Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-13T23:42:00Z",
+      "ingestion": "after_start",
+      "pickledger_units": 0,
+      "result": null
+    },
+    {
+      "category": "nhl_prop",
+      "date": "2026-12-13",
+      "eventId": "401892925",
+      "title": "Gage Goncalves Under 0.5 assists",
+      "projectionLabel": "Model projection 0 assists",
+      "matchup": "TB at STL",
+      "tip": "2026-12-14T01:00:00Z",
+      "pricedAt": "2026-12-13T18:03:00.894Z",
+      "posted_at": "2026-12-13T18:04:45Z",
+      "book": "DraftKings",
+      "odds": -225,
+      "modelProbability": 0.6947640613279724,
+      "breakEven": 0.6923076923076923,
+      "expectedReturn": 0.0035480885848490074,
+      "grade": "THIN",
+      "settle": {
+        "kind": "nhl_prop",
+        "athlete_id": "4697470",
+        "market": "assists",
+        "side": "under",
+        "line": 0.5
+      },
+      "evidence": "Below the edge bar: the simulation has it at 79.0% against the market’s 64.7%, which blend to 69.5%; that clears the 69.2% break-even by 0.2 points.",
+      "source_first_revision": "ff0d455272a2efbdee025ee80f5ba6e6fc259bf3",
+      "source_first_committed_at": "2026-12-13T18:07:25Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-13T23:42:00Z",
+      "ingestion": "pregame",
+      "pickledger_units": 0,
+      "result": null
+    },
+    {
+      "category": "spread",
+      "date": "2026-12-13",
+      "eventId": "401910103",
+      "title": "Sacramento Kings +4.5",
+      "projectionLabel": "Model spread SAC PK",
+      "matchup": "NO at SAC",
+      "tip": "2026-12-14T02:00:00Z",
+      "pricedAt": "2026-12-13T22:01:16Z",
+      "posted_at": "2026-12-13T22:06:14Z",
+      "book": "DraftKings",
+      "odds": -106,
+      "modelProbability": 0.5340457549559859,
+      "breakEven": 0.5145631067961165,
+      "expectedReturn": 0.0378625049144633,
+      "grade": "THIN",
+      "settle": {
+        "kind": "spread",
+        "side": "home",
+        "home_spread": 4.5,
+        "home": "SAC",
+        "away": "NO"
+      },
+      "evidence": "Below the edge bar: the simulation’s cover chance of 61.3% and the market’s 49.0% blend to 53.4%, 1.9 points over the 51.5% break-even, short of the 3.0 a lean needs.",
+      "source_first_revision": "50237981ee889f194a4c9dc7d14a4629d71139e7",
+      "source_first_committed_at": "2026-12-13T22:09:40Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-13T23:42:00Z",
+      "ingestion": "pregame",
+      "pickledger_units": 0,
+      "result": null
     }
   ],
-  "imported_at": "2026-12-13T07:55:51Z"
+  "imported_at": "2026-12-13T23:42:00Z"
 }
