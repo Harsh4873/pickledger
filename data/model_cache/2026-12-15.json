@@ -1149,20 +1149,20 @@
   },
   "date": "2026-12-15",
   "errors": [],
-  "externalFeedsUpdatedAt": "2026-12-15T10:24:24.705445Z",
+  "externalFeedsUpdatedAt": "2026-12-15T10:36:05.173103Z",
   "external_feed_errors": [
-    "sportytrader_cfb: cfb: empty parse despite nonempty official whitelist (No SportyTrader CFB picks parsed. | Diagnostics: listingPages=1 cards=0 officialMatchupCards=0.)",
-    "tennistonic_tennis: TennisTonic incomplete 2026-12-15 slate (blocked or failed requests): 0 verified pick(s) of 12 official matchup(s).",
     "forebet_cfb: ForebetCFB: listing fetch blocked by Cloudflare",
     "forebet_nhl: ForebetNHL: listing fetch blocked by Cloudflare",
-    "forebet_nba: ForebetNBA: listing fetch blocked by Cloudflare"
+    "forebet_nba: ForebetNBA: listing fetch blocked by Cloudflare",
+    "tennistonic_tennis: TennisTonic incomplete 2026-12-15 slate (blocked or failed requests): 0 verified pick(s) of 12 official matchup(s)."
   ],
   "external_feeds": {
     "forebet_cfb": {
-      "date": "2026-12-14",
-      "generatedAt": "2026-12-15T00:05:11.386128Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-15T10:24:24.705445Z",
+      "date": "2026-12-15",
+      "error": "ForebetCFB: listing fetch blocked by Cloudflare",
+      "generatedAt": "2026-12-15T10:36:05.173103Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-15T10:36:05.173103Z",
       "lastAttemptDate": "2026-12-15",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
@@ -1175,26 +1175,29 @@
         "officialMatchups": 2
       },
       "lastError": "ForebetCFB: listing fetch blocked by Cloudflare",
-      "lastSuccessAt": "2026-12-15T00:05:11.386128Z",
       "meta": {
-        "attemptedUrls": 0,
-        "blockedUrls": 0,
-        "date": "2026-12-14",
-        "expectedMatchups": 0,
+        "attemptedUrls": 1,
+        "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
+        "blockedUrls": 1,
+        "date": "2026-12-15",
+        "expectedMatchups": 2,
         "feed": "forebet_cfb",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
-        "missingMatchups": [],
-        "officialMatchups": 0,
+        "missingMatchups": [
+          "Kennesaw State Owls @ Tulsa Golden Hurricane",
+          "Buffalo Bulls @ North Texas Mean Green"
+        ],
+        "officialMatchups": 2,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-15T00:05:11.386128Z"
+        "updatedAt": "2026-12-15T10:36:05.173103Z"
       },
-      "note": "ForebetCFB has no official 2026-12-14 matchups.",
+      "note": "Scheduled forebet_cfb refresh returned 0 pick(s).",
       "ok": false,
       "picks": [],
       "refreshStatus": "error",
-      "updatedAt": "2026-12-15T00:05:11.386128Z"
+      "updatedAt": "2026-12-15T10:36:05.173103Z"
     },
     "forebet_mlb": {
       "date": "2026-12-15",
@@ -1253,9 +1256,9 @@
     "forebet_nba": {
       "date": "2026-12-15",
       "error": "ForebetNBA: listing fetch blocked by Cloudflare",
-      "generatedAt": "2026-12-15T10:24:24.705445Z",
+      "generatedAt": "2026-12-15T10:36:05.173103Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-15T10:24:24.705445Z",
+      "lastAttemptAt": "2026-12-15T10:36:05.173103Z",
       "lastAttemptDate": "2026-12-15",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
@@ -1284,13 +1287,13 @@
         ],
         "officialMatchups": 2,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-15T10:24:24.705445Z"
+        "updatedAt": "2026-12-15T10:36:05.173103Z"
       },
       "note": "Scheduled forebet_nba refresh returned 0 pick(s).",
       "ok": false,
       "picks": [],
       "refreshStatus": "error",
-      "updatedAt": "2026-12-15T10:24:24.705445Z"
+      "updatedAt": "2026-12-15T10:36:05.173103Z"
     },
     "forebet_nfl": {
       "date": "2026-12-15",
@@ -1323,7 +1326,7 @@
       "date": "2026-12-08",
       "generatedAt": "2026-12-08T23:27:46.739217Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-15T10:24:24.705445Z",
+      "lastAttemptAt": "2026-12-15T10:36:05.173103Z",
       "lastAttemptDate": "2026-12-15",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
@@ -3084,10 +3087,11 @@
     }
   },
   "forebet_cfb": {
-    "date": "2026-12-14",
-    "generatedAt": "2026-12-15T00:05:11.386128Z",
-    "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-15T10:24:24.705445Z",
+    "date": "2026-12-15",
+    "error": "ForebetCFB: listing fetch blocked by Cloudflare",
+    "generatedAt": "2026-12-15T10:36:05.173103Z",
+    "generatedBy": "github-actions:external-feed-refresh",
+    "lastAttemptAt": "2026-12-15T10:36:05.173103Z",
     "lastAttemptDate": "2026-12-15",
     "lastAttemptMeta": {
       "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
@@ -3100,26 +3104,29 @@
       "officialMatchups": 2
     },
     "lastError": "ForebetCFB: listing fetch blocked by Cloudflare",
-    "lastSuccessAt": "2026-12-15T00:05:11.386128Z",
     "meta": {
-      "attemptedUrls": 0,
-      "blockedUrls": 0,
-      "date": "2026-12-14",
-      "expectedMatchups": 0,
+      "attemptedUrls": 1,
+      "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
+      "blockedUrls": 1,
+      "date": "2026-12-15",
+      "expectedMatchups": 2,
       "feed": "forebet_cfb",
-      "from": "local",
-      "leagues": "mlb,wnba,mls,cfb,nfl",
+      "from": "github-actions",
+      "leagues": "nba,mlb,wnba,cfb,nfl",
       "matchedPicks": 0,
-      "missingMatchups": [],
-      "officialMatchups": 0,
+      "missingMatchups": [
+        "Kennesaw State Owls @ Tulsa Golden Hurricane",
+        "Buffalo Bulls @ North Texas Mean Green"
+      ],
+      "officialMatchups": 2,
       "unpublishedMatchups": [],
-      "updatedAt": "2026-12-15T00:05:11.386128Z"
+      "updatedAt": "2026-12-15T10:36:05.173103Z"
     },
-    "note": "ForebetCFB has no official 2026-12-14 matchups.",
+    "note": "Scheduled forebet_cfb refresh returned 0 pick(s).",
     "ok": false,
     "picks": [],
     "refreshStatus": "error",
-    "updatedAt": "2026-12-15T00:05:11.386128Z"
+    "updatedAt": "2026-12-15T10:36:05.173103Z"
   },
   "forebet_mlb": {
     "date": "2026-12-15",
@@ -3178,9 +3185,9 @@
   "forebet_nba": {
     "date": "2026-12-15",
     "error": "ForebetNBA: listing fetch blocked by Cloudflare",
-    "generatedAt": "2026-12-15T10:24:24.705445Z",
+    "generatedAt": "2026-12-15T10:36:05.173103Z",
     "generatedBy": "github-actions:external-feed-refresh",
-    "lastAttemptAt": "2026-12-15T10:24:24.705445Z",
+    "lastAttemptAt": "2026-12-15T10:36:05.173103Z",
     "lastAttemptDate": "2026-12-15",
     "lastAttemptMeta": {
       "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
@@ -3209,13 +3216,13 @@
       ],
       "officialMatchups": 2,
       "unpublishedMatchups": [],
-      "updatedAt": "2026-12-15T10:24:24.705445Z"
+      "updatedAt": "2026-12-15T10:36:05.173103Z"
     },
     "note": "Scheduled forebet_nba refresh returned 0 pick(s).",
     "ok": false,
     "picks": [],
     "refreshStatus": "error",
-    "updatedAt": "2026-12-15T10:24:24.705445Z"
+    "updatedAt": "2026-12-15T10:36:05.173103Z"
   },
   "forebet_nfl": {
     "date": "2026-12-15",
@@ -3248,7 +3255,7 @@
     "date": "2026-12-08",
     "generatedAt": "2026-12-08T23:27:46.739217Z",
     "generatedBy": "local:external-feed-refresh",
-    "lastAttemptAt": "2026-12-15T10:24:24.705445Z",
+    "lastAttemptAt": "2026-12-15T10:36:05.173103Z",
     "lastAttemptDate": "2026-12-15",
     "lastAttemptMeta": {
       "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
@@ -4858,10 +4865,11 @@
       "shadow_mode": false
     },
     "forebet_cfb": {
-      "date": "2026-12-14",
-      "generatedAt": "2026-12-15T00:05:11.386128Z",
-      "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-15T10:24:24.705445Z",
+      "date": "2026-12-15",
+      "error": "ForebetCFB: listing fetch blocked by Cloudflare",
+      "generatedAt": "2026-12-15T10:36:05.173103Z",
+      "generatedBy": "github-actions:external-feed-refresh",
+      "lastAttemptAt": "2026-12-15T10:36:05.173103Z",
       "lastAttemptDate": "2026-12-15",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
@@ -4874,26 +4882,29 @@
         "officialMatchups": 2
       },
       "lastError": "ForebetCFB: listing fetch blocked by Cloudflare",
-      "lastSuccessAt": "2026-12-15T00:05:11.386128Z",
       "meta": {
-        "attemptedUrls": 0,
-        "blockedUrls": 0,
-        "date": "2026-12-14",
-        "expectedMatchups": 0,
+        "attemptedUrls": 1,
+        "blockedUrl": "https://www.forebet.com/en/american-football/usa/ncaa",
+        "blockedUrls": 1,
+        "date": "2026-12-15",
+        "expectedMatchups": 2,
         "feed": "forebet_cfb",
-        "from": "local",
-        "leagues": "mlb,wnba,mls,cfb,nfl",
+        "from": "github-actions",
+        "leagues": "nba,mlb,wnba,cfb,nfl",
         "matchedPicks": 0,
-        "missingMatchups": [],
-        "officialMatchups": 0,
+        "missingMatchups": [
+          "Kennesaw State Owls @ Tulsa Golden Hurricane",
+          "Buffalo Bulls @ North Texas Mean Green"
+        ],
+        "officialMatchups": 2,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-15T00:05:11.386128Z"
+        "updatedAt": "2026-12-15T10:36:05.173103Z"
       },
-      "note": "ForebetCFB has no official 2026-12-14 matchups.",
+      "note": "Scheduled forebet_cfb refresh returned 0 pick(s).",
       "ok": false,
       "picks": [],
       "refreshStatus": "error",
-      "updatedAt": "2026-12-15T00:05:11.386128Z"
+      "updatedAt": "2026-12-15T10:36:05.173103Z"
     },
     "forebet_mlb": {
       "date": "2026-12-15",
@@ -4952,9 +4963,9 @@
     "forebet_nba": {
       "date": "2026-12-15",
       "error": "ForebetNBA: listing fetch blocked by Cloudflare",
-      "generatedAt": "2026-12-15T10:24:24.705445Z",
+      "generatedAt": "2026-12-15T10:36:05.173103Z",
       "generatedBy": "github-actions:external-feed-refresh",
-      "lastAttemptAt": "2026-12-15T10:24:24.705445Z",
+      "lastAttemptAt": "2026-12-15T10:36:05.173103Z",
       "lastAttemptDate": "2026-12-15",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/basketball/usa/nba",
@@ -4983,13 +4994,13 @@
         ],
         "officialMatchups": 2,
         "unpublishedMatchups": [],
-        "updatedAt": "2026-12-15T10:24:24.705445Z"
+        "updatedAt": "2026-12-15T10:36:05.173103Z"
       },
       "note": "Scheduled forebet_nba refresh returned 0 pick(s).",
       "ok": false,
       "picks": [],
       "refreshStatus": "error",
-      "updatedAt": "2026-12-15T10:24:24.705445Z"
+      "updatedAt": "2026-12-15T10:36:05.173103Z"
     },
     "forebet_nfl": {
       "date": "2026-12-15",
@@ -5022,7 +5033,7 @@
       "date": "2026-12-08",
       "generatedAt": "2026-12-08T23:27:46.739217Z",
       "generatedBy": "local:external-feed-refresh",
-      "lastAttemptAt": "2026-12-15T10:24:24.705445Z",
+      "lastAttemptAt": "2026-12-15T10:36:05.173103Z",
       "lastAttemptDate": "2026-12-15",
       "lastAttemptMeta": {
         "blockedUrl": "https://www.forebet.com/en/hockey/usa/nhl",
@@ -112540,7 +112551,7 @@
     "standings_date": "2026-04-17",
     "team_totals_without_mean": 0
   },
-  "publishedAt": "2026-12-15T10:24:45.422015Z",
+  "publishedAt": "2026-12-15T10:36:06.863700Z",
   "sportsgambler_cfb": {
     "date": "2026-12-15",
     "errors": [],
@@ -113058,7 +113069,7 @@
     "refreshStatus": "error",
     "updatedAt": "2026-12-15T00:06:56.825264Z"
   },
-  "updatedAt": "2026-12-15T10:24:24.705445Z",
+  "updatedAt": "2026-12-15T10:36:05.173103Z",
   "wnba": {
     "date": "2026-12-15",
     "note": "No WNBA picks today \u2014 off-season or no edge found.",
