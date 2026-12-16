@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "Simulator",
-  "ledger_revision": "8a1327c4ac5a30fc5be208fe34778c19e81dde72",
+  "ledger_revision": "abc832028feeeb88df2986faa847cdd412dc6fdd",
   "picks": [
     {
       "category": "spread",
@@ -4593,7 +4593,13 @@
       "first_seen_at": "2026-12-15T08:30:10Z",
       "ingestion": "pregame",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "loss",
+        "actual": -9,
+        "units": -1,
+        "settled_at": "2026-12-16T20:01:41Z"
+      },
+      "result_revision": "bee21606f02c95bf9298a94b17f77fac01b26104"
     },
     {
       "category": "cbb_spread",
@@ -4625,7 +4631,13 @@
       "first_seen_at": "2026-12-15T08:30:10Z",
       "ingestion": "pregame",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "loss",
+        "actual": -9,
+        "units": -1,
+        "settled_at": "2026-12-16T20:01:41Z"
+      },
+      "result_revision": "bee21606f02c95bf9298a94b17f77fac01b26104"
     },
     {
       "category": "nhl_prop",
@@ -4657,8 +4669,174 @@
       "first_seen_at": "2026-12-15T08:30:10Z",
       "ingestion": "pregame",
       "pickledger_units": 0,
+      "result": {
+        "outcome": "win",
+        "actual": 0,
+        "units": 0.4762,
+        "settled_at": "2026-12-16T20:06:37Z"
+      },
+      "result_revision": "bee21606f02c95bf9298a94b17f77fac01b26104"
+    },
+    {
+      "category": "spread",
+      "date": "2026-12-16",
+      "eventId": "401910123",
+      "title": "San Antonio Spurs +3.5",
+      "projectionLabel": "Model spread SA -2",
+      "matchup": "SA at TOR",
+      "tip": "2026-12-17T00:30:00Z",
+      "pricedAt": "2026-12-16T20:01:42Z",
+      "posted_at": "2026-12-16T20:06:37Z",
+      "book": "Draft Kings",
+      "odds": -107,
+      "modelProbability": 0.5426555401217726,
+      "breakEven": 0.5169082125603864,
+      "expectedReturn": 0.04981025051595267,
+      "grade": "THIN",
+      "settle": {
+        "kind": "spread",
+        "side": "away",
+        "home_spread": -3.5,
+        "home": "TOR",
+        "away": "SA"
+      },
+      "evidence": "Below the edge bar: the simulation’s cover chance of 63.1% and the market’s 49.4% blend to 54.3%, 2.6 points over the 51.7% break-even, short of the 3.0 a lean needs.",
+      "source_first_revision": "bee21606f02c95bf9298a94b17f77fac01b26104",
+      "source_first_committed_at": "2026-12-16T20:10:38Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-16T22:39:24Z",
+      "ingestion": "pregame",
+      "pickledger_units": 0,
+      "result": null
+    },
+    {
+      "category": "cbb_spread",
+      "date": "2026-12-16",
+      "eventId": "401917576",
+      "title": "Portland Pilots +11.5",
+      "projectionLabel": "Model spread PORT +6",
+      "matchup": "PORT at UTAH",
+      "tip": "2026-12-17T02:00:00Z",
+      "pricedAt": "2026-12-16T20:03:36Z",
+      "posted_at": "2026-12-16T20:06:37Z",
+      "book": "Draft Kings",
+      "odds": -113,
+      "modelProbability": 0.5401807198301507,
+      "breakEven": 0.5305164319248826,
+      "expectedReturn": 0.01821675507807169,
+      "grade": "THIN",
+      "settle": {
+        "kind": "spread",
+        "side": "away",
+        "home_spread": -11.5,
+        "home": "UTAH",
+        "away": "PORT"
+      },
+      "evidence": "Below the edge bar: the simulation’s cover chance of 66.8% and the market’s 50.6% blend to 54.0%, 1.0 points over the 53.1% break-even, short of the 3.0 a lean needs.",
+      "source_first_revision": "bee21606f02c95bf9298a94b17f77fac01b26104",
+      "source_first_committed_at": "2026-12-16T20:10:38Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-16T22:39:24Z",
+      "ingestion": "pregame",
+      "pickledger_units": 0,
+      "result": null
+    },
+    {
+      "category": "nhl_prop",
+      "date": "2026-12-16",
+      "eventId": "401892945",
+      "title": "Shea Theodore Under 0.5 assists",
+      "projectionLabel": "Model projection 0 assists",
+      "matchup": "SJ at VGK",
+      "tip": "2026-12-17T03:00:00Z",
+      "pricedAt": "2026-12-16T20:04:50.560Z",
+      "posted_at": "2026-12-16T20:06:37Z",
+      "book": "DraftKings",
+      "odds": -175,
+      "modelProbability": 0.652926550083836,
+      "breakEven": 0.6363636363636364,
+      "expectedReturn": 0.02602743584602807,
+      "grade": "THIN",
+      "settle": {
+        "kind": "nhl_prop",
+        "athlete_id": "3042055",
+        "market": "assists",
+        "side": "under",
+        "line": 0.5
+      },
+      "evidence": "Below the edge bar: the simulation has it at 77.2% against the market’s 59.4%, which blend to 65.3%; that clears the 63.6% break-even by 1.7 points.",
+      "source_first_revision": "bee21606f02c95bf9298a94b17f77fac01b26104",
+      "source_first_committed_at": "2026-12-16T20:10:38Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-16T22:39:24Z",
+      "ingestion": "pregame",
+      "pickledger_units": 0,
+      "result": null
+    },
+    {
+      "category": "prop",
+      "date": "2026-12-16",
+      "eventId": "401910125",
+      "title": "Jaylen Wells Over 9.5 points",
+      "projectionLabel": "Model projection 13 points",
+      "matchup": "MIA @ MEM",
+      "tip": "2026-12-17T01:00:00Z",
+      "pricedAt": "2026-12-16T21:29:53Z",
+      "posted_at": "2026-12-16T22:27:02Z",
+      "book": "DraftKings",
+      "odds": -102,
+      "modelProbability": 0.505373115454481,
+      "breakEven": 0.504950495049505,
+      "expectedReturn": 0.000829672634367292,
+      "grade": "THIN",
+      "settle": {
+        "kind": "prop",
+        "athlete_id": "5112087",
+        "market": "pts",
+        "side": "over",
+        "line": 9.5
+      },
+      "evidence": "Below the edge bar: the simulation has it at 71.0% against the market’s 47.7%, and calibrated against settled results the chance of 50.5% clears the 50.5% break-even by 0.0 points, short of the 3.0 a lean needs.",
+      "source_first_revision": "abc832028feeeb88df2986faa847cdd412dc6fdd",
+      "source_first_committed_at": "2026-12-16T22:30:43Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-16T22:39:24Z",
+      "ingestion": "pregame",
+      "pickledger_units": 0,
+      "result": null
+    },
+    {
+      "category": "prop",
+      "date": "2026-12-16",
+      "eventId": "401910123",
+      "title": "Julian Champagnie Over 2.5 threes",
+      "projectionLabel": "Model projection 3 threes",
+      "matchup": "SA @ TOR",
+      "tip": "2026-12-17T00:30:00Z",
+      "pricedAt": "2026-12-16T21:29:53Z",
+      "posted_at": "2026-12-16T22:27:02Z",
+      "book": "DraftKings",
+      "odds": 134,
+      "modelProbability": 0.433912793975214,
+      "breakEven": 0.42735042735042733,
+      "expectedReturn": 0.015294514150392735,
+      "grade": "THIN",
+      "settle": {
+        "kind": "prop",
+        "athlete_id": "4592479",
+        "market": "tpm",
+        "side": "over",
+        "line": 2.5
+      },
+      "evidence": "Below the edge bar: the simulation has it at 61.4% against the market’s 40.0%, and calibrated against settled results the chance of 43.4% clears the 42.7% break-even by 0.7 points, short of the 3.0 a lean needs.",
+      "source_first_revision": "abc832028feeeb88df2986faa847cdd412dc6fdd",
+      "source_first_committed_at": "2026-12-16T22:30:43Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-16T22:39:24Z",
+      "ingestion": "pregame",
+      "pickledger_units": 0,
       "result": null
     }
   ],
-  "imported_at": "2026-12-15T08:30:10Z"
+  "imported_at": "2026-12-16T22:39:24Z"
 }
