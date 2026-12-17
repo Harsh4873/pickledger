@@ -1206,6 +1206,7 @@ function renderHome(): void {
   renderSourceStatus();
   renderResearchBoard();
   renderSimulatorResearch();
+  renderHomeProfitDesk();
   const datedPicks = datedModePicks();
   renderDecisionFilters(datedPicks);
   const picks = boardPicks();
@@ -4151,6 +4152,47 @@ function trackShapeBody(shapeId: TrackResearchShapeId, items: unknown[], label: 
   return `<div class="parlay-grid">${cardHtml}${legHtml}</div>`;
 }
 
+function trackResearchSection(block: TrackResearchBlock, shapeId: TrackResearchShapeId): string {
+  const shape = block.shapes?.[shapeId];
+  const items = Array.isArray(shape) ? shape : [];
+  const label = TRACK_SHAPE_LABELS[shapeId];
+  const audience = block.audiences?.[shapeId] || TRACK_SHAPE_AUDIENCES[shapeId];
+  const note = block.notes?.[shapeId] || (shapeId === 'streak_candidate' ? 'Not a daily requirement.' : '');
+  const subtitle = [audience, note, 'Research'].filter(Boolean).join(' | ');
+  return dailySection(label, subtitle, trackShapeBody(shapeId, items, label, audience), `${items.length}`);
+}
+
+function renderHomeProfitDesk(): void {
+  const section = document.getElementById('home-profit-desk');
+  if (!section) return;
+  // Both lists are slate-wide in Profit Desk. Keep mixed-sport parlays intact
+  // and never substitute a previous day's picks for an unpublished slate.
+  const block = getParlayCardsPayload(selectedDate)?.trackResearch;
+  const multiplier = block?.shapes?.multiplier_parlay;
+  const payload = getProfitDeskPayload(selectedDate);
+  const rows = profitDeskResearchRows(payload);
+  const parlay = block && Array.isArray(multiplier) && multiplier.length
+    ? trackResearchSection(block, 'multiplier_parlay')
+    : '';
+  const picks = rows.length ? profitDeskResearchSection(payload, rows) : '';
+  let empty = '';
+  if (!parlay && !picks) {
+    empty = isPickHistoryLoading() ? 'Loading Profit Desk picks…' : 'No Profit Desk research picks for this date.';
+  } else if (!parlay) {
+    empty = 'No multiplier parlay for this date.';
+  } else if (!picks) {
+    empty = 'No individual research picks for this date.';
+  }
+  section.hidden = false;
+  section.innerHTML = `<div class="sim-strip-head">
+      <div><div class="sim-strip-kicker">RESEARCH · ${escapeHtml(dateLabel(selectedDate).toUpperCase())} · 0U</div>
+        <h2 id="home-profit-title">Profit Desk’s Pick of the Day</h2>
+      </div>
+    </div>
+    ${parlay || picks ? `<div class="home-profit-grid">${parlay}${picks}</div>` : ''}
+    ${empty ? `<p class="sim-card-meta">${empty}</p>` : ''}`;
+}
+
 function trackResearchHtml(payload: ParlayCardsPayload | null): string {
   const block = payload?.trackResearch;
   if (!block || typeof block !== 'object') return '';
@@ -4159,14 +4201,7 @@ function trackResearchHtml(payload: ParlayCardsPayload | null): string {
   const intro = anyPicks
     ? 'Separate from All and from parlay rankings. Quote basis: comparison. Units: 0.'
     : 'No research picks for this slate. Quote basis: comparison. Units: 0.';
-  const sections = TRACK_SHAPE_ORDER.map(shapeId => {
-    const items = Array.isArray(shapes[shapeId]) ? shapes[shapeId] || [] : [];
-    const label = TRACK_SHAPE_LABELS[shapeId];
-    const audience = block.audiences?.[shapeId] || TRACK_SHAPE_AUDIENCES[shapeId];
-    const note = block.notes?.[shapeId] || (shapeId === 'streak_candidate' ? 'Not a daily requirement.' : '');
-    const subtitle = [audience, note, 'Research'].filter(Boolean).join(' | ');
-    return dailySection(label, subtitle, trackShapeBody(shapeId, items, label, audience), `${items.length}`);
-  }).join('');
+  const sections = TRACK_SHAPE_ORDER.map(shapeId => trackResearchSection(block, shapeId)).join('');
   return `<div class="track-research" data-track-research="true">${dailySection(
     'Research',
     `${intro} Not placed tickets. Not verified edge. Combined prices are estimates, not an executable parlay price. ${block.screen || 'The 90% screen is the vigged implied probability of the posted price, not a true win probability.'}`,

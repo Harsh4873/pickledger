@@ -6260,6 +6260,33 @@ body:is([data-theme="light"], :not([data-theme="light"])) .sim-strip { margin: 0
 .sim-card .research-reason, .sim-strip-more { font-size: 12px; }
 .sim-strip-more { margin-top: 12px; }
 
+/* The same two research lists as Profit Desk, sized for the Home column. */
+.home-profit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.home-profit-grid > * { min-width: 0; }
+#home-profit-desk .profit-section { background: none; border: 0; padding: 0; }
+.home-profit-grid .profit-section-kicker, .home-profit-grid .profit-section-head > span,
+.home-profit-grid .daily-section-meta, .home-profit-grid .parlay-title { display: none; }
+.home-profit-grid .profit-section-head, .home-profit-grid .daily-section-head { margin-bottom: 10px; }
+#home-profit-desk .profit-section-head h2, #home-profit-desk .daily-section-title {
+  margin: 0;
+  font: 750 17px/1.25 var(--sans);
+  letter-spacing: -0.01em;
+}
+.home-profit-grid:has(.profit-candidate:nth-child(2)) { grid-template-columns: minmax(0, 1fr); }
+.home-profit-grid .profit-candidate-grid, .home-profit-grid .parlay-leg-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 292px), 1fr));
+}
+.home-profit-grid .parlay-leg { grid-template-columns: minmax(0, 1fr); }
+.home-profit-grid .parlay-leg-meta { margin-top: 0; }
+.home-profit-grid + .sim-card-meta { margin-top: 12px; }
+body.mobile-app-mode .home-profit-grid { grid-template-columns: minmax(0, 1fr); }
+
 @media (max-width: 700px) {
   body:is([data-theme="light"], :not([data-theme="light"])) header { position: static; margin: 0 0 14px; padding: 8px 0 12px; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
   body:is([data-theme="light"], :not([data-theme="light"])) .tabs { display: flex; border-radius: 16px; }
