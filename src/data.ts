@@ -685,6 +685,7 @@ function playerPropSourceLabel(modelKey: string, raw: unknown): string {
 
 let activePickMode: PickMode = 'team';
 let teamPicks: Pick[] = [];
+let pickRevision = 0;
 let researchPicks: Pick[] = [];
 let playerPicks: Pick[] = [];
 let resultOverrides: Record<string, PickResult> = {};
@@ -1279,6 +1280,7 @@ export async function loadLatestAndNewestDated<T>(
 }
 
 function rebuildPicks(): void {
+  pickRevision += 1;
   const teamById = new Map<string, Pick>();
   const playerById = new Map<string, Pick>();
   const researchById = new Map<string, Pick>();
@@ -1558,6 +1560,11 @@ function isTennisPick(pick: Pick): boolean {
   return String(pick.sport || '').trim().toUpperCase() === 'TENNIS';
 }
 
+// Replacements and local edits can change a shortlist without changing row counts.
+export function getPickRevision(): number {
+  return pickRevision;
+}
+
 export function getTeamPicks(): Pick[] {
   return teamPicks;
 }
@@ -1811,6 +1818,7 @@ function picksWithId(id: string): Pick[] {
 }
 
 export function setLocalResult(id: string, result: PickResult): void {
+  pickRevision += 1;
   resultOverrides[id] = result;
   writeStorage(RESULT_STORAGE_KEY, resultOverrides);
   for (const pick of picksWithId(id)) {
@@ -1820,6 +1828,7 @@ export function setLocalResult(id: string, result: PickResult): void {
 }
 
 export function setLocalGameTime(id: string, startTime: string): void {
+  pickRevision += 1;
   gameTimes[id] = startTime;
   writeStorage(GAME_TIME_STORAGE_KEY, gameTimes);
   for (const pick of picksWithId(id)) {

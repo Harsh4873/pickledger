@@ -7,6 +7,7 @@ import { initMobileMode, initPickMode, initSettingsUI, initTheme, type PickMode 
 import {
   getAllPicks,
   getTeamPicks,
+  getPickRevision,
   getResearchPicks,
   getSourceStatuses,
   getHideScrapedPicks,
@@ -138,6 +139,14 @@ type DailyFilterLedgerRow = {
   dates: number;
 };
 
+type DailyFilterBuckets = Record<DailyFilterKey, Pick[]>;
+type DailyCache = {
+  signature: string;
+  index: ReturnType<typeof indexDailyPicks>;
+  buckets?: DailyFilterBuckets;
+  running?: boolean;
+};
+
 const DAILY_FILTER_LEDGER_KEY = 'pickledger_bestbets_filter_ledger_v4';
 // How many in-house sit-outs the Research board surfaces per slate.
 const RESEARCH_PASS_LEADERS = 8;
@@ -174,7 +183,7 @@ let dailyDecisionFilter: DailyDecisionFilter = 'ALL';
 let activePickMode: PickMode = 'team';
 let homeMode: ResultMode = 'pending';
 let dailyView: DailyView = 'featured';
-let filterLedgerCache: { signature: string; buckets: Record<DailyFilterKey, Pick[]> } | null = null;
+let filterLedgerCache: DailyCache | null = null;
 let profitView: ProfitView = 'card';
 let profitDeskSport = 'ALL';
 let parlayView: ParlayView = 'all';
@@ -319,7 +328,9 @@ function picksForRankingBucket(picks: Pick[], bucketName: string): Pick[] {
 
 function addPickToRankingBuckets(buckets: Map<string, Pick[]>, pick: Pick): void {
   rankingBucketNames(pick).forEach(name => {
-    buckets.set(name, [...(buckets.get(name) || []), pick]);
+    const bucket = buckets.get(name);
+    if (bucket) bucket.push(pick);
+    else buckets.set(name, [pick]);
   });
 }
 
@@ -1140,7 +1151,9 @@ function bindCalendar(): void {
 
 function inlineDatePickerHtml(prefix: 'daily' | 'parlay' | 'profit', open: boolean, label: string): string {
   const toggle = prefix === 'daily' ? 'toggleDailyDatePicker' : prefix === 'profit' ? 'toggleProfitDatePicker' : 'toggleParlayDatePicker';
-  const selectedAll = filteredPicks().filter(pick => pickDateKey(pick) === selectedDate);
+  const dateMeta = selectedDate === centralDateKey()
+    ? 'Today | CT'
+    : `${filteredPicks().filter(pick => pickDateKey(pick) === selectedDate).length} picks`;
   return `<div class="home-date-wrap inline-date-wrap" id="${prefix}-date-wrap">
     <button
       id="${prefix}-date-trigger"
@@ -1154,10 +1167,10 @@ function inlineDatePickerHtml(prefix: 'daily' | 'parlay' | 'profit', open: boole
         <span class="home-date-trigger-label">${escapeHtml(label)}</span>
         <span class="home-date-trigger-value">${escapeHtml(dateLabel(selectedDate, true))}</span>
       </span>
-      <span class="home-date-trigger-meta">${selectedDate === centralDateKey() ? 'Today | CT' : `${selectedAll.length} picks`}</span>
+      <span class="home-date-trigger-meta">${dateMeta}</span>
       <span class="home-date-trigger-caret">&#9662;</span>
     </button>
-    <div id="${prefix}-date-popover" class="home-date-popover ${open ? 'open' : ''}" role="dialog" aria-label="Select board date">${calendarHtml()}</div>
+    <div id="${prefix}-date-popover" class="home-date-popover ${open ? 'open' : ''}" role="dialog" aria-label="Select board date">${open ? calendarHtml() : ''}</div>
   </div>`;
 }
 
@@ -1235,7 +1248,7 @@ function renderHome(): void {
 
   const popover = document.getElementById('home-date-popover');
   if (popover) {
-    popover.innerHTML = calendarHtml();
+    popover.innerHTML = calendarOpen ? calendarHtml() : '';
     popover.classList.toggle('open', calendarOpen);
   }
   document.getElementById('home-date-trigger')?.setAttribute('aria-expanded', String(calendarOpen));
@@ -2218,8 +2231,7 @@ function renderRankings(): void {
     bindSourceCards(leaderboard);
   }
 
-  const bySport = new Map<string, Pick[]>();
-  rankingPicks.forEach(pick => bySport.set(pick.sport, [...(bySport.get(pick.sport) || []), pick]));
+  const bySport = groupPicksBy(rankingPicks, pick => pick.sport);
   const sportBoard = document.getElementById('sport-board');
   if (sportBoard) sportBoard.innerHTML = bySport.size ? [...bySport.entries()]
     .sort((left, right) => right[1].length - left[1].length || left[0].localeCompare(right[0]))
@@ -2517,10 +2529,48 @@ function isFeaturedPlayablePick(pick: Pick): boolean {
   return isTeamRankingWindowPick(pick);
 }
 
-function featuredPicksForDate(date: string, openOnly = date === centralDateKey()): Pick[] {
-  const dated = getTeamPicks().filter(pick => pickDateKey(pick) === date);
-  const published = uniqueDailyPicks(dated.filter(isFeaturedPlayablePick));
-  return openOnly ? published.filter(isOpenPick) : published;
+function groupPicksBy(picks: Pick[], keyOf: (pick: Pick) => string): Map<string, Pick[]> {
+  const groups = new Map<string, Pick[]>();
+  for (const pick of picks) {
+    const key = keyOf(pick);
+    const group = groups.get(key);
+    if (group) group.push(pick);
+    else groups.set(key, [pick]);
+  }
+  return groups;
+}
+
+function indexDailyPicks() {
+  const all = getAllPicks();
+  const team = getTeamPicks();
+  const byDate = groupPicksBy(all, pickDateKey);
+  const teamsByDate = team === all ? byDate : groupPicksBy(team, pickDateKey);
+  const dates = [...new Set([...byDate.keys(), ...teamsByDate.keys()])].filter(Boolean).sort();
+  const eligible = new Map<string, Pick[]>();
+  const comparable = new Map<string, Pick[]>();
+  for (const date of dates) {
+    const picks = (byDate.get(date) || []).filter(isBestBetsWindowPick);
+    if (picks.length) eligible.set(date, picks);
+  }
+  // Player market identity includes the date. Deduplicate once per relevant
+  // date, keeping the full slate intact for the actual shortlist.
+  function history(date: string): Pick[] {
+    const cached = comparable.get(date);
+    if (cached) return cached;
+    const picks = uniquePlayerRankingPicks(eligible.get(date) || []);
+    comparable.set(date, picks);
+    return picks;
+  }
+  const slates = [...eligible.keys()];
+  return { dates, teamsByDate, eligible, slates, history };
+}
+
+function getDailyCache(): DailyCache {
+  const signature = dailyFilterLedgerSignature();
+  if (filterLedgerCache?.signature !== signature) {
+    filterLedgerCache = { signature, index: indexDailyPicks() };
+  }
+  return filterLedgerCache;
 }
 
 function dailyPickKey(pick: Pick): string {
@@ -2544,14 +2594,14 @@ function uniqueDailyPicks(picks: Pick[]): Pick[] {
 }
 
 function dailySourceForms(date: string, todaysPicks: Pick[], callPicks?: Pick[]): DailySourceForm[] {
-  const comparable = rankingComparablePicks(getAllPicks());
-  const historical = comparable.filter(pick => pickDateKey(pick) < date);
-  const recentDates = [...new Set(historical.map(pickDateKey).filter(Boolean))].sort().slice(-3);
+  const { slates, history } = getDailyCache().index;
+  const recentDates = slates.filter(key => key < date).slice(-3);
+  const bySource = groupPicksBy(recentDates.flatMap(history).filter(isSettledPick), sourceName);
   const lastDate = recentDates.at(-1) || '';
   const publishedCalls = (callPicks ?? todaysPicks.filter(isOpenPick)).filter(isPublishedDailyPick);
   const sources = new Set(todaysPicks.map(sourceName));
   return [...sources].map(source => {
-    const recent = historical.filter(pick => sourceName(pick) === source && recentDates.includes(pickDateKey(pick)) && pick.result !== 'pending');
+    const recent = bySource.get(source) || [];
     const last = recent.filter(pick => pickDateKey(pick) === lastDate);
     const recentStats = statsFor(recent);
     const lastStats = statsFor(last);
@@ -2572,15 +2622,14 @@ function weekdayLabel(date: string): string {
 function weekdaySourceForms(date: string, todaysPicks: Pick[], callPicks?: Pick[]): WeekdaySourceForm[] {
   const day = parseDateKey(date)?.getDay();
   if (day == null) return [];
-  const historical = rankingComparablePicks(getAllPicks()).filter(pick => (
-    pickDateKey(pick) < date &&
-    (pick.result === 'win' || pick.result === 'loss' || pick.result === 'push') &&
-    parseDateKey(pickDateKey(pick))?.getDay() === day
-  ));
+  const { slates, history } = getDailyCache().index;
+  const historical = slates.filter(key => key < date && parseDateKey(key)?.getDay() === day)
+    .flatMap(history).filter(isSettledPick);
+  const bySource = groupPicksBy(historical, sourceName);
   const publishedCalls = (callPicks ?? todaysPicks.filter(isOpenPick)).filter(isPublishedDailyPick);
   const sources = new Set(todaysPicks.map(sourceName));
   return [...sources].map(source => {
-    const stats = statsFor(historical.filter(pick => sourceName(pick) === source));
+    const stats = statsFor(bySource.get(source) || []);
     const decided = stats.wins + stats.losses;
     const todayCalls = uniqueDailyPicks(publishedCalls
       .filter(pick => sourceName(pick) === source)
@@ -2820,9 +2869,8 @@ type FadeBoard = {
 function recentSourceRecords(date: string): Map<string, { rate: number | null; decided: number }> {
   const start = shiftedDateKey(date, -FADE_RECENT_DAYS);
   const records = new Map<string, { wins: number; losses: number }>();
-  rankingComparablePicks(getAllPicks()).forEach(pick => {
-    const key = pickDateKey(pick);
-    if (key >= date || key < start) return;
+  const { slates, history } = getDailyCache().index;
+  slates.filter(key => key >= start && key < date).flatMap(history).forEach(pick => {
     if (pick.result !== 'win' && pick.result !== 'loss') return;
     const entry = records.get(sourceName(pick)) || { wins: 0, losses: 0 };
     if (pick.result === 'win') entry.wins += 1; else entry.losses += 1;
@@ -3504,9 +3552,8 @@ function matchingConsensusPicks(slate: Pick[]): Pick[] {
 }
 
 function buildDailyShortlist(date: string, openOnly: boolean) {
-  const picks = getAllPicks()
-    .filter(pick => pickDateKey(pick) === date)
-    .filter(isBestBetsWindowPick);
+  const { eligible, teamsByDate } = getDailyCache().index;
+  const picks = eligible.get(date) || [];
   // Every view selects from the whole slate's posted BET/LEAN/PASS calls and
   // the live board only hides finished games afterwards. Selecting from open
   // picks let the live board refill with weaker cards as games settled, and
@@ -3543,7 +3590,7 @@ function buildDailyShortlist(date: string, openOnly: boolean) {
     tags.add(tag);
     tagsById.set(pick.id, tags);
   });
-  const featuredCandidates = featuredPicksForDate(date, false);
+  const featuredCandidates = uniqueDailyPicks((teamsByDate.get(date) || []).filter(isFeaturedPlayablePick));
   addTag(featuredCandidates, 'FEATURED');
   addTag(modelCalls, 'MODEL GREENLIGHT');
   addTag(valueZone, 'VALUE');
@@ -3611,19 +3658,7 @@ function buildDailyShortlist(date: string, openOnly: boolean) {
 }
 
 function dailyFilterLedgerSignature(): string {
-  const picks = getAllPicks();
-  const settled = picks.reduce((total, pick) => (
-    total + (pick.result === 'win' ? 1 : pick.result === 'loss' ? 3 : pick.result === 'push' ? 7 : 0)
-  ), 0);
-  return [
-    activePickMode,
-    getHideScrapedPicks() ? '1' : '0',
-    getHideTennisPicks() ? '1' : '0',
-    String(picks.length),
-    String(getTeamPicks().length),
-    String(settled),
-    isPickHistoryLoading() ? '1' : '0',
-  ].join('|');
+  return [getPickRevision(), activePickMode, getHideScrapedPicks(), getHideTennisPicks(), dailySort].join('|');
 }
 
 function persistDailyFilterLedger(rows: DailyFilterLedgerRow[]): void {
@@ -3653,9 +3688,8 @@ const DAILY_FILTER_LABELS: Record<DailyFilterKey, string> = {
 
 // Every card each view ever showed, replayed from the full slate. Cached by
 // data signature; the BET / LEAN / PASS filter is applied on top at render.
-function computeDailyFilterBuckets(): Record<DailyFilterKey, Pick[]> {
-  const signature = dailyFilterLedgerSignature();
-  if (filterLedgerCache?.signature === signature) return filterLedgerCache.buckets;
+async function computeDailyFilterBuckets(cache: DailyCache): Promise<void> {
+  cache.running = true;
   const buckets: Record<DailyFilterKey, Pick[]> = {
     featured: [],
     picks: [],
@@ -3665,34 +3699,48 @@ function computeDailyFilterBuckets(): Record<DailyFilterKey, Pick[]> {
     fade: [],
     research: [],
   };
-  const dates = [...new Set([
-    ...getAllPicks().map(pickDateKey),
-    ...getTeamPicks().map(pickDateKey),
-  ])].filter(Boolean).sort();
-  dates.forEach(date => {
-    const board = buildDailyShortlist(date, false);
-    const byView: Record<DailyFilterKey, Pick[]> = {
-      featured: uniqueDailyPicks(board.featuredCandidates),
-      picks: uniqueDailyPicks(board.topGroups.map(group => group.primary)),
-      consensus: board.consensusPicks,
-      sources: board.sourcePicks,
-      dayform: board.dayFormPicks,
-      fade: uniqueDailyPicks(board.fadeBoard.candidates.map(candidate => invertFadePick(candidate.pick))),
-      research: uniqueDailyPicks(board.researchGroups.map(group => group.primary)),
-    };
-    (Object.keys(byView) as DailyFilterKey[]).forEach(key => {
-      if (activePickMode === 'player' && key === 'consensus') return;
-      buckets[key].push(...byView[key]);
-    });
-  });
-  filterLedgerCache = { signature, buckets };
-  return buckets;
+  // Yield before the first slate and between short batches. Never publish
+  // a partial replay or mix modes, sorts or grades across a yield.
+  let nextDate = 0;
+  do {
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
+    if (filterLedgerCache !== cache || !document.getElementById('tab-daily')?.classList.contains('active')) {
+      cache.running = false;
+      return;
+    }
+    // A scoreboard request started on Home can finish after switching tabs.
+    if (cache.signature !== dailyFilterLedgerSignature()) {
+      renderDaily();
+      return;
+    }
+    const deadline = performance.now() + 6;
+    while (nextDate < cache.index.dates.length && performance.now() < deadline) {
+      const date = cache.index.dates[nextDate++];
+      const board = buildDailyShortlist(date, false);
+      const byView: Record<DailyFilterKey, Pick[]> = {
+        featured: uniqueDailyPicks(board.featuredCandidates),
+        picks: uniqueDailyPicks(board.topGroups.map(group => group.primary)),
+        consensus: board.consensusPicks,
+        sources: board.sourcePicks,
+        dayform: board.dayFormPicks,
+        fade: uniqueDailyPicks(board.fadeBoard.candidates.map(candidate => invertFadePick(candidate.pick))),
+        research: uniqueDailyPicks(board.researchGroups.map(group => group.primary)),
+      };
+      (Object.keys(byView) as DailyFilterKey[]).forEach(key => {
+        if (activePickMode === 'player' && key === 'consensus') return;
+        buckets[key].push(...byView[key]);
+      });
+    }
+  } while (nextDate < cache.index.dates.length);
+  cache.buckets = buckets;
+  cache.running = false;
+  const records = document.getElementById('daily-records');
+  if (records) records.innerHTML = dailyFilterRecordsHtml();
 }
 
 // FILTER RECORDS follows the same BET / LEAN / PASS filter as the cards, the
 // way Rankings' Overall Stats follow its decision filter.
-function computeDailyFilterLedger(): DailyFilterLedgerRow[] {
-  const buckets = computeDailyFilterBuckets();
+function computeDailyFilterLedger(buckets: DailyFilterBuckets): DailyFilterLedgerRow[] {
   const rows = (Object.keys(DAILY_FILTER_LABELS) as DailyFilterKey[])
     .filter(key => activePickMode !== 'player' || key !== 'consensus')
     .map(key => {
@@ -3719,7 +3767,12 @@ function dailyFilterRecordText(row: DailyFilterLedgerRow): string {
 }
 
 function dailyFilterRecordsHtml(): string {
-  const rows = computeDailyFilterLedger();
+  const cache = getDailyCache();
+  if (!cache.buckets) {
+    if (!cache.running) void computeDailyFilterBuckets(cache);
+    return '<div class="daily-filter-records" role="status">Calculating filter records…</div>';
+  }
+  const rows = computeDailyFilterLedger(cache.buckets);
   const historyNote = isPickHistoryIncomplete()
     ? 'Some historical records could not load. These records are incomplete; use Refresh to retry.'
     : isPickHistoryLoading()
@@ -3901,7 +3954,7 @@ function renderDaily(): void {
     </div>
     <div class="daily-active-content">${activeBody}</div>
     <div class="daily-disclaimer"><strong>Quick read, not a blind card.</strong> Model probability estimates the chance of winning. Edge compares that chance with the market price. Recent records and consensus add context, but none guarantees the next result. Duplicate market cards are merged, with every contributing source shown inside the card.</div>
-    ${dailyFilterRecordsHtml()}`;
+    <div id="daily-records">${dailyFilterRecordsHtml()}</div>`;
   bindInlineDatePicker('daily');
   bindPickCards(container);
   container.querySelectorAll<HTMLButtonElement>('[data-daily-decision]').forEach(button => {
@@ -4192,28 +4245,36 @@ function renderParlays(): void {
   bindInlineDatePicker('parlay');
 }
 
+// A date change or history refresh should only rebuild the visible tab.
+let rankingsDirty = true;
 function render(): void {
-  renderHome();
-  updateOverallStats();
-  renderRankings();
-  const active = document.querySelector('.tab-content.active')?.id;
-  if (active === 'tab-search') renderSearch();
-  if (active === 'tab-daily') renderDaily();
-  if (active === 'tab-profit') {
-    renderProfit();
-    renderParlays();
-  }
+  rankingsDirty = true;
+  const active = document.querySelector('.tab-content.active');
+  renderTab(active?.id.replace(/^tab-/, '') || 'home');
 }
 
 function switchTab(name: string): void {
   // The standalone Parlays tab merged into Profit Desk; keep old deep
   // links working.
   if (name === 'parlays') name = 'profit';
+  calendarOpen = false;
+  dailyCalendarOpen = false;
+  profitCalendarOpen = false;
+  parlayCalendarOpen = false;
+  filterMoreOpen = false;
   document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
   document.querySelector<HTMLElement>(`.tab[onclick*="'${name}'"]`)?.classList.add('active');
   document.getElementById(`tab-${name}`)?.classList.add('active');
+  renderTab(name);
+}
+
+function renderTab(name: string): void {
   if (name === 'home') renderHome();
+  if (name === 'rankings' && rankingsDirty) {
+    renderRankings();
+    rankingsDirty = false;
+  }
   if (name === 'search') renderSearch();
   if (name === 'daily') renderDaily();
   if (name === 'profit') {
