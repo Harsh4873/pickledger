@@ -7,6 +7,18 @@
   },
   "active": true,
   "evaluation_windows": {
+    "CFB": {
+      "holdout": {
+        "end": "2026-10-06",
+        "start": "2026-09-23",
+        "train_through": "2026-09-22"
+      },
+      "validation": {
+        "end": "2026-09-22",
+        "start": "2026-09-09",
+        "train_through": "2026-09-08"
+      }
+    },
     "MLB": {
       "holdout": {
         "end": "2026-09-24",
@@ -17,6 +29,18 @@
         "end": "2026-09-10",
         "start": "2026-08-28",
         "train_through": "2026-08-27"
+      }
+    },
+    "NBA": {
+      "holdout": {
+        "end": "2026-12-17",
+        "start": "2026-12-04",
+        "train_through": "2026-12-03"
+      },
+      "validation": {
+        "end": "2026-12-03",
+        "start": "2026-11-20",
+        "train_through": "2026-11-19"
       }
     },
     "WNBA": {
@@ -35,6 +59,7 @@
   "history_years": {
     "CFB": 3,
     "MLB": 5,
+    "NBA": 3,
     "NFL": 3,
     "WNBA": 3
   },
@@ -53,6 +78,15 @@
       "rbis": 5,
       "strikeouts": 5
     },
+    "NBA": {
+      "assists": 3,
+      "points": 3,
+      "points_assists": 3,
+      "points_rebounds": 3,
+      "points_rebounds_assists": 3,
+      "three_pointers_made": 3,
+      "totalRebounds": 3
+    },
     "NFL": {
       "passing_yards": 3,
       "receiving_yards": 3,
@@ -68,18 +102,24 @@
       "totalRebounds": 3
     }
   },
-  "market_rows": 192567,
+  "market_rows": 213176,
   "models": {
     "cfb_history": "2024-26 roster-aware outcome-history classifiers",
     "cfb_season": "2026 market classifier",
     "mlb_history": "2022-26 five-year roster-aware outcome-history classifiers",
     "mlb_season": "2026 market classifier",
+    "nba_history": "three-season roster-aware ESPN game-log outcome-history classifiers",
+    "nba_season": "current-season DraftKings market classifier (season-reset features)",
     "nfl_history": "2024-26 roster-aware outcome-history classifiers",
     "nfl_season": "2026 market classifier",
     "wnba_history": "2024-26 workload-aware market/count models",
     "wnba_season": "2026 market/count models"
   },
-  "outcome_rows": 910863,
+  "outcome_rows": 1350099,
+  "preserved_sports": [
+    "MLB",
+    "WNBA"
+  ],
   "roster_aware": true,
   "roster_policy": "Current player IDs only; season features reset annually; recent 3/5/10-game workload dominates older priors.",
   "seasons": {
@@ -95,6 +135,11 @@
       2025,
       2026
     ],
+    "NBA": [
+      2025,
+      2026,
+      2027
+    ],
     "NFL": [
       2024,
       2025,
@@ -107,8 +152,7 @@
     ]
   },
   "skipped_sports": [
-    "NFL",
-    "CFB"
+    "NFL"
   ],
   "sports": {
     "CFB": {
@@ -348,6 +392,274 @@
         }
       }
     },
+    "NBA": {
+      "active": true,
+      "combined_out_of_sample": {
+        "accuracy": 0.7551020408163265,
+        "losses": 36,
+        "samples": 147,
+        "wins": 111
+      },
+      "failed_policies": {
+        "points": {
+          "active": false,
+          "holdout": {
+            "accuracy": 1.0,
+            "losses": 0,
+            "samples": 5,
+            "wins": 5
+          },
+          "minimum_history_probability": 0.55,
+          "minimum_history_rate": 0.0,
+          "minimum_holdout_samples": 15,
+          "minimum_implied": 0.55,
+          "minimum_season_probability": 0.55,
+          "minimum_season_rate": 0.55,
+          "minimum_validation_samples": 25,
+          "require_classifier_agreement": true,
+          "search_near_miss": {
+            "holdout": {
+              "accuracy": 0.5625,
+              "losses": 14,
+              "samples": 32,
+              "wins": 18
+            },
+            "policy": {
+              "minimum_history_probability": 0.5,
+              "minimum_implied": 0.5,
+              "minimum_season_probability": 0.55,
+              "minimum_season_rate": 0.5,
+              "require_classifier_agreement": true,
+              "selection": "Under"
+            },
+            "validation": {
+              "accuracy": 0.5604395604395604,
+              "losses": 40,
+              "samples": 91,
+              "wins": 51
+            }
+          },
+          "validation": {
+            "accuracy": 0.35294117647058826,
+            "losses": 11,
+            "samples": 17,
+            "wins": 6
+          }
+        },
+        "points_assists": {
+          "active": false,
+          "holdout": {
+            "accuracy": 0.0,
+            "losses": 3,
+            "samples": 3,
+            "wins": 0
+          },
+          "minimum_history_probability": 0.55,
+          "minimum_history_rate": 0.0,
+          "minimum_holdout_samples": 15,
+          "minimum_implied": 0.55,
+          "minimum_season_probability": 0.55,
+          "minimum_season_rate": 0.55,
+          "minimum_validation_samples": 25,
+          "require_classifier_agreement": true,
+          "search_near_miss": {
+            "holdout": {
+              "accuracy": 0.5405405405405406,
+              "losses": 17,
+              "samples": 37,
+              "wins": 20
+            },
+            "policy": {
+              "minimum_history_probability": 0.5,
+              "minimum_implied": 0.5,
+              "minimum_season_probability": 0.6,
+              "minimum_season_rate": 0.5,
+              "require_classifier_agreement": true,
+              "selection": null
+            },
+            "validation": {
+              "accuracy": 0.6375,
+              "losses": 29,
+              "samples": 80,
+              "wins": 51
+            }
+          },
+          "validation": {
+            "accuracy": 0.5454545454545454,
+            "losses": 10,
+            "samples": 22,
+            "wins": 12
+          }
+        },
+        "three_pointers_made": {
+          "active": false,
+          "holdout": {
+            "accuracy": 0.3,
+            "losses": 7,
+            "samples": 10,
+            "wins": 3
+          },
+          "minimum_history_probability": 0.55,
+          "minimum_history_rate": 0.0,
+          "minimum_holdout_samples": 15,
+          "minimum_implied": 0.55,
+          "minimum_season_probability": 0.55,
+          "minimum_season_rate": 0.55,
+          "minimum_validation_samples": 25,
+          "require_classifier_agreement": true,
+          "search_near_miss": {
+            "holdout": {
+              "accuracy": 0.5,
+              "losses": 10,
+              "samples": 20,
+              "wins": 10
+            },
+            "policy": {
+              "minimum_history_probability": 0.5,
+              "minimum_implied": 0.5,
+              "minimum_season_probability": 0.5,
+              "minimum_season_rate": 0.5,
+              "require_classifier_agreement": true,
+              "selection": null
+            },
+            "validation": {
+              "accuracy": 0.5862068965517241,
+              "losses": 12,
+              "samples": 29,
+              "wins": 17
+            }
+          },
+          "validation": {
+            "accuracy": 0.5333333333333333,
+            "losses": 7,
+            "samples": 15,
+            "wins": 8
+          }
+        },
+        "totalRebounds": {
+          "active": false,
+          "holdout": {
+            "accuracy": 0.6363636363636364,
+            "losses": 4,
+            "samples": 11,
+            "wins": 7
+          },
+          "minimum_history_probability": 0.55,
+          "minimum_history_rate": 0.0,
+          "minimum_holdout_samples": 15,
+          "minimum_implied": 0.55,
+          "minimum_season_probability": 0.55,
+          "minimum_season_rate": 0.55,
+          "minimum_validation_samples": 25,
+          "require_classifier_agreement": true,
+          "search_near_miss": {
+            "holdout": {
+              "accuracy": 0.6666666666666666,
+              "losses": 5,
+              "samples": 15,
+              "wins": 10
+            },
+            "policy": {
+              "minimum_history_probability": 0.5,
+              "minimum_implied": 0.5,
+              "minimum_season_probability": 0.55,
+              "minimum_season_rate": 0.65,
+              "require_classifier_agreement": true,
+              "selection": null
+            },
+            "validation": {
+              "accuracy": 0.59375,
+              "losses": 13,
+              "samples": 32,
+              "wins": 19
+            }
+          },
+          "validation": {
+            "accuracy": 0.6060606060606061,
+            "losses": 13,
+            "samples": 33,
+            "wins": 20
+          }
+        }
+      },
+      "models": [
+        "season_2027",
+        "history_2025_2027"
+      ],
+      "policies": {
+        "assists": {
+          "active": true,
+          "holdout": {
+            "accuracy": 0.7352941176470589,
+            "losses": 9,
+            "samples": 34,
+            "wins": 25
+          },
+          "minimum_history_probability": 0.5,
+          "minimum_history_rate": 0.0,
+          "minimum_holdout_samples": 15,
+          "minimum_implied": 0.5,
+          "minimum_season_probability": 0.5,
+          "minimum_season_rate": 0.5,
+          "minimum_validation_samples": 25,
+          "require_classifier_agreement": true,
+          "selection": "Over",
+          "validation": {
+            "accuracy": 0.7692307692307693,
+            "losses": 6,
+            "samples": 26,
+            "wins": 20
+          }
+        },
+        "points_rebounds": {
+          "active": true,
+          "holdout": {
+            "accuracy": 0.7368421052631579,
+            "losses": 5,
+            "samples": 19,
+            "wins": 14
+          },
+          "minimum_history_probability": 0.55,
+          "minimum_history_rate": 0.0,
+          "minimum_holdout_samples": 15,
+          "minimum_implied": 0.5,
+          "minimum_season_probability": 0.5,
+          "minimum_season_rate": 0.65,
+          "minimum_validation_samples": 25,
+          "require_classifier_agreement": true,
+          "selection": "Under",
+          "validation": {
+            "accuracy": 0.76,
+            "losses": 6,
+            "samples": 25,
+            "wins": 19
+          }
+        },
+        "points_rebounds_assists": {
+          "active": true,
+          "holdout": {
+            "accuracy": 0.7333333333333333,
+            "losses": 4,
+            "samples": 15,
+            "wins": 11
+          },
+          "minimum_history_probability": 0.55,
+          "minimum_history_rate": 0.0,
+          "minimum_holdout_samples": 15,
+          "minimum_implied": 0.5,
+          "minimum_season_probability": 0.6,
+          "minimum_season_rate": 0.7,
+          "minimum_validation_samples": 25,
+          "require_classifier_agreement": true,
+          "validation": {
+            "accuracy": 0.7857142857142857,
+            "losses": 6,
+            "samples": 28,
+            "wins": 22
+          }
+        }
+      }
+    },
     "NFL": {
       "active": false,
       "combined_out_of_sample": {
@@ -560,6 +872,6 @@
     }
   },
   "target_accuracy": 0.7,
-  "training_fingerprint": "038b51b628242d42f8dc900db7928afec4e01d8dd5867839314478dedc1f7011",
+  "training_fingerprint": "85c11c9467fbc6bca1c2ca53fb72dd08aeadd484142cd8965d48c9c593b0cf6c",
   "version": "player_props_consensus_v2.0.0"
 }
