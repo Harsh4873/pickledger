@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "Simulator",
-  "ledger_revision": "5c7d23225f948f08a176da3e10ba3432e3a4043b",
+  "ledger_revision": "1501bc9c43ba2ad8797243773936b610c286c2a9",
   "picks": [
     {
       "category": "spread",
@@ -5049,7 +5049,13 @@
       "first_seen_at": "2026-12-17T09:35:43Z",
       "ingestion": "pregame",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "win",
+        "actual": 3,
+        "units": 0.9709,
+        "settled_at": "2026-12-18T04:01:07Z"
+      },
+      "result_revision": "432d9a65c5517fb596fdb5220552b42ade3b589c"
     },
     {
       "category": "cbb_spread",
@@ -5119,7 +5125,13 @@
       "first_seen_at": "2026-12-17T09:35:43Z",
       "ingestion": "pregame",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "loss",
+        "actual": 1,
+        "units": -1,
+        "settled_at": "2026-12-18T04:05:49Z"
+      },
+      "result_revision": "432d9a65c5517fb596fdb5220552b42ade3b589c"
     },
     {
       "category": "nfl_spread",
@@ -5151,7 +5163,13 @@
       "first_seen_at": "2026-12-17T16:00:31Z",
       "ingestion": "pregame",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "loss",
+        "actual": -10,
+        "units": -1,
+        "settled_at": "2026-12-18T05:13:25Z"
+      },
+      "result_revision": "1c60760ee8bd786f56e6250621d215fd44f99c52"
     },
     {
       "category": "prop",
@@ -5183,7 +5201,13 @@
       "first_seen_at": "2026-12-17T20:27:41Z",
       "ingestion": "pregame",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "loss",
+        "actual": 1,
+        "units": -1,
+        "settled_at": "2026-12-18T05:13:25Z"
+      },
+      "result_revision": "1c60760ee8bd786f56e6250621d215fd44f99c52"
     },
     {
       "category": "spread",
@@ -5215,7 +5239,13 @@
       "first_seen_at": "2026-12-18T02:46:51Z",
       "ingestion": "after_start",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "win",
+        "actual": -7,
+        "units": 0.8929,
+        "settled_at": "2026-12-18T05:13:25Z"
+      },
+      "result_revision": "1c60760ee8bd786f56e6250621d215fd44f99c52"
     },
     {
       "category": "nhl_prop",
@@ -5247,8 +5277,78 @@
       "first_seen_at": "2026-12-18T02:46:51Z",
       "ingestion": "after_start",
       "pickledger_units": 0,
+      "result": {
+        "outcome": "loss",
+        "actual": 2,
+        "units": -1,
+        "settled_at": "2026-12-18T04:05:49Z"
+      },
+      "result_revision": "432d9a65c5517fb596fdb5220552b42ade3b589c"
+    },
+    {
+      "category": "spread",
+      "date": "2026-12-18",
+      "eventId": "401910138",
+      "title": "Detroit Pistons -1.5",
+      "projectionLabel": "Model spread DET -6.5",
+      "matchup": "CLE at DET",
+      "tip": "2026-12-19T00:30:00Z",
+      "pricedAt": "2026-12-18T06:06:24Z",
+      "posted_at": "2026-12-18T06:12:01Z",
+      "book": "Draft Kings",
+      "odds": -105,
+      "modelProbability": 0.5442501275319408,
+      "breakEven": 0.5121951219512195,
+      "expectedReturn": 0.06258358232426531,
+      "grade": "EDGE",
+      "settle": {
+        "kind": "spread",
+        "side": "home",
+        "home_spread": -1.5,
+        "home": "DET",
+        "away": "CLE"
+      },
+      "evidence": "Not a qualified pick: spread leans are not graded against results yet, and the simulated margins have not passed their release checks. The simulation’s cover chance of 64.3% and the market’s 48.9% blend to 54.4%, 3.2 points over the 51.2% break-even.",
+      "source_first_revision": "bd6f1d12e7b799be4d11a2bb71d90c5c61d2cd41",
+      "source_first_committed_at": "2026-12-18T06:17:43Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-18T08:52:24Z",
+      "ingestion": "pregame",
+      "pickledger_units": 0,
+      "result": null
+    },
+    {
+      "category": "nhl_prop",
+      "date": "2026-12-18",
+      "eventId": "401891810",
+      "title": "Tim Stutzle Under 1.5 points",
+      "projectionLabel": "Model projection 1 points",
+      "matchup": "CHI at OTT",
+      "tip": "2026-12-18T18:00:00Z",
+      "pricedAt": "2026-12-18T08:29:17.249Z",
+      "posted_at": "2026-12-18T08:31:43Z",
+      "book": "DraftKings",
+      "odds": -170,
+      "modelProbability": 0.6364652797694587,
+      "breakEven": 0.6296296296296297,
+      "expectedReturn": 0.010856620810316686,
+      "grade": "THIN",
+      "settle": {
+        "kind": "nhl_prop",
+        "athlete_id": "4697384",
+        "market": "points",
+        "side": "under",
+        "line": 1.5
+      },
+      "evidence": "Below the edge bar: the simulation has it at 80.3% against the market’s 58.6%, which blend to 63.6%; that clears the 63.0% break-even by 0.7 points.",
+      "source_first_revision": "1501bc9c43ba2ad8797243773936b610c286c2a9",
+      "source_first_committed_at": "2026-12-18T08:36:22Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-18T08:52:24Z",
+      "ingestion": "pregame",
+      "pickledger_units": 0,
       "result": null
     }
   ],
-  "imported_at": "2026-12-18T02:46:51Z"
+  "imported_at": "2026-12-18T08:52:24Z"
 }
