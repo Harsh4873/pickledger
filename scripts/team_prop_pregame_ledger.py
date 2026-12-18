@@ -370,8 +370,7 @@ def refresh_trusted_publication_clock(
 
     NFL generate-time stamps are advanced while the game is still pregame so
     the quote-to-publication window matches the live DraftKings overlay.
-    Other in-house buckets only move clocks that were stamped with this run's
-    generatedAt (retained rows keep their original publication).
+    Other retained rows keep their clocks unless a new quote is attached.
     """
 
     clock = now or datetime.now(timezone.utc)
@@ -398,7 +397,12 @@ def refresh_trusted_publication_clock(
             if start is None or start <= clock:
                 continue
             if str(model_key) != "nfl":
-                if not this_run or str(timing.get("published_at") or "") != this_run:
+                # A refreshed price is a new publication, even when the model
+                # inputs were retained. Keep data_as_of and the old ledger row.
+                previous = _parse_timestamp(timing.get("published_at"))
+                quote = _parse_timestamp(pick.get("market_odds_captured_at"))
+                repriced = previous and quote and previous < quote <= clock
+                if not repriced and (not this_run or str(timing.get("published_at") or "") != this_run):
                     continue
             timing["published_at"] = clock_iso
             as_of = _parse_timestamp(timing.get("data_as_of"))
@@ -808,7 +812,12 @@ def _snapshot_record(
     existing: Iterable[Mapping[str, Any]],
 ) -> dict[str, Any]:
     game = _game_lookup(bucket, pick)
-    snapshot = _pregame_snapshot(pick)
+    # The cache snapshot preserves the first offer. A new ledger revision
+    # must carry its own quote and side, never the first offer's stale pair.
+    if pick.get("market_odds_captured_at") and (pick.get("certification_timing") or {}).get("trusted"):
+        snapshot = _pregame_snapshot({k: v for k, v in pick.items() if k != "pregame_snapshot"})
+    else:
+        snapshot = _pregame_snapshot(pick)
     game_start_time = _game_start_time(pick, game)
     game_id = _text(_first_value(pick.get("game_id"), pick.get("gamePk"), pick.get("event_id"), game.get("game_id"), game.get("gamePk"), game.get("event_id")))
     matchup = _text(_first_value(pick.get("matchup"), pick.get("game"), game.get("matchup"), game.get("game")))

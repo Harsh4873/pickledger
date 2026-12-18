@@ -40,9 +40,10 @@ test('Home mirrors only the selected date’s multiplier and research picks unde
     ] }],
     favorite_parlay: [{ legs: [{ pick: 'Unrelated parlay' }] }],
   };
+  const history: unknown[] = [];
   const rows = [{ pick: 'First single', oddsAmerican: 115 }, { pick: 'Second single', oddsAmerican: -120 }];
   t.mock.method(globalThis, 'fetch', async (path: string) => {
-    if (path === './data/parlay_cards/latest.json') return Response.json({ date, trackResearch: { shapes } });
+    if (path === './data/parlay_cards/latest.json') return Response.json({ date, trackResearch: { shapes }, researchHistory: history });
     if (path === './data/profit_desk/latest.json') return Response.json({
       date, desk_research_shortlist: { rows }, desk_research_shortlist_props: { rows: [{ pick: 'Unrelated prop' }] },
     });
@@ -65,8 +66,19 @@ test('Home mirrors only the selected date’s multiplier and research picks unde
   assert.match(section.innerHTML, /First single/);
   assert.doesNotMatch(section.innerHTML, /First leg/);
 
+  history.push({
+    kind: 'multiplier', publishedAt: '2026-12-14T18:00:00Z', result: 'loss', legResults: ['loss', 'win'],
+    selection: { combinedDecimalOdds: 2.6, legs: [
+      { pick: 'Original <leg>', oddsAmerican: -115 }, { pick: 'Second leg', oddsAmerican: -235 },
+    ] },
+  });
+  await loadAllData({ includeHistory: false });
+  ui.switchTab('home');
+  assert.match(section.innerHTML, /LOSS · Multiplier parlay/);
+  assert.match(section.innerHTML, /Original &lt;leg&gt; · -115 · loss/);
+
   button.dataset.date = '2026-12-15';
   button.click();
-  assert.doesNotMatch(section.innerHTML, /First single|First leg/);
+  assert.doesNotMatch(section.innerHTML, /First single|First leg|Pregame history/);
   assert.match(section.innerHTML, /No Profit Desk research picks/);
 });

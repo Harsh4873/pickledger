@@ -490,7 +490,7 @@ def test_parlay_script_runs_as_workflows_invoke_it(tmp_path: Path):
     scripts_dir = tmp_path / "scripts"
     scripts_dir.mkdir()
     source_dir = Path(parlays.__file__).parent
-    for name in ("build_parlay_cards.py", "build_track_cards.py"):
+    for name in ("build_parlay_cards.py", "build_track_cards.py", "research_history.py"):
         shutil.copy(source_dir / name, scripts_dir / name)
     result = subprocess.run(
         [sys.executable, "scripts/build_parlay_cards.py", "--date", "2026-10-11"],

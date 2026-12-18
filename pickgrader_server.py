@@ -1576,6 +1576,15 @@ def pick_grade_date(pick: dict[str, Any], year: int) -> str | None:
     """
     if not isinstance(pick, dict):
         return None
+    # Bowl slates can span multiple days. ESPN groups football by Eastern date.
+    if str(pick.get("sport")).upper() in {"CFB", "NFL"}:
+        for field in ("game_start_time", "start_time"):
+            try:
+                start = datetime.fromisoformat(str(pick.get(field)).replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if start.tzinfo:
+                return start.astimezone(ZoneInfo("America/New_York")).strftime("%Y%m%d")
     for field in ("date", "game_date", "slate_date"):
         parsed = parse_pick_date(str(pick.get(field) or ""), year)
         if parsed:
@@ -1602,7 +1611,7 @@ def fetch_scoreboard(sport: str, league: str, yyyymmdd: str) -> dict[str, Any] |
         return None
 
 
-def _espn_event_count_for_date(sport_key: str, date_iso: str) -> int | None:
+def _espn_event_count_for_date(sport_key: str, date_iso: str, games: list | None = None) -> int | None:
     sport_key = str(sport_key or "").strip().upper()
     if sport_key not in SPORT_TO_ESPNSLUG:
         return None
@@ -1616,6 +1625,11 @@ def _espn_event_count_for_date(sport_key: str, date_iso: str) -> int | None:
         return None
     events = scoreboard.get("events")
     if isinstance(events, list):
+        if games is not None:
+            season = {str(event.get("id")): (event.get("season") or {}).get("type") for event in events}
+            for game in get_games(scoreboard, completed_only=False):
+                game["season_type"] = season.get(game["eventId"])
+                games.append(game)
         return len(events)
     return None
 
@@ -1741,6 +1755,15 @@ def team_matches_competitor(team_text: str, comp: dict[str, Any]) -> bool:
 
 
 def _match_pick_team_to_competitor(team_text: str, comp: dict[str, Any], pick: dict[str, Any] | None = None) -> bool:
+    sport = str((pick or {}).get("sport")).upper()
+    team = comp.get("team") or {}
+    if sport == "NFL" and normalize(team_text) in {"la", "lar"}:
+        return str(team.get("abbreviation")).upper() in {"LA", "LAR"}
+    if sport == "CFB" and team.get("id"):
+        for side in ("home", "away"):
+            team_id = pick.get(f"{side}_team_id")
+            if team_id and normalize(team_text) == normalize(str(pick.get(f"{side}_team") or "")):
+                return str(team_id) == str(team["id"])
     return team_matches_competitor(team_text, comp)
 
 
@@ -1771,11 +1794,11 @@ def get_games(scoreboard: dict[str, Any], completed_only: bool) -> list[dict[str
             try:
                 parsed.append({
                     "raw": c,
-                    "score": int(c.get("score", "0")),
+                    "score": int(c["score"] if status.get("completed") and not terminal_without_score else c.get("score", "0")),
                     "homeAway": c.get("homeAway", ""),
                     "linescores": c.get("linescores") or c.get("lineScores") or [],
                 })
-            except (ValueError, TypeError):
+            except (KeyError, ValueError, TypeError):
                 valid = False
                 break
         if not valid:
@@ -2279,11 +2302,24 @@ def is_mlb_first_five_pick(pick: dict[str, Any], pick_text: str) -> bool:
     return bool(re.search(r"\bf5\b|first\s*five", lower))
 
 
+def _football_event_id(pick: dict[str, Any]) -> str:
+    sport = str(pick.get("sport")).upper()
+    if sport not in {"CFB", "NFL"}:
+        return ""
+    event = pick.get("espn_event_id")
+    if sport == "CFB":
+        event = event or pick.get("event_id") or pick.get("game_id")
+    return str(event) if str(event).isdigit() else ""
+
+
 def find_game_for_pick(
     games: list[dict[str, Any]],
     pick_text: str,
     pick: dict[str, Any] | None = None,
 ) -> dict[str, Any] | None:
+    event = _football_event_id(pick or {})
+    if event:
+        return next((g for g in games if str(g.get("eventId")) == event), None)
     matchup = pick_matchup_from_fields(pick) or parse_matchup(pick_text)
     if matchup:
         team_a, team_b = matchup
@@ -3077,13 +3113,24 @@ def auto_grade(picks: list[dict[str, Any]], existing: dict[str, str], year: int)
         if key not in board_cache:
             board_cache[key] = fetch_scoreboard(sport, league, d)
         board = board_cache[key]
-        if not board:
-            continue
-        games = get_games(board, completed_only=True)
-
+        games = get_games(board or {}, completed_only=True)
+        listed = {str(e.get("id")) for e in (board or {}).get("events", [])}
+        today = datetime.now(ZoneInfo("America/New_York")).strftime("%Y%m%d")
         for pick in batch:
             attempted += 1
             game = find_game_for_pick(games, str(pick.get("pick", "")), pick)
+            # Large CFB boards can omit final games. Fetch each missing event
+            # once, never substitute a similar team name or an unfinished score.
+            event = _football_event_id(pick)
+            if not game and event and event not in listed and d < today:
+                summary_key = (sport_key, event)
+                if summary_key not in summary_cache:
+                    summary_cache[summary_key] = fetch_event_summary(sport, league, event)
+                header = (summary_cache[summary_key] or {}).get("header") or {}
+                finals = get_games({"events": [header]}, completed_only=True)
+                game = find_game_for_pick(finals, "", pick)
+                if game and game.get("startTime"):
+                    start_times[str(pick["id"])] = game["startTime"]
             if not game and sport_key == "MLB" and parse_player_prop_pick(pick):
                 if d not in mlb_schedule_cache:
                     mlb_schedule_cache[d] = fetch_mlb_schedule(d)
@@ -5142,7 +5189,8 @@ def run_nba_model(date_str: str | None = None, variant: str = "new") -> dict[str
             }
         return result
 
-    if _espn_event_count_for_date("NBA", target_iso) == 0:
+    schedule = []
+    if _espn_event_count_for_date("NBA", target_iso, schedule) == 0:
         result = {
             "ok": True,
             "picks": [],
@@ -5178,6 +5226,15 @@ def run_nba_model(date_str: str | None = None, variant: str = "new") -> dict[str
             return {"ok": False, "error": f"{source_label} runtime failed ({tail})"}
 
         picks = _parse_nba_output(output, source_label=source_label)
+        for pick in picks:
+            pick["date"] = target_iso
+            game = find_game_for_pick(schedule, pick["pick"], pick)
+            if game and game.get("startTime"):
+                pick.update(game_start_time=game["startTime"], espn_event_id=game["eventId"])
+                if game.get("season_type") is not None:
+                    pick["season_type"] = game["season_type"]
+            if " ML (" in pick["pick"]:
+                pick.update(market="h2h", matchup=f"{pick['away_team']} @ {pick['home_team']}")
         if not picks:
             if "No games found for today." in output:
                 result = {

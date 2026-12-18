@@ -348,6 +348,9 @@ def _pending_certified_team_prop_candidate(record: dict[str, Any]) -> tuple[str,
     for key in (
         "date",
         "game_date",
+        "game_start_time",
+        "game_id",
+        "espn_event_id",
         "slate_date",
         "sport",
         "pick",
@@ -569,6 +572,22 @@ def main() -> int:
     print(f"[auto-grade] parlay cards: {parlay_changed} file update(s)")
     profit_desk_changed = rebuild_profit_desk(all_dates=True)
     print(f"[auto-grade] Profit Desk: {profit_desk_changed} file update(s)")
+    from scripts.research_history import grade_missing
+
+    for folder in ("parlay_cards", "profit_desk"):
+        directory = REPO_ROOT / "data" / folder
+        histories = {}
+        for path in directory.glob("20??-??-??.json"):
+            data = _read_json(path)
+            if data and data.get("researchHistory"):
+                histories[path] = data
+        grade_missing(histories.values(), pickgrader_server.auto_grade)
+        latest = (_read_json(directory / "latest.json") or {}).get("date")
+        for path, data in histories.items():
+            if data != _read_json(path):
+                _write_json(path, data)
+                if latest == path.stem:
+                    shutil.copyfile(path, directory / "latest.json")
     print(f"[auto-grade] complete: {total} update(s)")
     return 0
 

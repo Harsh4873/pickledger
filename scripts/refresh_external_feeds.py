@@ -19,7 +19,7 @@ sys.path.insert(0, str(REPO_ROOT))
 import pickgrader_server as server  # noqa: E402
 from scripts.cache_manifest import write_cache_manifest  # noqa: E402
 from scripts.market_odds import apply_market_odds_to_payload  # noqa: E402
-from scripts.merge_external_feed_cache_payload import merge_payload  # noqa: E402
+from scripts.merge_external_feed_cache_payload import EXTERNAL_FEED_MODEL_KEYS, merge_payload  # noqa: E402
 from scripts.pick_calibration import apply_calibration_to_payload  # noqa: E402
 from scripts.scrapers.forebet_scraper import (  # noqa: E402
     run_forebet_cfb,
@@ -610,8 +610,11 @@ def _write_json_cache(date_iso: str, payload: dict[str, Any]) -> dict[str, Any]:
     # two-sided baseline next to their own posted odds. Calibration then runs
     # against those observed prices; it is idempotent because it restarts from
     # each pick's raw probability.
-    apply_market_odds_to_payload(merged)
-    apply_calibration_to_payload(merged)
+    # A feed-only refresh must never reprice an in-house forecast under
+    # its old publication timestamp. Only the model writer can recertify it.
+    feeds = {**merged, "models": {k: v for k, v in merged["models"].items() if k in EXTERNAL_FEED_MODEL_KEYS}}
+    apply_market_odds_to_payload(feeds)
+    apply_calibration_to_payload(feeds)
     merged["publishedAt"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     for target in (MODEL_CACHE_DIR / f"{date_iso}.json", MODEL_CACHE_DIR / "latest.json"):
         with target.open("w", encoding="utf-8") as handle:

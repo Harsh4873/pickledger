@@ -212,7 +212,11 @@ def _bucket_picks(bucket: Any) -> list[dict[str, Any]]:
 
 
 def _visible_team_picks(bucket: Any) -> list[dict[str, Any]]:
-    return [pick for pick in _bucket_picks(bucket) if _pick_text(pick) and _decision(pick) in TEAM_VISIBLE_DECISIONS]
+    # The public board includes zero-unit forecasts. Keep parlay eligibility
+    # restricted to the original BET/LEAN decision set.
+    return [pick for pick in _bucket_picks(bucket) if _pick_text(pick)
+            and _decision(pick) in TEAM_VISIBLE_DECISIONS | {"PASS"}
+            and not (pick.get("shadow_mode") or bucket.get("shadow_mode"))]
 
 
 def _visible_player_picks(bucket: Any) -> list[dict[str, Any]]:
@@ -800,6 +804,10 @@ def main() -> int:
         for key, bucket in models.items()
         if key in REQUIRED_MODEL_KEYS and isinstance(bucket, dict)
     }
+    team_call_counts = {
+        key: sum(_decision(pick) in TEAM_VISIBLE_DECISIONS for pick in _visible_team_picks(models[key]))
+        for key in team_visible_counts
+    }
     player_counts = {
         key: len(bucket.get("picks") or [])
         for key, bucket in player_models.items()
@@ -824,7 +832,7 @@ def main() -> int:
     ) if profit_latest else 0
     print(
         f"[upcheck] healthy for {today}: "
-        f"teams_raw={team_counts}, teams_visible={team_visible_counts}, "
+        f"teams_raw={team_counts}, teams_visible={team_visible_counts}, team_calls={team_call_counts}, "
         f"player_props_raw={player_counts}, player_props_visible={player_visible_counts}, "
         f"parlay_cards={parlay_count}, parlay_3_leg={parlay_three_leg_count}, "
         f"profit_candidates={profit_count}, profit_qualified={profit_qualified}, "

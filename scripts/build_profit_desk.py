@@ -46,6 +46,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from scripts import research_history
 from scripts.model_stake_policy import _approved, load_approvals
 
 
@@ -1847,8 +1848,7 @@ def _shortlist_exclusion(context: RecordContext, sport: str) -> str | None:
         and not source_key.startswith("nba_playoffs")
         and season_type not in _NBA_VERIFIED_SEASON_TYPES
     ):
-        # The regular-season NBA model has no preseason coverage, and its rows
-        # do not stamp a season type, so an unmarked NBA row is not trusted.
+        # Require a verified regular or postseason schedule marker.
         return "nba_preseason_or_unverified_season"
     return None
 
@@ -2804,9 +2804,12 @@ def _sync_artifact_results(
             if isinstance(row, dict)
         ]
         results, closings = _grade_sync_maps(model_dir, player_dir, path.stem)
-        if not results and not closings:
-            continue
         updated = False
+        if payload.get("researchHistory"):
+            updated = research_history.settle(payload, _read_json(model_dir / path.name),
+                                               _read_json(player_dir / path.name))
+        if not results and not closings and not updated:
+            continue
         for row in rows:
             key = (_text(row.get("sourceKey")), _text(row.get("marketIdentity")))
             result = results.get(key)
@@ -2959,6 +2962,7 @@ def rebuild_profit_desk(
         payload["summary"]["liveRecordToDate"] = _cumulative_live_record(
             prior_live_rows + list(payload["portfolio"]["live"]), target
         )
+        research_history.capture(payload, _read_json(destination / f"{target}.json"))
         if _write_json_if_changed(destination / f"{target}.json", payload):
             changed += 1
         print(

@@ -21,6 +21,8 @@ def stamp_prediction_versions(payload, root=ROOT):
         paths = list(directory.rglob("*.py")) + list((directory / "artifacts").rglob("*"))
         paths += [root / "pickgrader_server.py", root / "scripts/pick_calibration.py", root / "scripts/mlb_team_consensus.py",
                   root / "data/calibration/active.json"]
+        if key == "nba":
+            paths.append(root / "scripts/nba_linked_margin.py")
         digest = hashlib.sha256()
         for path in sorted(p for p in paths if p.is_file()):
             digest.update(str(path.relative_to(root)).encode())

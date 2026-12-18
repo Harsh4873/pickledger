@@ -762,12 +762,14 @@ def test_four_model_consensus_clears_70_percent_on_validation_and_later_holdout(
     )
     assert metadata["active"] is True
     assert metadata["target_accuracy"] == 0.70
-    assert metadata["history_years"] == {"MLB": 5, "WNBA": 3, "NFL": 3, "CFB": 3}
+    assert metadata["history_years"] == {"MLB": 5, "WNBA": 3, "NFL": 3, "CFB": 3, "NBA": 3}
+    assert set(metadata["history_years_by_market"]["NBA"].values()) == {3}
+    assert metadata["sports"]["NBA"]["active"] is True
     assert set(metadata["history_years_by_market"]["MLB"].values()) == {5}
     assert set(metadata["history_years_by_market"]["WNBA"].values()) == {3}
     assert metadata["sports"]["MLB"]["active"] is True
     assert any(metadata["sports"][sport]["active"] is True for sport in ("MLB", "WNBA"))
-    for sport in ("MLB", "WNBA"):
+    for sport in ("MLB", "WNBA", "NBA"):
         sport_metadata = metadata["sports"][sport]
         if sport_metadata["active"] is not True:
             assert not sport_metadata["policies"]

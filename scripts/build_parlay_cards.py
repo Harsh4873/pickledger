@@ -1289,6 +1289,7 @@ def rebuild_parlay_cards(*, date_iso: str | None = None, all_dates: bool = False
     # scripts package resolves the same way it does under pytest.
     if str(REPO_ROOT) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT))
+    from scripts import research_history
     from scripts.build_track_cards import (
         TRACK_RESEARCH_CUTOVER_DATE,
         build_track_research,
@@ -1332,6 +1333,8 @@ def rebuild_parlay_cards(*, date_iso: str | None = None, all_dates: bool = False
                 )
             )
         path = PARLAY_CARDS_DIR / f"{target}.json"
+        research_history.capture(payload, _read_json(path))
+        research_history.settle(payload, team_payload, prop_payload)
         if _write_json_if_changed(path, payload):
             changed += 1
         print(

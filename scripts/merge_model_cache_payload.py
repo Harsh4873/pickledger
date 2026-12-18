@@ -493,11 +493,50 @@ def _merged_models(current: dict[str, Any], generated: dict[str, Any]) -> dict[s
     return merged
 
 
+def _nba_winner_key(pick: dict[str, Any]) -> tuple[str, ...] | None:
+    # Both inputs are scoped to the same daily file. Older NBA output
+    # omitted date, matchup, market and event id until after the first merge.
+    if (pick.get("source") == "NBA New" and " ML (" in str(pick.get("pick"))
+            and pick.get("home_team") and pick.get("away_team")):
+        return ("nba", "h2h", str(pick["home_team"]).casefold(), str(pick["away_team"]).casefold())
+    return None
+
+
+def dedupe_nba_winners(bucket: dict[str, Any]) -> int:
+    rows = bucket.get("picks") or []
+    chosen = {}
+    settled = {_nba_winner_key(row) for row in rows if isinstance(row, dict) and _settled_result(row)}
+    for index, row in enumerate(rows):
+        key = _nba_winner_key(row) if isinstance(row, dict) else None
+        if key:
+            # Keep opposing settled calls in legacy files. A reconstruction
+            # must never drop a recorded loss simply because the side changed.
+            if key in settled:
+                if not _settled_result(row):
+                    continue
+                key = (*key, str(row.get("team")))
+            rank = (_settled_result(row), bool(row.get("game_start_time")),
+                    str((row.get("certification_timing") or {}).get("published_at") or ""), -index)
+            if key not in chosen or rank > chosen[key][0]:
+                chosen[key] = rank, index
+    keep = {index for _, index in chosen.values()}
+    before = len(rows)
+    rows[:] = [row for i, row in enumerate(rows)
+               if i in keep or not isinstance(row, dict) or not _nba_winner_key(row)]
+    return before - len(rows)
+
+
 def _pick_key(pick: dict[str, Any]) -> tuple[str, ...]:
+    winner = _nba_winner_key(pick)
+    if winner:
+        return (*winner, str(pick.get("team") or pick.get("pick")).casefold())
     return _team_pick_key(pick, "")
 
 
 def _replacement_key(pick: dict[str, Any]) -> tuple[str, ...]:
+    winner = _nba_winner_key(pick)
+    if winner:
+        return winner
     event = str(pick.get("espn_event_id") or pick.get("event_id") or pick.get("game_id") or "").strip()
     matchup = f"event:{event}" if event else str(pick.get("matchup") or pick.get("game") or "").strip().lower()
     market = str(pick.get("market") or pick.get("market_type") or "").strip().lower()
@@ -560,10 +599,18 @@ def _preserve_pick_metadata(current_bucket: Any, generated_bucket: Any) -> Any:
         if isinstance(pick, dict) and all(_replacement_key(pick))
     }
     merged = dict(generated_bucket)
-    merged["picks"] = [
-        {**pick, **metadata.get(_pick_key(pick), {})} if isinstance(pick, dict) else pick
-        for pick in generated_picks
-    ]
+    merged["picks"] = []
+    for pick in generated_picks:
+        if not isinstance(pick, dict):
+            merged["picks"].append(pick)
+            continue
+        prior = metadata.get(_pick_key(pick), {})
+        # The push retry merges a second time after pricing. Keep an observed
+        # pair, its timestamp and the probability calculated from it together.
+        if pick.get("market_odds_captured_at"):
+            prior = {k: v for k, v in prior.items()
+                     if k == "result" or (k in PICK_METADATA_FIELDS and not pick.get(k))}
+        merged["picks"].append({**pick, **prior})
     merged["picks"].extend(
         pick for pick in current_picks
         if isinstance(pick, dict)
@@ -585,6 +632,9 @@ def merge_payload(generated: dict[str, Any], cache_dir: Path) -> dict[str, Any]:
         if key in generated:
             merged[key] = generated[key]
     merged["models"] = _merged_models(current, generated)
+    nba = merged["models"].get("nba")
+    if isinstance(nba, dict):
+        dedupe_nba_winners(nba)
     replaced_legacy_keys = _legacy_feed_keys_with_split(current)
     for key in replaced_legacy_keys:
         merged.pop(key, None)

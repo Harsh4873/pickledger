@@ -136,6 +136,7 @@ def _row_base(
         "league": "NFL",
         "date": date_iso,
         "game_id": str(game.get("game_id") or ""),
+        "espn_event_id": str(game.get("espn") or ""),
         "game": matchup,
         "matchup": matchup,
         "home_team": home,

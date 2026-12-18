@@ -6416,3 +6416,14 @@ body.mobile-app-mode :is(.leaderboard, .sport-board, .profit-candidate-grid, .pr
 body.mobile-app-mode .profit-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 body.mobile-app-mode .profit-view-tabs { display: flex; overflow-x: auto; scrollbar-width: none; }
 body.mobile-app-mode :is(.profit-decision, .daily-hero-row) { flex-direction: column; align-items: stretch; }
+
+.home-research-history { margin-top: 14px; font-size: 13px; line-height: 1.55; }
+.home-research-history summary { cursor: pointer; font-weight: 700; padding-block: 8px; }
+.home-research-history ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+.home-research-history li { border-top: 1px solid var(--border); padding-top: 10px; overflow-wrap: anywhere; }

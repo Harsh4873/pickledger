@@ -458,7 +458,10 @@ def fetch_market_odds_for_date(
 
 
 def _pick_team_names(pick: Mapping[str, Any]) -> tuple[str, str]:
-    return _norm(pick.get("away_team")), _norm(pick.get("home_team"))
+    def name(value):
+        token = _norm(value)
+        return "lar" if pick.get("sport") == "NFL" and token == "la" else token
+    return name(pick.get("away_team")), name(pick.get("home_team"))
 
 
 def _names_match(pick_name: str, event_names: set[str]) -> bool:
@@ -519,6 +522,8 @@ def _match_game(pick: Mapping[str, Any], games: list[dict[str, Any]]) -> dict[st
 
 def _selected_side(pick: Mapping[str, Any], game: dict[str, Any]) -> str:
     selected = _norm(pick.get("team") or pick.get("side") or pick.get("selection"))
+    if pick.get("sport") == "NFL" and selected == "la":
+        selected = "lar"
     if selected in {"draw", "tie"}:
         return "draw"
     if not selected:
@@ -858,7 +863,7 @@ def apply_market_odds_to_payload(
             games = book.get(sport) or []
             if not games:
                 continue
-            if str(bucket_key) == "nfl":
+            if str(bucket_key) in {"nfl", "nba"}:
                 start = _parse_start(pick.get("game_start_time") or pick.get("start_time"))
                 captured_dt = _parse_start(captured_at)
                 if start is not None and captured_dt is not None and start <= captured_dt:
@@ -867,6 +872,8 @@ def apply_market_odds_to_payload(
             game = _match_game(pick, games)
             if game is None:
                 continue
+            if bucket_key == "nba" and not pick.get("game_start_time") and game.get("startTime"):
+                pick.update(game_start_time=game["startTime"], espn_event_id=game.get("eventId"))
             was_assumed = _looks_assumed(pick)
             if _attach_pick(pick, game, bucket_key=str(bucket_key), captured_at=captured_at):
                 attached += 1

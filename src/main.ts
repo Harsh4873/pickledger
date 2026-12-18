@@ -355,9 +355,29 @@ function formatPlayerMeasure(value: unknown, percent = false): string {
 }
 
 function pickExpandableDetails(pick: Pick): { reason: string; factors: string[] } {
+  const factors = detailValues(pick.key_factors);
+  const probability = pickProbability(pick);
+  const isSpread = pick.sport === 'NFL' && pick.market === 'spread';
+  if (isSpread && typeof pick.model_margin_residual === 'number') {
+    factors.push(`Projected cover margin ${Math.abs(pick.model_margin_residual).toFixed(1)} points`);
+  }
+  if (pick.sport === 'NBA' && typeof pick.margin_probability === 'number') {
+    factors.push(`Margin alone ${formatProbabilityValue(pick.margin_probability)}`);
+    if (typeof pick.predicted_spread === 'number') factors.push(`Projected win margin ${pick.predicted_spread.toFixed(1)} points`);
+  }
+  if ((isSpread || typeof pick.margin_probability === 'number') && probability != null) {
+    const fair = pick.market_no_vig_selected_probability ?? pick.market_probability;
+    if (typeof fair === 'number') factors.push(`Market without vig ${formatProbabilityValue(fair)}`);
+    if (pick.price_verified && pick.odds && Math.abs(pick.odds) >= 100) {
+      const required = pick.odds > 0 ? 100 / (pick.odds + 100) : pick.odds / (pick.odds - 100);
+      const difference = 100 * (probability - required);
+      factors.push(`Break-even ${formatProbabilityValue(required)}`,
+        `${difference > 0 ? '+' : ''}${difference.toFixed(1)} percentage points vs price`);
+    }
+  }
   return {
     reason: detailValues(pick.reason ?? pick.rationale)[0] || '',
-    factors: detailValues(pick.key_factors),
+    factors,
   };
 }
 
@@ -1015,7 +1035,7 @@ function homeDecisionSectionMeta(decision: string, count: number, itemLabel: str
   return `${count} ${itemLabel}`;
 }
 
-let passBoardOpen = false;
+let passBoardOpen = true;
 
 function renderDecisionBoardHtml(picks: Pick[], itemLabel: string): string {
   const tiers: Array<'BET' | 'LEAN' | 'PASS'> = homeDecisionFilter === 'ALL'
@@ -1026,14 +1046,14 @@ function renderDecisionBoardHtml(picks: Pick[], itemLabel: string): string {
   return tiers.map(decision => {
     const sectionPicks = picks.filter(pick => dailyDecision(pick) === decision);
     if (!sectionPicks.length) return '';
-    // Passes fold away below real bets; a pass-only slate stays open.
+    // Keep research forecasts visible even on a mixed slate.
     if (decision === 'PASS' && tiers.length > 1) {
       const held = sectionPicks.filter(pick => originalCallDecision(pick)).length;
       return `<details class="home-decision-board home-decision-pass home-pass-fold" data-home-decision="PASS"${passBoardOpen ? ' open' : ''}>
       <summary class="home-decision-head">
         <div>
-          <div class="home-decision-kicker">SKIPPED</div>
-          <div class="home-decision-title">${sectionPicks.length} picks we're not betting</div>
+          <div class="home-decision-kicker">FORECASTS · 0U</div>
+          <div class="home-decision-title">${sectionPicks.length} model predictions</div>
           <div class="home-decision-meta">${held ? `${held} were bets from their source · ` : ''}tap to ${passBoardOpen ? 'hide' : 'show'}</div>
         </div>
         <div class="home-decision-count">${sectionPicks.length}</div>
@@ -1044,8 +1064,8 @@ function renderDecisionBoardHtml(picks: Pick[], itemLabel: string): string {
     return `<section class="home-decision-board home-decision-${decision.toLowerCase()}" data-home-decision="${decision}">
       <div class="home-decision-head">
         <div>
-          <div class="home-decision-kicker">${decision === 'BET' ? 'BETTING' : decision === 'LEAN' ? 'SMALLER PLAYS' : 'SKIPPED'}</div>
-          <div class="home-decision-title">${decision === 'BET' ? 'Bets' : decision === 'LEAN' ? 'Leans' : 'Passes'}</div>
+          <div class="home-decision-kicker">${decision === 'BET' ? 'BETTING' : decision === 'LEAN' ? 'SMALLER PLAYS' : 'FORECASTS · 0U'}</div>
+          <div class="home-decision-title">${decision === 'BET' ? 'Bets' : decision === 'LEAN' ? 'Leans' : 'Model predictions'}</div>
           <div class="home-decision-meta">${escapeHtml(homeDecisionSectionMeta(decision, sectionPicks.length, itemLabel))}</div>
         </div>
         <div class="home-decision-count">${sectionPicks.length}</div>
@@ -1957,6 +1977,9 @@ function quarterKellyLabel(pick: Pick): string {
 function renderPickRow(pick: Pick): string {
   const decision = String(pick.decision || '').trim().toUpperCase();
   const isPlayer = activePickMode === 'player';
+  const probability = pickProbability(pick);
+  const forecast = isPlayer || probability == null ? '' :
+    `${formatProbabilityValue(probability)} ${pick.market === 'spread' ? 'to cover' : 'forecast'}`;
   const details = pickExpandableDetails(pick);
   const hasResearch = Boolean(details.reason || details.factors.length);
   const expanded = hasResearch && expandedResearchPickKeys.has(pick.id);
@@ -1970,7 +1993,7 @@ function renderPickRow(pick: Pick): string {
       : ' data-home-pick-text role="button" tabindex="0" aria-expanded="false"';
   return `<div class="home-feed-row result-${pick.result}${isPlayer ? ' player-row' : ''}${hasResearch ? ' is-expandable' : ''}${expanded ? ' expanded' : ''}"${researchAttrs}>
     ${isPlayer ? '' : `<span class="home-feed-row-sport">${escapeHtml(pick.sport)}</span>`}
-    <div class="home-feed-row-body">${pickWhoHtml(pick)}<div class="home-feed-row-source">${escapeHtml(sourceName(pick))}</div><div class="home-feed-row-pick"${pickTextAttrs} title="${escapeHtml(pick.pick)}">${escapeHtml(pickSelectionText(pick))}</div><div class="home-feed-row-meta">${escapeHtml([formatOdds(pick), decision === 'PASS' || !(Number(pick.units) > 0) ? '' : `${pick.units}u`, quarterKellyLabel(pick), formatStart(pick.start_time)].filter(Boolean).join(' · '))}</div>${heldCallHtml(pick)}${researchDetailsHtml(pick, expanded)}</div>
+    <div class="home-feed-row-body">${pickWhoHtml(pick)}<div class="home-feed-row-source">${escapeHtml(sourceName(pick))}</div><div class="home-feed-row-pick"${pickTextAttrs} title="${escapeHtml(pick.pick)}">${escapeHtml(pickSelectionText(pick))}</div><div class="home-feed-row-meta">${escapeHtml([forecast, formatOdds(pick), decision === 'PASS' || !(Number(pick.units) > 0) ? '' : `${pick.units}u`, quarterKellyLabel(pick), formatStart(pick.start_time)].filter(Boolean).join(' · '))}</div>${heldCallHtml(pick)}${researchDetailsHtml(pick, expanded)}</div>
     <div class="home-feed-row-pl ${pick.pl > 0 ? 'positive' : pick.pl < 0 ? 'negative' : 'neutral'}">${isUnsupportedPendingPick(pick) || (pick.result !== 'pending' && pick.price_verified !== true) ? 'No price' : pick.result === 'pending' ? decision === 'PASS' || !(Number(pick.units) > 0) ? 'No stake' : `${pick.units}u` : signedUnits(pick.pl)}</div>
     <div class="home-feed-row-control">${pickResultBadge(pick)}</div>
   </div>`;
@@ -4162,6 +4185,31 @@ function trackResearchSection(block: TrackResearchBlock, shapeId: TrackResearchS
   return dailySection(label, subtitle, trackShapeBody(shapeId, items, label, audience), `${items.length}`);
 }
 
+function homeResearchHistory(): string {
+  const published = [
+    ...(getParlayCardsPayload(selectedDate)?.researchHistory ?? []),
+    ...(getProfitDeskPayload(selectedDate)?.researchHistory ?? []),
+  ].sort((a, b) => a.publishedAt.localeCompare(b.publishedAt));
+  if (!published.length) return '';
+  const rows = published.map(entry => {
+    const item = entry.selection;
+    const parlay = 'legs' in item;
+    const legs = parlay ? item.legs : [item];
+    const label = parlay ? 'Multiplier parlay' : entry.kind === 'props' ? 'Player prop' : 'Picks worth a look';
+    const price = parlay ? ` · ${item.combinedDecimalOdds}× estimate` : '';
+    const picks = legs.map((leg, i) => {
+      const grade = parlay ? ` · ${entry.legResults[i]}` : '';
+      return `<div>${escapeHtml(leg.pick || '')} · ${escapeHtml(formatAmericanOddsValue(leg.oddsAmerican))}${escapeHtml(grade)}</div>`;
+    }).join('');
+    return `<li><strong>${escapeHtml(entry.result.toUpperCase())} · ${label}</strong>${escapeHtml(price)}
+      <span class="sim-card-meta"> · ${escapeHtml(formatStart(entry.publishedAt))}</span>${picks}</li>`;
+  });
+  return `<details class="home-research-history"${selectedDate < centralDateKey() ? ' open' : ''}>
+    <summary>Pregame history · ${rows.length} picks and cards · 0u</summary>
+    <p class="sim-card-meta">First posted price per pick or combination. Cards can share legs.</p>
+    <ul>${rows.join('')}</ul></details>`;
+}
+
 function renderHomeProfitDesk(): void {
   const section = document.getElementById('home-profit-desk');
   if (!section) return;
@@ -4171,6 +4219,7 @@ function renderHomeProfitDesk(): void {
   const multiplier = block?.shapes?.multiplier_parlay;
   const payload = getProfitDeskPayload(selectedDate);
   const rows = profitDeskResearchRows(payload);
+  const history = homeResearchHistory();
   const parlay = block && Array.isArray(multiplier) && multiplier.length
     ? trackResearchSection(block, 'multiplier_parlay')
     : '';
@@ -4190,7 +4239,7 @@ function renderHomeProfitDesk(): void {
       </div>
     </div>
     ${parlay || picks ? `<div class="home-profit-grid">${parlay}${picks}</div>` : ''}
-    ${empty ? `<p class="sim-card-meta">${empty}</p>` : ''}`;
+    ${empty && !history ? `<p class="sim-card-meta">${empty}</p>` : ''}${history}`;
 }
 
 function trackResearchHtml(payload: ParlayCardsPayload | null): string {

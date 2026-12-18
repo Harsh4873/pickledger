@@ -49,7 +49,7 @@ NBA_MAX_PRICE_GAP = 0.12
 NBA_LEAN_EDGE = 0.0
 NBA_BET_EDGE = 0.03
 NBA_MAX_UNITS = 1.0
-LINK_VERSION = "nba-shared-margin-v1"
+LINK_VERSION = "nba-shared-margin-v2"
 
 # Simulator writes ESPN abbreviations; NBA New writes team nicknames.
 NBA_ABBREVIATIONS = {
@@ -190,6 +190,7 @@ def _select_side_prices(pick: dict[str, Any]) -> None:
     for field in ("selected_odds", "opposite_odds", "market_no_vig_selected_probability", "market_implied_probability"):
         pick.pop(field, None)
     if home_odds is None or away_odds is None:
+        pick.update(odds=None, market_priced=False)
         return
     is_home = _norm(pick.get("team")) == _norm(pick.get("home_team"))
     selected, opposite = (home_odds, away_odds) if is_home else (away_odds, home_odds)
@@ -248,6 +249,7 @@ def link_nba_winner_to_margin(
             pick=f"{team} ML ({matchup})",
             matchup=pick.get("matchup") or matchup,
             predicted_spread=round(team_margin, 2),
+            margin_probability=round(probability, 4),
             probability=round(probability, 4),
             prob=round(probability, 4),
             shared_margin={
@@ -313,7 +315,7 @@ def price_check_nba_winner(payload: dict[str, Any], *, now: datetime | None = No
         if not isinstance(pick.get("shared_margin"), dict):
             continue
         summary["checked"] += 1
-        probability = _number(pick.get("probability"))
+        probability = _number(pick.get("margin_probability", pick.get("probability")))
         selected = _american(pick.get("selected_odds"))
         opposite = _american(pick.get("opposite_odds"))
         decision, units, reason, blended, edge = "PASS", 0.0, "", None, None
@@ -322,10 +324,14 @@ def price_check_nba_winner(payload: dict[str, Any], *, now: datetime | None = No
             summary["no_price"] += 1
         else:
             fair = break_even(selected) / (break_even(selected) + break_even(opposite))
-            blended = blended_probability(probability, fair)
+            blended = round(blended_probability(probability, fair), 4)
+            # Keep the linked side. A disagreement on the winning side is
+            # a toss-up forecast, never an edge at the underdog price.
             edge = blended - break_even(selected)
             if pick["shared_margin"].get("models_split_on_winner"):
                 reason = "price_check:models_split_on_winner"
+            elif blended <= 0.5:
+                reason = "price_check:market_opposes_winner"
             elif abs(probability - fair) > NBA_MAX_PRICE_GAP:
                 reason = "price_check:model_too_far_from_price"
             elif edge >= NBA_BET_EDGE:
@@ -337,6 +343,17 @@ def price_check_nba_winner(payload: dict[str, Any], *, now: datetime | None = No
             if decision != "PASS":
                 # The stake policy sets the final size later; this is the model's own ask.
                 units = NBA_MAX_UNITS if decision == "BET" else NBA_MAX_UNITS / 2
+        # Publish the estimate used at the price check. The original model,
+        # margin forecast and two-sided baseline remain independently auditable.
+        if probability is not None:
+            forecast = probability if blended is None else max(0.5, blended)
+            if pick["shared_margin"].get("models_split_on_winner"):
+                forecast = 0.5
+            pick.pop("calibration", None)
+            pick.update(probability=forecast, prob=forecast, raw_probability=probability,
+                        calibrated_probability=forecast, calibration_excluded=True,
+                        probability_source="linked_margin" if blended is None else LINK_VERSION,
+                        edge=None if blended is None else round((forecast - break_even(selected)) * 100, 2))
         pick.update(
             decision=decision,
             units=units if decision != "PASS" else 0,

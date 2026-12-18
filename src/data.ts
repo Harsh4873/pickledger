@@ -246,7 +246,16 @@ export interface TrackResearchBlock {
   shapes?: Partial<Record<TrackResearchShapeId, Array<TrackResearchCard | TrackResearchLeg>>>;
 }
 
+interface ResearchPublication<T> {
+  kind: 'shortlist' | 'props' | 'multiplier';
+  publishedAt: string;
+  selection: T;
+  result: PickResult;
+  legResults: PickResult[];
+}
+
 export interface ParlayCardsPayload {
+  researchHistory?: ResearchPublication<TrackResearchCard>[];
   date: string;
   generatedAt?: string;
   engineVersion?: string;
@@ -494,6 +503,7 @@ export interface ProfitDeskResearchShortlist {
 }
 
 export interface ProfitDeskPayload {
+  researchHistory?: ResearchPublication<ProfitDeskResearchRow>[];
   schemaVersion?: string | number;
   date: string;
   generatedAt?: string;

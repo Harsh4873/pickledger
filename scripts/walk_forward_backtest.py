@@ -56,6 +56,10 @@ class Forecast:
     book: float
     odds: float
     outcome: str
+    side: str = ""
+    line: float | None = None
+    margin_probability: float | None = None
+    price_call: bool = False
 
     @property
     def day(self):
@@ -120,7 +124,10 @@ def prepare(record):
         return None, "missing_complete_market"
     return Forecast(record["id"], source, market, version, str(event), published, start,
                     native, book, odds,
-                    str(record.get("result") or "pending").lower()), None
+                    str(record.get("result") or "pending").lower(),
+                    str(snapshot.get("side") or ""), number(price.get("line")),
+                    number(snapshot.get("margin_probability")),
+                    record.get("decision") in {"BET", "LEAN"}), None
 
 
 def first_forecasts(records):
@@ -246,6 +253,39 @@ def summarize(tested):
             "native_picks": pick_record(tested, True), "challenger_picks": pick_record(tested, False)}
 
 
+def fixed_rule_report(forecasts):
+    """Measure all first forecasts without imposing a fitting warmup or a staking gate."""
+    start = "2026-12-19"
+    report = {"first_publication_day_utc": start,
+              "method": "First verified quotes including PASS. One hypothetical unit per qualifying price. "
+                        "Pushes excluded from Brier. Subgroups overlap. No live stakes."}
+    for model, market in (("nfl", "spread"), ("nba", "h2h")):
+        eligible = [r for r in forecasts if (r.source, r.market) == (model, market) and r.day >= start]
+        settled = [r for r in eligible if r.outcome in OUTCOMES]
+        binary = [r for r in settled if r.outcome != "push"]
+        counts = Counter(r.outcome for r in settled)
+        group = {"forecasts": len(eligible), "pending": len(eligible) - len(settled),
+                 "wins": counts["win"], "losses": counts["loss"], "pushes": counts["push"],
+                 "published_brier": binary_score((r.native, int(r.outcome == "win")) for r in binary)["brier"],
+                 "market_brier": binary_score((r.book, int(r.outcome == "win")) for r in binary)["brier"]}
+        if model == "nba":
+            paired = [r for r in binary if r.margin_probability is not None]
+            group["margin_samples"] = len(paired)
+            group["margin_brier"] = binary_score((r.margin_probability, int(r.outcome == "win")) for r in paired)["brier"]
+            group["paired_published_brier"] = binary_score((r.native, int(r.outcome == "win")) for r in paired)["brier"]
+            group["price_calls"] = pick_record([(r, r.native, None, None) for r in settled if r.price_call], True)
+        else:
+            splits = {"all": settled, "home": [r for r in settled if r.side == "home"],
+                      "away": [r for r in settled if r.side == "away"],
+                      "favorite": [r for r in settled if r.line is not None and r.line < 0],
+                      "underdog": [r for r in settled if r.line is not None and r.line > 0]}
+            group["above_break_even"] = {
+                key: pick_record([(r, r.native, None, None) for r in rows], True) for key, rows in splits.items()
+            }
+        report[f"{model}_{market}"] = group
+    return report
+
+
 def build_report(forecasts, clocks, exclusions, today):
     tested, coverage = forward(forecasts, clocks)
     groups = []
@@ -268,6 +308,7 @@ def build_report(forecasts, clocks, exclusions, today):
         coverage_by_model[source] = {"eligible_event_markets": len(eligible), "resolved": resolved,
                                      "warmup": resolved - scored, "tested_including_pushes": scored}
     return {"schema_version": 1, "as_of": today, "method": METHOD, "coverage_by_model": coverage_by_model,
+            "fixed_rules": fixed_rule_report(forecasts),
             "model_keys_in_scope": sorted(SOURCES), "eligible_event_markets": len(forecasts),
             "exclusions": dict(sorted((exclusions + coverage).items())), "groups": groups, "versions": versions}
 
