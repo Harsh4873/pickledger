@@ -506,8 +506,14 @@ def grade_certified_team_prop_snapshots(repo_root: Path = REPO_ROOT, *, model_ke
                 record["start_time"] = start_time
                 changed = True
                 updated_start_times += 1
-            if record.get("game_start_time") != start_time:
+            # Retain the scheduled time that was actually certified. The
+            # scoreboard may move kickoff after a forecast is published.
+            if not record.get("game_start_time"):
                 record["game_start_time"] = start_time
+                changed = True
+            elif (aware_time(record["game_start_time"]) != aware_time(start_time)
+                  and record.get("settlement_start_time") != start_time):
+                record["settlement_start_time"] = start_time
                 changed = True
 
     persisted = write(payload, repo_root=repo_root) if changed else False

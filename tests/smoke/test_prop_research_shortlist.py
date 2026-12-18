@@ -274,12 +274,15 @@ def test_nhl_props_are_labeled_shadow_single_only_capped_and_ranked_last():
     assert desk.build_desk_research_shortlist(DATE, team, None)["rows"] == []
 
 
-def test_nba_without_a_consensus_model_says_so_plainly():
-    from player_props.consensus import evaluate_consensus_pick
+def test_nba_without_a_consensus_model_says_so_plainly(monkeypatch, tmp_path):
+    from player_props import consensus
 
-    result = evaluate_consensus_pick({"sport": "NBA", "stat_key": "points", "line": 20.5})
-    if result["required"]:
-        assert result["reason"] == "no NBA consensus model configured"
+    # Simulate missing files even when CI has the active NBA artifacts.
+    monkeypatch.setattr(consensus, "load_consensus_bundle", lambda: {"metadata": {"active": True}})
+    monkeypatch.setattr(consensus, "MODEL_PATHS", {("NBA", "season"): tmp_path / "missing.joblib"})
+    result = consensus.evaluate_consensus_pick({"sport": "NBA", "stat_key": "points", "line": 20.5})
+    assert result["required"] and not result["qualified"]
+    assert result["reason"] == "no NBA consensus model configured"
     from player_props.variants import _consensus_allows_ml_fallback
 
     # The plain reason must still block the ML fallback, like the old wording.

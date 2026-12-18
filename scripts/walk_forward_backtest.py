@@ -90,6 +90,9 @@ def prepare(record):
     as_of = aware_time(record.get("data_as_of"))
     if not start or not published or not as_of or not as_of <= published < start:
         return None, "invalid_forecast_clock"
+    actual_start = aware_time(record.get("settlement_start_time"))
+    if actual_start and published >= actual_start:
+        return None, "invalid_forecast_clock"
     native = number(record.get("displayed_probability"))
     version = record.get("model_version")
     if native is None or not 0 <= native <= 1 or not version or version == source or not record.get("id"):

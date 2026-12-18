@@ -123,3 +123,18 @@ def test_forward_spread_tracking_includes_pass_and_separates_prices():
     assert group["forecasts"] == 2 and group["losses"] == 1
     assert group["above_break_even"]["away"]["wins"] == 1
     assert group["above_break_even"]["home"]["picks"] == 0
+
+
+def test_grading_keeps_certified_start_when_scoreboard_moves(monkeypatch, tmp_path):
+    from scripts import auto_grade_picks as ag
+    pick = winner(decision="PASS", date="2026-12-19")
+    record = {"id": "nba", "certified_pregame": True, "model_key": "nba",
+              "game_start_time": START, "pregame_snapshot": pick}
+    monkeypatch.setattr(ag, "_team_prop_ledger_storage", lambda: (
+        lambda **kwargs: {"records": [record]}, lambda *args, **kwargs: True))
+    monkeypatch.setattr(grader, "auto_grade", lambda *args: {
+        "graded": {"nba": "loss"}, "startTimes": {"nba": "2026-12-20T01:00Z"}})
+    assert ag.grade_certified_team_prop_snapshots(tmp_path)["graded"] == 1
+    assert record["game_start_time"] == START
+    assert record["settlement_start_time"] == "2026-12-20T01:00Z"
+    assert record["result"] == "loss"
