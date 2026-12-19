@@ -18,6 +18,10 @@ DAILY_WORKFLOW = "daily-refresh.yml"
 CENTRAL = ZoneInfo("America/Chicago")
 REQUIRED = {"mlb_new", "mlb_inning", "mlb_first_five", "wnba", "nba", "nba_playoffs", "nfl", "cfb"}
 ACTIVE = {"queued", "in_progress", "waiting", "pending", "requested"}
+# A refresh finishes in well under an hour. A row that has sat queued or
+# "running" for hours is a stuck Actions run that never got a runner; counting
+# it as active would block every missed-window recovery until it is cancelled.
+STALE_ACTIVE_AFTER = timedelta(hours=3)
 # Match the Daily Refresh coordinator's America/Chicago schedule, including DST.
 SLOTS = (time(6, 30), time(13, 0))
 
@@ -28,6 +32,14 @@ def timestamp(value):
         return parsed if parsed.tzinfo else None
     except ValueError:
         return None
+
+
+def is_active(run, now):
+    """Queued/running counts only while it is recent; undated rows stay active."""
+    if run.get("status") not in ACTIVE:
+        return False
+    created = timestamp(run.get("createdAt"))
+    return created is None or created > now - STALE_ACTIVE_AFTER
 
 
 def latest_slot(now):
@@ -95,7 +107,7 @@ def refresh_decision(payload, runs, now):
     slot = latest_slot(now)
     if slot is None:
         return "idle", "Before the first refresh window"
-    if any(run.get("status") in ACTIVE for run in runs):
+    if any(is_active(run, now) for run in runs):
         return "active", "Model refresh already queued or running"
     models = payload.get("models") if isinstance(payload.get("models"), dict) else {}
     if current_window(payload, now) and not blocking_models(payload, now):
@@ -157,8 +169,8 @@ def main():
     if args.local_clock and not SLOTS[0] <= central.time() < time(19, 0):
         return 0
     if args.remote:
-        runs = json.loads(gh("run", "list", "--repo", REPO, "--workflow", "model-cache-freshness-guard.yml", "--branch", "main", "--limit", "20", "--json", "status"))
-        if any(run.get("status") in ACTIVE for run in runs):
+        runs = json.loads(gh("run", "list", "--repo", REPO, "--workflow", "model-cache-freshness-guard.yml", "--branch", "main", "--limit", "20", "--json", "status,createdAt"))
+        if any(is_active(run, now) for run in runs):
             print("Freshness guard already queued or running")
         elif args.dispatch:
             gh("workflow", "run", "model-cache-freshness-guard.yml", "--repo", REPO, "--ref", "main")

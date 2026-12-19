@@ -46,8 +46,8 @@ jobs:
           read_active_refresh() {
             local payload
             payload="$(gh run list --branch main \
-              --limit 100 --json databaseId,status,workflowName \
-              --jq '[.[] | select(.workflowName == "External Feed Refresh" or .workflowName == "Daily Refresh") | select(.status == "queued" or .status == "in_progress" or .status == "waiting" or .status == "pending" or .status == "requested")]')"
+              --limit 100 --json databaseId,status,workflowName,createdAt \
+              --jq '[.[] | select(.workflowName == "External Feed Refresh" or .workflowName == "Daily Refresh") | select(.status == "queued" or .status == "in_progress" or .status == "waiting" or .status == "pending" or .status == "requested") | select(.createdAt >= (now - 10800 | todate))]')"
             # gh run list is newest-first, so the first active row is the newest active run.
             ACTIVE_RUNS="$(jq -n --argjson runs "$payload" '$runs | length')"
             ACTIVE_RUN_ID="$(jq -n -r --argjson runs "$payload" '$runs[0].databaseId // ""')"
