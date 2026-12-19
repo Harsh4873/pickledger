@@ -20,7 +20,8 @@ def test_dev_checks_sparse_checkouts_keep_required_inputs():
     # avoid a large lazy promisor fetch while retaining the same fixtures.
     assert "filter" not in configs["frontend"]
     assert configs["smoke"]["filter"] == "blob:limit=100m"
-    assert configs["frontend"]["sparse-checkout"].splitlines() == ["src", "tests"]
+    # The bundled Home scorecard is a static frontend dependency.
+    assert configs["frontend"]["sparse-checkout"].splitlines() == ["src", "tests", "data/backtests"]
     assert configs["frontend"].get("sparse-checkout-cone-mode", "true") == "true"
     assert configs["smoke"]["sparse-checkout-cone-mode"] == "false"
     assert configs["smoke"]["sparse-checkout"].splitlines() == [
