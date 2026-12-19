@@ -34,6 +34,43 @@ def test_active_run_prevents_duplicate_dispatch(state):
     assert refresh_decision({}, [{"status": state}], now())[0] == "active"
 
 
+def test_recent_dated_queued_run_still_blocks_dispatch():
+    runs = [{"status": "queued", "createdAt": "2026-09-09T11:30:00Z"}]
+    assert refresh_decision({}, runs, now())[0] == "active"
+
+
+@pytest.mark.parametrize("state", ["queued", "in_progress"])
+def test_stuck_days_old_run_does_not_block_recovery(state):
+    runs = [{"status": state, "event": "workflow_dispatch", "createdAt": "2026-09-01T19:11:54Z"}]
+    assert refresh_decision({}, runs, now())[0] == "dispatch"
+
+
+def test_stuck_guard_run_does_not_block_local_trigger(monkeypatch):
+    from scripts.automation import ensure_model_refresh as guard
+
+    calls = []
+
+    def fake_gh(*args):
+        calls.append(args)
+        if args[:2] == ("run", "list"):
+            return json.dumps([{"status": "queued", "createdAt": "2020-01-01T00:00:00Z"}])
+        return ""
+
+    monkeypatch.setattr(guard, "gh", fake_gh)
+    monkeypatch.setattr("sys.argv", ["guard", "--remote", "--dispatch"])
+    assert guard.main() == 0
+    assert any(call[:2] == ("workflow", "run") for call in calls)
+
+
+def test_workflow_active_run_checks_ignore_stuck_rows():
+    from pathlib import Path
+
+    workflows = Path(__file__).resolve().parents[2] / ".github/workflows"
+    for name in ("model-cache-freshness-guard.yml", "forebet-retry.yml"):
+        text = (workflows / name).read_text()
+        assert "select(.createdAt >= (now - 10800 | todate))" in text, name
+
+
 def test_bounded_recovery_and_next_window_reset():
     runs = [{"status": "completed", "event": "workflow_dispatch", "createdAt": "2026-09-09T11:36:00Z"}] * 3
     assert refresh_decision({}, runs, now())[0] == "exhausted"

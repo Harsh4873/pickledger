@@ -207,8 +207,8 @@ jobs:
             --workflow player-props-refresh.yml \
             --branch main \
             --limit 20 \
-            --json status \
-            --jq '[.[] | select(.status == "queued" or .status == "in_progress" or .status == "waiting" or .status == "pending" or .status == "requested")] | length')"
+            --json status,createdAt \
+            --jq '[.[] | select(.status == "queued" or .status == "in_progress" or .status == "waiting" or .status == "pending" or .status == "requested") | select(.createdAt >= (now - 10800 | todate))] | length')"
           if [ "${ACTIVE_RUNS:-0}" -gt 0 ]; then
             echo "Player-props refresh already queued or running; not dispatching another one."
             exit 0
