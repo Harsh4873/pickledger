@@ -11,6 +11,8 @@ import math
 from datetime import datetime, timezone
 from typing import Any
 
+from scripts.price_clock import observed_quote_timing
+
 try:
     from nhl_core import canonical_abbrev, counting_outcomes, load_ratings, project_game, total_outcomes
     from nhl_data import is_pregame, load_slate
@@ -79,6 +81,11 @@ def _add_shadow(
     published_at: str, start_at: str,
 ) -> None:
     if choice is not None:
+        if choice.get("model_weight") is not None:
+            row["poisson_probability"] = round(choice["prior_probability"], 4)
+            row["poisson_weight"] = choice["model_weight"]
+            if choice["model_weight"] < 1:
+                row["probability_source"] = "nhl_poisson_market_blend"
         row["opposite_odds"] = choice["opposite_odds"]
         row["market_implied_probability"] = round(choice["market_implied_probability"], 4)
         row["market_probability"] = row["market_implied_probability"]
@@ -302,14 +309,24 @@ def generate_nhl_picks(
             })
             continue
         published_markets: list[str] = []
+        # Only the exact pair available before puck drop can update the prior.
+        # Stale or incomplete pairs leave the Poisson probability unchanged.
+        weights = policy.get("side_model_weights") or {}
+        if (odds_source not in {"draftkings", "observed_quote"}
+                or observed_quote_timing({"market_retrieved_at": quote_at},
+                                         published_at=clock_iso, start_at=start)):
+            weights = {}
         home_ml = _american(game.get("home_moneyline"))
         away_ml = _american(game.get("away_moneyline"))
         ml_choice = priced_choice(
             {"home": home_probability, "away": 1.0 - home_probability},
             {"home": home_ml, "away": away_ml},
+            model_weight=weights.get("h2h", 1.0),
         ) if projection["ot_home_win_rate"] is not None else None
         pick_home = ml_choice["side"] == "home" if ml_choice else home_probability >= 0.5
         team = home if pick_home else away
+        if ml_choice:
+            home_probability = ml_choice["probability"] if pick_home else 1.0 - ml_choice["probability"]
         side_probability = home_probability if pick_home else 1.0 - home_probability
         side_odds = home_ml if pick_home else away_ml
         opposite_odds = away_ml if pick_home else home_ml
@@ -356,11 +373,14 @@ def generate_nhl_picks(
             spread_choice = priced_choice(
                 {"home": home_cover, "away": 1.0 - home_cover},
                 {"home": home_spread_odds, "away": away_spread_odds},
+                model_weight=weights.get("spread", 1.0),
             )
             pick_home_spread = spread_choice["side"] == "home" if spread_choice else home_cover >= 0.5
             spread_team = home if pick_home_spread else away
             team_line = home_spread if pick_home_spread else -home_spread
             spread_probability = home_cover if pick_home_spread else 1.0 - home_cover
+            if spread_choice:
+                spread_probability = spread_choice["probability"]
             spread_odds = home_spread_odds if pick_home_spread else away_spread_odds
             if spread_odds is None:
                 skipped["spread"] += 1

@@ -14,8 +14,8 @@ from urllib.request import Request, urlopen
 
 STANDINGS_URL = "https://api-web.nhle.com/v1/standings/now"
 ARTIFACT_PATH = Path(__file__).resolve().parent / "artifacts" / "nhl_ratings.json"
-MODEL_FAMILY = "nhl_poisson_v2"
-SHADOW_CANDIDATE_VERSION = "v1"
+MODEL_FAMILY = "nhl_poisson_v3"
+SHADOW_CANDIDATE_VERSION = "v2"
 
 
 def model_version(prior_season: str) -> str:
@@ -28,10 +28,13 @@ def decision_policy() -> dict:
     return {
         "mode": "research_only",
         "reason": "no_as_of_priced_walk_forward_or_unused_holdout",
+        # Model share of the forecast. The rest comes from the paired pregame
+        # price after removing the margin. See scripts/replay_nhl_sides.py.
+        "side_model_weights": {"h2h": 0.25, "spread": 0.5},
         "shadow_candidate": {
             "version": f"nhl_shadow_ev_{SHADOW_CANDIDATE_VERSION}",
             "markets": ["h2h", "spread", "totals"],
-            "rule": "higher two-way expected value, observed pregame quote, complete price pair",
+            "rule": "most likely winner or cover, higher EV on totals, observed pregame price pair",
             "max_juice": -125,
             "lean_min_expected_value": 0.05,
             "bet_min_expected_value": 0.10,

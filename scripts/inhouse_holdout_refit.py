@@ -44,7 +44,7 @@ SERVING_VERSION = {
     "mls": "mls_dixon_coles_v2.0",
     "nfl": "nfl_v1_epa_elo_market_anchored",
     "cfb": "cfb_v2_market_anchored_totals",
-    "nhl": "nhl_poisson_v2_20252026_shadow_ev_v1",
+    "nhl": "nhl_poisson_v3_20252026_shadow_ev_v2",
     "tennis": "tennis_v1_welo",
     "fifa_world_cup": "fifa_world_cup",
     "ipl": "ipl",

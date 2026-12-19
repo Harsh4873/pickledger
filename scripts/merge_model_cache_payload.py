@@ -608,7 +608,10 @@ def _preserve_pick_metadata(current_bucket: Any, generated_bucket: Any) -> Any:
         # The push retry merges a second time after pricing. Keep an observed
         # pair, its timestamp and the probability calculated from it together.
         if pick.get("market_odds_captured_at") or (
-            pick.get("decision_basis") == "nfl_side_price" and pick.get("market_retrieved_at")
+            pick.get("market_retrieved_at") and (
+                pick.get("decision_basis") == "nfl_side_price"
+                or pick.get("probability_source") == "nhl_poisson_market_blend"
+            )
         ):
             prior = {k: v for k, v in prior.items()
                      if k == "result" or (k in PICK_METADATA_FIELDS and not pick.get(k))}

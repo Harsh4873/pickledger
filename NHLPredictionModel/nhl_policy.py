@@ -17,8 +17,9 @@ def _profit(odds: int) -> float:
 
 def priced_choice(
     probabilities: Mapping[str, float], prices: Mapping[str, int | None], *, push: float = 0.0,
+    model_weight: float | None = None,
 ) -> dict[str, Any] | None:
-    """Choose the higher EV side of a complete two-way observed quote."""
+    """Forecast the likelier side when a weight is supplied. Totals retain EV selection."""
     if len(probabilities) != 2 or set(probabilities) != set(prices):
         return None
     if not math.isfinite(push) or not 0.0 <= push < 1.0:
@@ -37,11 +38,22 @@ def priced_choice(
     vigged_sum = sum(implied.values())
     if not 0.9 <= vigged_sum <= 1.3:
         return None
+    prior = probabilities
+    if model_weight is not None:
+        if push or not 0 <= model_weight <= 1:
+            raise ValueError("Side blending requires no push and a weight in [0, 1]")
+        probabilities = {
+            side: model_weight * prior[side] + (1 - model_weight) * implied[side] / vigged_sum
+            for side in offered
+        }
     values = {
         side: probabilities[side] * _profit(price) - (1.0 - probabilities[side] - push)
         for side, price in offered.items()
     }
-    side = max(values, key=lambda item: (values[item], probabilities[item]))
+    if model_weight is None:
+        side = max(values, key=lambda item: (values[item], probabilities[item]))
+    else:
+        side = max(probabilities, key=lambda item: (probabilities[item], values[item]))
     opposite = next(item for item in offered if item != side)
     fair = implied[side] / vigged_sum
     return {
@@ -49,6 +61,8 @@ def priced_choice(
         "odds": offered[side],
         "opposite_odds": offered[opposite],
         "probability": probabilities[side],
+        "prior_probability": prior[side],
+        "model_weight": model_weight,
         "push_probability": push,
         "market_implied_probability": fair,
         "edge": probabilities[side] / (1.0 - push) - fair,

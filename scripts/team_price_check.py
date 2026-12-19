@@ -177,6 +177,10 @@ def apply_team_price_check(payload: dict[str, Any], *, now: datetime | None = No
                 continue
             if model_key == "nfl" and pick.get("decision_basis") == "nfl_side_price":
                 continue
+            # NHL v3 selected and priced the forecast using this exact pair.
+            # The generic market blend would count the same evidence twice.
+            if model_key == "nhl" and pick.get("probability_source") == "nhl_poisson_market_blend":
+                continue
             stored = pick.get(_STORE)
             if (model_key, _market(pick)) in EXEMPT:
                 # Put back anything an earlier refresh demoted, then leave it alone.

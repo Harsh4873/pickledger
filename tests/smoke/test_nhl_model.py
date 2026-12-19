@@ -27,7 +27,7 @@ def _game(**overrides):
 
 def test_ratings_are_a_full_regular_season_and_contain_no_prices():
     artifact = json.loads((ROOT / "NHLPredictionModel" / "artifacts" / "nhl_ratings.json").read_text(encoding="utf-8"))
-    assert artifact["model_version"] == "nhl_poisson_v2_20252026_shadow_ev_v1"
+    assert artifact["model_version"] == "nhl_poisson_v3_20252026_shadow_ev_v2"
     assert artifact["prior_season"] == "20252026"
     assert artifact["standings_date"] == "2026-04-17"
     assert artifact["game_type_id"] == 2
@@ -139,25 +139,31 @@ def test_priced_regular_season_candidates_are_shadow_only_and_certifiable(tmp_pa
     from scripts.model_stake_policy import _policy_version
     from scripts.team_prop_pregame_ledger import capture_team_prop_pregame_snapshots, load_team_prop_pregame_ledger
 
-    clock = datetime(2026, 10, 10, 18, tzinfo=timezone.utc)
+    clock = datetime(2026, 12, 20, 18, tzinfo=timezone.utc)
     game = _game(
-        season_type="REG", start_time="2026-10-10T23:00:00Z",
-        odds_source="draftkings", market_retrieved_at="2026-10-10T18:00:00Z",
+        season_type="REG", start_time="2026-12-20T23:00:00Z",
+        odds_source="draftkings", market_retrieved_at="2026-12-20T18:00:00Z",
         home_moneyline=-140, away_moneyline=120,
         spread_line=-1.5, home_spread_odds=-110, away_spread_odds=-110,
         total_line=6.5, over_odds=-105, under_odds=-115,
     )
-    result = nhl_model.generate_nhl_picks("2026-10-10", games=[game], now=clock)
+    result = nhl_model.generate_nhl_picks("2026-12-20", games=[game], now=clock)
     rows = {row["market"]: row for row in result["picks"]}
     assert set(rows) == {"h2h", "spread", "totals"}
-    assert rows["h2h"]["side"] == "away"  # price value can favor the model's lower-probability side
+    # The away payout used to override the projected home win.
+    ml = rows["h2h"]
+    assert ml["side"] == "home" and ml["odds"] == -140 and ml["opposite_odds"] == 120
+    assert ml["probability"] == ml["model_home_win_probability"] == result["games"][0]["home_win_probability"]
+    assert ml["probability"] == pytest.approx(0.25 * ml["poisson_probability"] + 0.75 * ml["market_probability"], abs=0.0001)
+    assert ml["expected_value"] < 0 and "shadow_decision" not in ml
+    assert rows["spread"]["poisson_weight"] == 0.5
     assert rows["h2h"]["model_home_win_probability"] > 0.5
     assert rows["spread"]["shadow_decision"] == "BET"
     assert rows["spread"]["shadow_units"] == 0.5
     assert rows["spread"]["source_decision"] == "BET"
     assert rows["spread"]["source_units"] == 0.5
     assert rows["spread"]["staking_policy"] == "awaiting_approved_holdout"
-    assert rows["spread"]["market_retrieved_at"] == "2026-10-10T18:00:00Z"
+    assert rows["spread"]["market_retrieved_at"] == "2026-12-20T18:00:00Z"
     assert rows["spread"]["expected_value"] > 0.1
     assert rows["spread"]["market_implied_probability"] == 0.5
     assert all(row["decision"] == "PASS" and row["units"] == 0 for row in rows.values())
@@ -166,7 +172,7 @@ def test_priced_regular_season_candidates_are_shadow_only_and_certifiable(tmp_pa
 
     rows["spread"]["prediction_model_version"] = "nhl:unrelated-serving-hash"
     assert _policy_version(rows["spread"], result) == result["model_version"]
-    payload = {"date": "2026-10-10", "generatedAt": clock.isoformat(), "models": {"nhl": result}}
+    payload = {"date": "2026-12-20", "generatedAt": clock.isoformat(), "models": {"nhl": result}}
     captured = capture_team_prop_pregame_snapshots(payload, repo_root=tmp_path)
     assert captured["added"] == 3
     records = load_team_prop_pregame_ledger(tmp_path)["records"]
@@ -200,11 +206,14 @@ def test_shadow_rule_needs_a_complete_fresh_quote_and_team_rating():
     )["picks"][0]
     assert stale["decision_reason"] == "research_only:stale_quote"
     assert "shadow_decision" not in stale
+    assert stale["probability"] == stale["poisson_probability"]
+    assert stale["probability_source"] == "prior_season_poisson"
     one_sided = nhl_model.generate_nhl_picks(
         "2026-10-10", games=[{**game, "home_spread_odds": None}], now=clock,
     )["picks"][0]
     assert one_sided["decision_reason"] == "research_only:incomplete_two_sided_quote"
     assert "shadow_decision" not in one_sided
+    assert one_sided["probability"] == stale["probability"]
     unknown = nhl_model.generate_nhl_picks(
         "2026-10-10", games=[{**game, "away_abbrev": "UNKNOWN"}], now=clock,
     )["picks"][0]
@@ -495,7 +504,7 @@ def test_training_maps_next_completed_spring_and_rejects_duplicate_teams():
     } for index in range(32)]
     artifact = train({"standings": rows})
     assert artifact["prior_season"] == "20262027"
-    assert artifact["model_version"] == "nhl_poisson_v2_20262027_shadow_ev_v1"
+    assert artifact["model_version"] == "nhl_poisson_v3_20262027_shadow_ev_v2"
     rows[1]["teamAbbrev"] = rows[0]["teamAbbrev"]
     with pytest.raises(RuntimeError, match="duplicate standings team"):
         train({"standings": rows})
@@ -576,3 +585,64 @@ def test_nhl_generator_promotes_only_the_approved_market(monkeypatch):
     assert rows["spread"]["decision_reason"] == "approved_holdout"
     assert rows["h2h"]["decision"] == rows["totals"]["decision"] == "PASS"
     assert result["coverage"]["staked_rows"] == 1
+
+
+def test_repriced_sides_keep_the_matching_line_and_only_use_the_market_once():
+    from NHLPredictionModel import generate_nhl_picks
+    from scripts.merge_model_cache_payload import _preserve_pick_metadata
+    from scripts.team_price_check import apply_team_price_check
+
+    now = datetime(2026, 12, 20, 18, tzinfo=timezone.utc)
+    game = _game(season_type="REG", start_time="2026-12-20T23:00:00Z",
+                 odds_source="draftkings", market_retrieved_at=now.isoformat(),
+                 home_moneyline=160, away_moneyline=-192,
+                 spread_line=1.5, home_spread_odds=-180, away_spread_odds=150)
+    bucket = generate_nhl_picks("2026-12-20", games=[game], now=now)
+    ml, spread = bucket["picks"]
+    assert ml["side"] == "away" and ml["odds"] == -192 and ml["opposite_odds"] == 160
+    assert ml["poisson_probability"] < 0.5 < ml["probability"]
+    assert ml["probability"] + ml["model_home_win_probability"] == pytest.approx(1)
+    assert spread["side"] == "home" and spread["line"] == 1.5
+    assert spread["odds"] == -180 and spread["opposite_odds"] == 150
+    for pick in (ml, spread):
+        assert pick["probability_source"] == "nhl_poisson_market_blend"
+        assert pick["units"] == 0 and pick["probability"] >= 0.5
+        assert pick["expected_value"] == pytest.approx(pick["probability"] * (1 + 100 / -pick["odds"]) - 1, abs=.0002)
+    old = {**ml, "opposite_odds": 135, "pregame_snapshot": {"odds": -156}}
+    merged = _preserve_pick_metadata({"picks": [old]}, bucket)
+    assert merged["picks"][0]["opposite_odds"] == 160
+    assert merged["picks"][0]["pregame_snapshot"] == {"odds": -156}
+    checked = apply_team_price_check({"models": {"nhl": merged}}, now=now)
+    assert checked["checked"] == 0
+    assert "market_blended_probability" not in merged["picks"][0]
+
+
+def test_nhl_new_version_cannot_inherit_an_earlier_candidate():
+    from scripts.frozen_staking_candidate import candidate_matches, load_freeze
+    from NHLPredictionModel.nhl_train import decision_policy, model_version
+
+    freeze = load_freeze("nhl")
+    previous = json.loads((ROOT / freeze["supersedes"]).read_text())
+    assert previous["candidate_fingerprint"] != freeze["candidate_fingerprint"]
+    assert not candidate_matches({"staking_candidate_fingerprint": previous["candidate_fingerprint"],
+                                  "model_version": previous["fitted_version"]}, "nhl")
+    artifact = json.loads((ROOT / "NHLPredictionModel/artifacts/nhl_ratings.json").read_text())
+    assert freeze["fitted_version"] == model_version(artifact["prior_season"]) == artifact["model_version"]
+    assert artifact["decision_policy"] == decision_policy()
+
+
+def test_side_replay_uses_first_price_even_when_a_later_pick_won():
+    from scripts.replay_nhl_sides import first_prices, replay
+
+    pick = _game(season_type="REG", start_time="2026-12-10T23:00:00Z",
+                 market_retrieved_at="2026-12-10T16:00:00Z", odds_source="draftkings",
+                 side="away", odds=120, opposite_odds=-140, probability=0.45)
+    row = dict(model_key="nhl", market="h2h", game_id="1", financial_eligible=True,
+               certification={"certified": True}, pregame_snapshot=pick, slate_date="2026-12-10",
+               published_at="2026-12-10T16:00:30Z", game_start_time=pick["start_time"], result="loss")
+    later = {**row, "published_at": "2026-12-10T20:00:00Z", "result": "win",
+             "pregame_snapshot": {**pick, "side": "home", "odds": -155, "opposite_odds": 135}}
+    first, = first_prices([later, row])
+    (old, old_won), (new, new_won) = replay(first)
+    assert old["odds"] == 120 and not old_won
+    assert new["odds"] == -140 and new_won

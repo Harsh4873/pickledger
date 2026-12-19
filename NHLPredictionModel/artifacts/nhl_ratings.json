@@ -13,9 +13,13 @@
         "totals"
       ],
       "max_juice": -125,
-      "rule": "higher two-way expected value, observed pregame quote, complete price pair",
+      "rule": "most likely winner or cover, higher EV on totals, observed pregame price pair",
       "validated": false,
-      "version": "nhl_shadow_ev_v1"
+      "version": "nhl_shadow_ev_v2"
+    },
+    "side_model_weights": {
+      "h2h": 0.25,
+      "spread": 0.5
     }
   },
   "game_type_id": 2,
@@ -28,7 +32,7 @@
     "home_ot_decisions": 326,
     "ot_home_win_rate": 0.490798
   },
-  "model_version": "nhl_poisson_v2_20252026_shadow_ev_v1",
+  "model_version": "nhl_poisson_v3_20252026_shadow_ev_v2",
   "prior_season": "20252026",
   "source": "https://api-web.nhle.com/v1/standings/now",
   "standings_date": "2026-04-17",
