@@ -14,8 +14,8 @@ from urllib.request import Request, urlopen
 
 STANDINGS_URL = "https://api-web.nhle.com/v1/standings/now"
 ARTIFACT_PATH = Path(__file__).resolve().parent / "artifacts" / "nhl_ratings.json"
-MODEL_FAMILY = "nhl_poisson_v3"
-SHADOW_CANDIDATE_VERSION = "v2"
+MODEL_FAMILY = "nhl_poisson_v4"
+SHADOW_CANDIDATE_VERSION = "v3"
 
 
 def model_version(prior_season: str) -> str:
@@ -23,14 +23,21 @@ def model_version(prior_season: str) -> str:
     return f"{MODEL_FAMILY}_{prior_season}_shadow_ev_{SHADOW_CANDIDATE_VERSION}"
 
 
-def decision_policy() -> dict:
+def decision_policy(prior_season: str = "20252026") -> dict:
     """Prospective research rule; no priced NHL results have qualified it."""
     return {
         "mode": "research_only",
         "reason": "no_as_of_priced_walk_forward_or_unused_holdout",
         # Model share of the forecast. The rest comes from the paired pregame
         # price after removing the margin. See scripts/replay_nhl_sides.py.
-        "side_model_weights": {"h2h": 0.25, "spread": 0.5},
+        "side_model_weights": {"h2h": 0.25, "spread": 0.25},
+        # Fit from earlier first quotes only, with a day left for settlement.
+        # Reproduce with scripts/replay_nhl_puck_prices.py. Never carry a
+        # previous season's residual into a newly trained season.
+        "puck_calibration": [
+            {"from": "2026-11-01", "through": "2026-10-30", "games": 208, "away_adjustment": 0.00676948},
+            {"from": "2026-12-01", "through": "2026-11-29", "games": 421, "away_adjustment": 0.02103564},
+        ] if prior_season == "20252026" else [],
         "shadow_candidate": {
             "version": f"nhl_shadow_ev_{SHADOW_CANDIDATE_VERSION}",
             "markets": ["h2h", "spread", "totals"],
@@ -150,7 +157,7 @@ def train(payload: dict | None = None) -> dict:
         "standings_date": standings_date,
         "game_type_id": 2,
         "teams_count": len(teams),
-        "decision_policy": decision_policy(),
+        "decision_policy": decision_policy(prior_season),
         "league": {
             "goals_per_game": round(totals["goals_for"] / totals["games"], 6),
             "home_goals_per_game": round(home_gpg, 6),

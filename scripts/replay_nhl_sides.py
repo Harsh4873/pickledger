@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from NHLPredictionModel import generate_nhl_picks
+from NHLPredictionModel.nhl_core import load_ratings
 from scripts.devig import american_implied_probability, two_sided_no_vig
 from scripts.price_clock import aware_time, observed_quote_timing
 
@@ -41,7 +42,11 @@ def first_prices(records):
     return first.values()
 
 
-def replay(row):
+def replay(row, *, ratings=None):
+    if ratings is None:
+        # Keep this historical v3 benchmark stable after the v4 puck refit.
+        ratings = load_ratings()
+        ratings["decision_policy"].update(side_model_weights={"h2h": 0.25, "spread": 0.5}, puck_calibration=[])
     original = row["pregame_snapshot"]
     market = row["market"]
     game = {k: original[k] for k in (
@@ -57,7 +62,7 @@ def replay(row):
     else:
         game.update(spread_line=original["line"] if home else -original["line"],
                     home_spread_odds=home_price, away_spread_odds=away_price)
-    result = generate_nhl_picks(row["slate_date"], games=[game], now=aware_time(row["published_at"]))
+    result = generate_nhl_picks(row["slate_date"], games=[game], ratings=ratings, now=aware_time(row["published_at"]))
     revised, = result["picks"]
     switched = revised["side"] != original["side"]
     if revised["market"] != market or revised["odds"] != pair[int(switched)]:

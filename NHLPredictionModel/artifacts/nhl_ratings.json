@@ -1,6 +1,20 @@
 {
   "decision_policy": {
     "mode": "research_only",
+    "puck_calibration": [
+      {
+        "away_adjustment": 0.00676948,
+        "from": "2026-11-01",
+        "games": 208,
+        "through": "2026-10-30"
+      },
+      {
+        "away_adjustment": 0.02103564,
+        "from": "2026-12-01",
+        "games": 421,
+        "through": "2026-11-29"
+      }
+    ],
     "reason": "no_as_of_priced_walk_forward_or_unused_holdout",
     "shadow_candidate": {
       "bet_min_expected_value": 0.1,
@@ -15,11 +29,11 @@
       "max_juice": -125,
       "rule": "most likely winner or cover, higher EV on totals, observed pregame price pair",
       "validated": false,
-      "version": "nhl_shadow_ev_v2"
+      "version": "nhl_shadow_ev_v3"
     },
     "side_model_weights": {
       "h2h": 0.25,
-      "spread": 0.5
+      "spread": 0.25
     }
   },
   "game_type_id": 2,
@@ -32,7 +46,7 @@
     "home_ot_decisions": 326,
     "ot_home_win_rate": 0.490798
   },
-  "model_version": "nhl_poisson_v3_20252026_shadow_ev_v2",
+  "model_version": "nhl_poisson_v4_20252026_shadow_ev_v3",
   "prior_season": "20252026",
   "source": "https://api-web.nhle.com/v1/standings/now",
   "standings_date": "2026-04-17",

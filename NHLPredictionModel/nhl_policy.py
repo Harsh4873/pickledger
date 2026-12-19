@@ -17,7 +17,7 @@ def _profit(odds: int) -> float:
 
 def priced_choice(
     probabilities: Mapping[str, float], prices: Mapping[str, int | None], *, push: float = 0.0,
-    model_weight: float | None = None,
+    model_weight: float | None = None, away_adjustment: float = 0.0,
 ) -> dict[str, Any] | None:
     """Forecast the likelier side when a weight is supplied. Totals retain EV selection."""
     if len(probabilities) != 2 or set(probabilities) != set(prices):
@@ -46,6 +46,11 @@ def priced_choice(
             side: model_weight * prior[side] + (1 - model_weight) * implied[side] / vigged_sum
             for side in offered
         }
+    if away_adjustment:
+        # A residual expressed in away-cover space has the same sign
+        # whether the away team is laying or receiving the 1.5 goals.
+        away = min(1.0, max(0.0, probabilities["away"] + away_adjustment))
+        probabilities = {"home": 1.0 - away, "away": away}
     values = {
         side: probabilities[side] * _profit(price) - (1.0 - probabilities[side] - push)
         for side, price in offered.items()
@@ -107,3 +112,29 @@ def shadow_candidate(
     if value >= lean_floor:
         return "LEAN", float(rule.get("lean_units") or 0.25), "research_only:shadow_ev_lean"
     return "PASS", 0.0, "research_only:below_shadow_ev_floor"
+
+def puck_price(row: Mapping[str, Any]) -> dict[str, Any] | None:
+    """Compare both sides at the exact quote using the published probability.
+
+    This is a research observation. The original forecast and stake keep
+    their own side, and only one price per matchup can enter the replay.
+    """
+    side = row["side"]
+    probability = row["probability"]
+    other = "away" if side == "home" else "home"
+    if not 0 < probability < 1 or abs(row["line"]) != 1.5:
+        return None
+    prices = []
+    for name, line, odds, p in (
+        (side, row["line"], row["odds"], probability),
+        (other, -row["line"], row["opposite_odds"], round(1 - probability, 4)),
+    ):
+        required = _implied(odds)
+        prices.append({
+            "team": row[f"{name}_team"], "side": name, "line": line, "odds": odds,
+            "probability": p, "break_even": required,
+            "edge_pp": round(100 * (p - required), 6),
+            "expected_value": round(p / required - 1, 8),
+            "above_price": p > required, "units": 0,
+        })
+    return max(prices, key=lambda price: price["expected_value"])

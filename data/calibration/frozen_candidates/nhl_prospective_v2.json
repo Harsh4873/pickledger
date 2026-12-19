@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "model_key": "nhl",
+  "fitted_version": "nhl_poisson_v3_20252026_shadow_ev_v2",
+  "markets": [
+    "h2h",
+    "spread",
+    "totals"
+  ],
+  "variant": "base",
+  "candidate_files": [
+    "NHLPredictionModel/nhl_model.py",
+    "NHLPredictionModel/nhl_core.py",
+    "NHLPredictionModel/nhl_policy.py",
+    "NHLPredictionModel/artifacts/nhl_ratings.json",
+    "scripts/frozen_staking_candidate.py",
+    "NHLPredictionModel/nhl_markets.py",
+    "NHLPredictionModel/nhl_data.py",
+    "NHLPredictionModel/nhl_observed.py"
+  ],
+  "frozen_at": "2026-12-19T05:35:32.526153+00:00",
+  "selection_window": {
+    "through": "2026-12-18",
+    "unused_during_selection": false
+  },
+  "holdout": {
+    "starts_at": "2026-12-19T06:00:00Z",
+    "unused_during_selection": true
+  },
+  "rule_description": "Predict the likelier winner (25% Poisson) or puck line cover (50% Poisson) with the balance from a no-vig price pair. Totals retain higher EV selection. Research requires ratings, fresh two-sided prices and odds of -125 or better. EV >= .10 BET .5u, EV >= .05 LEAN .25u.",
+  "candidate_fingerprint": "8c7c89fc9f6502285674162dccb35481d5df17e33bb15f2d5de602bd56c1c743",
+  "frozen_rule": "nhl_prospective_v2:8c7c89fc9f6502285674162dccb35481d5df17e33bb15f2d5de602bd56c1c743",
+  "supersedes": "data/calibration/frozen_candidates/nhl_prospective_v1.json",
+  "refreeze_reason": "Side selection and probability calibration changed. Earlier results cannot approve the new forecasts."
+}

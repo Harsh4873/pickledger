@@ -18,13 +18,13 @@ try:
     from nhl_data import is_pregame, load_slate
     from nhl_markets import fetch_pregame_quotes
     from nhl_observed import fetch_player_rates, lookup_player_mean, stat_key_from_market, team_observed_mean
-    from nhl_policy import priced_choice, shadow_candidate
+    from nhl_policy import priced_choice, puck_price, shadow_candidate
 except ImportError:
     from .nhl_core import canonical_abbrev, counting_outcomes, load_ratings, project_game, total_outcomes
     from .nhl_data import is_pregame, load_slate
     from .nhl_markets import fetch_pregame_quotes
     from .nhl_observed import fetch_player_rates, lookup_player_mean, stat_key_from_market, team_observed_mean
-    from .nhl_policy import priced_choice, shadow_candidate
+    from .nhl_policy import priced_choice, puck_price, shadow_candidate
 
 
 def _num(value: Any) -> float | None:
@@ -370,10 +370,16 @@ def generate_nhl_picks(
             )
             home_spread_odds = _american(game.get("home_spread_odds"))
             away_spread_odds = _american(game.get("away_spread_odds"))
+            adjustment = 0.0
+            if weights.get("spread") is not None and base["season_type"] == "REG" and projection["evidence_ok"]:
+                for fit in policy.get("puck_calibration", []):
+                    if (fit["through"] < fit["from"] <= min(date_iso, clock_iso[:10])
+                            and date_iso < "2027-07-01"):
+                        adjustment = fit["away_adjustment"]
             spread_choice = priced_choice(
                 {"home": home_cover, "away": 1.0 - home_cover},
                 {"home": home_spread_odds, "away": away_spread_odds},
-                model_weight=weights.get("spread", 1.0),
+                model_weight=weights.get("spread", 1.0), away_adjustment=adjustment,
             )
             pick_home_spread = spread_choice["side"] == "home" if spread_choice else home_cover >= 0.5
             spread_team = home if pick_home_spread else away
@@ -409,6 +415,11 @@ def generate_nhl_picks(
                     evidence_ok=bool(projection["evidence_ok"]), odds_source=odds_source,
                     quote_at=quote_at, published_at=clock_iso, start_at=start,
                 )
+                if (spread_choice and weights.get("spread") is not None
+                        and base["season_type"] == "REG" and projection["evidence_ok"]):
+                    # Keep every new ledger revision bound to its own observed pair.
+                    pick_row.update(away_cover_adjustment=adjustment, market_odds_captured_at=quote_at,
+                                    price_verified=True, puck_line_price=puck_price(pick_row))
                 picks.append(pick_row)
                 published_markets.append("spread")
 

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "model_key": "nhl",
-  "fitted_version": "nhl_poisson_v3_20252026_shadow_ev_v2",
+  "fitted_version": "nhl_poisson_v4_20252026_shadow_ev_v3",
   "markets": [
     "h2h",
     "spread",
@@ -18,18 +18,18 @@
     "NHLPredictionModel/nhl_data.py",
     "NHLPredictionModel/nhl_observed.py"
   ],
-  "frozen_at": "2026-12-19T05:35:32.526153+00:00",
+  "frozen_at": "2026-12-19T20:36:27.170462+00:00",
   "selection_window": {
-    "through": "2026-12-18",
+    "through": "2026-12-19",
     "unused_during_selection": false
   },
   "holdout": {
-    "starts_at": "2026-12-19T06:00:00Z",
+    "starts_at": "2026-12-20T06:00:00Z",
     "unused_during_selection": true
   },
-  "rule_description": "Predict the likelier winner (25% Poisson) or puck line cover (50% Poisson) with the balance from a no-vig price pair. Totals retain higher EV selection. Research requires ratings, fresh two-sided prices and odds of -125 or better. EV >= .10 BET .5u, EV >= .05 LEAN .25u.",
-  "candidate_fingerprint": "8c7c89fc9f6502285674162dccb35481d5df17e33bb15f2d5de602bd56c1c743",
-  "frozen_rule": "nhl_prospective_v2:8c7c89fc9f6502285674162dccb35481d5df17e33bb15f2d5de602bd56c1c743",
-  "supersedes": "data/calibration/frozen_candidates/nhl_prospective_v1.json",
-  "refreeze_reason": "Side selection and probability calibration changed. Earlier results cannot approve the new forecasts."
+  "rule_description": "Predict the likelier winner (25% Poisson) or puck line cover (25% Poisson plus a frozen away residual) with the balance from a no-vig price pair. Totals retain higher EV selection. Research requires ratings, fresh two-sided prices and odds of -125 or better. EV >= .10 BET .5u, EV >= .05 LEAN .25u.",
+  "candidate_fingerprint": "7ee53383ccc59cc72bbe554d1eb4d50f66cbbee269d0bb2134e99ca7849cd76e",
+  "frozen_rule": "nhl_prospective_v3:7ee53383ccc59cc72bbe554d1eb4d50f66cbbee269d0bb2134e99ca7849cd76e",
+  "supersedes": "data/calibration/frozen_candidates/nhl_prospective_v2.json",
+  "refreeze_reason": "The puck line calibration changed. Separate two-sided price observations are research only and cannot qualify for stakes."
 }
