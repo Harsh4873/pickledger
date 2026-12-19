@@ -327,6 +327,7 @@ def test_first_five_markets_price_moneyline_and_labeled_total_pairs():
                 "date": DATE,
                 "sport": "MLB",
                 "pick": "Milwaukee Brewers F5 ML",
+                "line_source": "whole_game_moneyline_proxy",
                 "away_team": "Milwaukee Brewers",
                 "home_team": "Pittsburgh Pirates",
                 "team": "Milwaukee Brewers",
@@ -351,6 +352,7 @@ def test_first_five_markets_price_moneyline_and_labeled_total_pairs():
     summary = market_odds.apply_market_odds_to_payload(payload, book)
     ml_pick, total_pick = payload["models"]["mlb_first_five"]["picks"]
     assert summary["replacedAssumed"] == 2
+    assert ml_pick["line_source"] == "posted_f5_moneyline"
     assert ml_pick["odds"] == -140  # away team id 8 in the fixture
     assert ml_pick["selected_odds"] == -140
     assert ml_pick["opposite_odds"] == 110

@@ -6427,3 +6427,23 @@ body.mobile-app-mode :is(.profit-decision, .daily-hero-row) { flex-direction: co
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
 }
 .home-research-history li { border-top: 1px solid var(--border); padding-top: 10px; overflow-wrap: anywhere; }
+
+/* Home price review opens one sport and market at a time. */
+#home-reviewed-winners:not(:empty) { margin-bottom: 16px; }
+.price-audit { color: var(--text); font-size: 13px; line-height: 1.5; }
+.price-audit summary { cursor: pointer; font-weight: 700; }
+.price-audit p { margin: 12px 0; color: var(--muted); }
+.price-sport { border-top: 1px solid var(--border); }
+.price-sport summary { padding: 10px 0; }
+.price-sport > summary span { margin-left: 8px; color: var(--muted); font-size: 12px; font-weight: 500; }
+.price-market { margin: 0 0 6px 12px; background: var(--card); border-radius: 10px; }
+.price-market summary { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(130px, .6fr); align-items: center; gap: 12px; padding: 10px 12px; font-weight: 500; }
+.price-market summary span:last-child { font-size: 12px; color: var(--muted); text-align: right; }
+.price-market summary span.price-qualified { color: var(--accent); font-weight: 700; }
+.price-market summary strong { font-variant-numeric: tabular-nums; }
+.price-market .sim-card-meta { padding: 0 12px 12px; line-height: 1.7; }
+@media (max-width: 600px) {
+  .price-market { margin-left: 0; }
+  .price-market summary { grid-template-columns: 1fr auto; gap: 4px 8px; }
+  .price-market summary span:last-child { grid-column: 1 / -1; text-align: left; }
+}

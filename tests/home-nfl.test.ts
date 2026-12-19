@@ -6,6 +6,14 @@ import { getTeamPicks, loadAllData } from '../src/data.ts';
 test('Home separates NHL prices from cover forecasts and ranks only verified NFL sides', async t => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /id="home-nfl-prices"[^>]*><\/section>\s*<section id="home-nhl-prices"/);
+  const prices = { hidden: true, innerHTML: '' };
+  const reviewed = { innerHTML: '' };
+  const report = { innerHTML: '' };
+  const audit = {
+    dataset: {}, openReport() {},
+    addEventListener(_event: string, handler: () => void) { this.openReport = handler; },
+  };
+  assert.match(html, /id="home-price-audit"/);
   const section = { hidden: true, innerHTML: '' };
   const nhl = { hidden: true, innerHTML: '' };
   const totals = { hidden: true, innerHTML: '' };
@@ -31,6 +39,8 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
       querySelector: () => null,
       querySelectorAll: () => [],
       getElementById: (id: string) => ({
+        'home-sport-prices': prices, 'home-reviewed-winners': reviewed,
+        'home-price-audit': audit, 'home-price-report': report,
         'home-nfl-prices': section, 'home-nhl-prices': nhl, 'home-nhl-ml-prices': ml, 'home-nhl-totals-prices': totals, 'home-date-popover': calendar,
       } as Record<string, unknown>)[id] ?? null,
     },
@@ -58,6 +68,19 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
     { ...base, pick: 'Already graded', result: 'win' },
   ];
   const quote = date + 'T15:55:00Z';
+  const college = {
+    date, sport: 'CFB', market: 'h2h', pick: 'B ML (A @ B)', team: 'B', home_team: 'B', away_team: 'A',
+    game_id: '1', matchup: 'A @ B', side: 'home', decision: 'PASS', units: 0,
+    probability: .6, odds: -140, market_priced: true, odds_source: 'posted_market',
+    start_time: date + 'T18:00:00Z', market_updated_at: quote, market_odds_captured_at: quote,
+    certification_timing: { trusted: true, published_at: quote },
+  };
+  const cfb = [
+    { ...college, pregame_snapshot: college },
+    { ...college, pick: 'C ML (A @ C)', team: 'C', home_team: 'C', pregame_snapshot: college },
+    { ...college, id: 'tie', game_id: '2', odds: -150, pregame_snapshot: { ...college, game_id: '2' } },
+    { ...college, id: 'moved', game_id: '3', pregame_snapshot: { ...college, game_id: '3', probability: .51 } },
+  ];
   const puck = {
     date, sport: 'NHL', market: 'spread', decision: 'PASS', units: 0, start_time: date + 'T18:00:00Z',
     away_team: 'Philadelphia Flyers', home_team: 'Boston Bruins', matchup: 'PHI @ BOS', pick: 'Boston Bruins +1.5',
@@ -120,13 +143,24 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
       puck_line_price: { ...puck.puck_line_price, above_price: false } },
   ];
   t.mock.method(globalThis, 'fetch', async (path: string) => path === './data/model_cache/latest.json'
-    ? Response.json({ date, models: { nfl: { ok: true, picks }, nhl: { ok: true, picks: hockey } } })
+    ? Response.json({ date, models: { cfb: { ok: true, picks: cfb }, nfl: { ok: true, picks }, nhl: { ok: true, picks: hockey } } })
     : new Response(null, { status: 404 }));
   await import('../src/main.ts');
   await loadAllData({ includeHistory: false });
   ui.switchTab('home');
   button.click();
-  assert.equal(getTeamPicks().length, picks.length + hockey.length);
+  assert.equal(getTeamPicks().length, picks.length + hockey.length + cfb.length);
+  assert.equal(prices.hidden, false);
+  assert.equal(reviewed.innerHTML.match(/<article/g)?.length, 1);
+  assert.match(reviewed.innerHTML, /B ML · -140/);
+  assert.match(reviewed.innerHTML, /Price needed.*-149.*or better/);
+  assert.equal(report.innerHTML, '');
+  audit.openReport();
+  assert.match(report.innerHTML, /Five cents worse/);
+  assert.match(report.innerHTML, /No verified sample/);
+  assert.match(report.innerHTML, /MLB/);
+  assert.match(report.innerHTML, /NFL/);
+  assert.match(report.innerHTML, /Tennis/);
   assert.equal(section.hidden, false);
   assert.equal(totals.hidden, false);
   assert.equal(totals.innerHTML.match(/<article/g)?.length, 2);
@@ -153,6 +187,7 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
   assert.doesNotMatch(section.innerHTML, /Below|Changed|Assumed|Already|Other market|Stale/);
   now = Date.parse(date + 'T18:00:00Z');
   ui.switchTab('home');
+  assert.equal(reviewed.innerHTML, '');
   assert.match(section.innerHTML, /No upcoming NFL sides/);
   assert.match(nhl.innerHTML, /No verified price/);
   assert.match(ml.innerHTML, /No verified price/);
@@ -164,5 +199,30 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
   assert.equal(nhl.hidden, true);
   assert.equal(ml.hidden, true);
   assert.equal(totals.hidden, true);
-  assert.equal(getTeamPicks().length, picks.length + hockey.length);
+  assert.equal(getTeamPicks().length, picks.length + hockey.length + cfb.length);
+});
+
+test('MLB price cards require a verified current price and the same initial winner', async () => {
+  const { reviewedWinner } = await import('../src/sport-prices.ts');
+  const now = Date.parse('2026-08-01T16:00Z');
+  const quote = '2026-08-01T15:30Z';
+  const row = {
+    id: 'abc', date: '2026-08-01', sport: 'MLB', source: 'MLB ML', market_type: 'h2h',
+    team: 'Tigers', pick: 'Tigers ML (Pirates vs Tigers)', result: 'pending' as const,
+    start_time: '2026-08-01T20:30Z', decision: 'PASS', units: 0, pl: 0,
+    probability: .64, odds: -120, market_priced: true, price_verified: true,
+    odds_source: 'posted_market', market_updated_at: quote,
+    certification_timing: { trusted: true, published_at: quote },
+  };
+  const pick = { ...row, pregame_snapshot: row };
+  assert.equal(reviewedWinner(pick, now)?.limit, -177);
+  for (const change of [
+    { odds_source: 'assumed' }, { selected_odds: -125 }, { odds: -180 }, { price_verified: false },
+    { source: 'NBA New' }, { scraped: true }, { certification_timing: undefined },
+    { market_updated_at: '2026-07-31T15:30Z' }, { market_updated_at: '2026-08-01T17:30Z' },
+    { pregame_snapshot: { ...row, team: 'Pirates' } }, { pregame_snapshot: { ...row, odds: -220 } },
+    { probability: .5 }, { market_type: 'totals' }, { start_time: quote }, { result: 'win' as const },
+  ]) assert.equal(reviewedWinner({ ...pick, ...change }, now), null);
+  assert.equal(pick.decision, 'PASS');
+  assert.equal(pick.units, 0);
 });

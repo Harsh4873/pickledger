@@ -1,6 +1,7 @@
 import { fetchJsonWithTimeout } from './http';
 import { isSimulatorProp, simulatorRecord, simulatorSport, type SimulatorLedger, type SimulatorPick } from './simulator-research';
 import { accentColor, findTeam, gameTeams, headshotUrl, pickedTeam, teamInitials, type TeamInfo } from './teams';
+import { marketLabel, priceReview, reviewedWinner, reviewStatus, type MarketReview } from './sport-prices';
 import { initModelBacktests } from './backtests';
 import { gradeablePickText } from './grading';
 import { initMobileMode, initPickMode, initSettingsUI, initTheme, type PickMode } from './settings';
@@ -1240,6 +1241,7 @@ function renderHome(): void {
   renderResearchBoard();
   renderSimulatorResearch();
   renderHomeProfitDesk();
+  renderHomeSportPrices();
   renderHomeNflPrices();
   renderHomeNhlPrices();
   const datedPicks = datedModePicks();
@@ -1343,6 +1345,87 @@ function renderSourceStatus(): void {
   });
 }
 
+function renderPriceReview(): void {
+  const report = document.getElementById('home-price-report');
+  if (!report || report.innerHTML) return;
+  const sports = new Map<string, MarketReview[]>();
+  for (const m of priceReview.markets) {
+    const sport = m.model === 'fifa_world_cup' ? 'FIFA World Cup'
+      : m.model === 'tennis' ? 'Tennis' : m.model.split('_')[0].toUpperCase();
+    if (!sports.has(sport)) sports.set(sport, []);
+    sports.get(sport).push(m);
+  }
+  const sample = (count: number, net: number) => count ? `${count} · ${signedUnits(net)}` : '—';
+  const rows = (markets: MarketReview[]) => markets.map(m => `
+    <details class="price-market">
+      <summary><span>${escapeHtml(marketLabel(m))}</span>
+        <strong>${sample(m.selected, m.net)}</strong>
+        <span class="${m.passes ? 'price-qualified' : ''}">${reviewStatus(m)}</span></summary>
+      <div class="sim-card-meta">${m.settled ? `
+        ${escapeHtml(dateLabel(m.first))} – ${escapeHtml(dateLabel(m.last))} · All priced results ${sample(m.settled, m.allNet)}<br>
+        Any positive EV ${sample(m.positive, m.positiveNet)} · 5% EV at -125 or better ${sample(m.strict, m.strictNet)}
+        ${m.selected ? `<br>Screened ${m.wins}–${m.losses}–${m.pushes} over ${m.days} dates · ${formatEvValue(m.net / m.selected)} ROI
+          ${m.low == null ? '' : ` · 95% interval ${formatEvValue(m.low)} to ${formatEvValue(m.high)}`}<br>
+          Before ${escapeHtml(dateLabel(m.split))} ${signedUnits(m.early)} · Since then ${signedUnits(m.late)}<br>
+          Five cents worse ${signedUnits(m.worse)} · Best day removed ${signedUnits(m.withoutBest)}` : ''}
+        ${m.settled > m.pricedEV ? `<br>${m.settled - m.pricedEV} lacked a usable probability for screening.` : ''}
+        ${m.offers > m.settled ? `<br>${m.offers - m.settled} offers without a final grade excluded.` : ''}`
+        : 'No settled forecast with a verified pregame price was available for this market.'}
+      </div>
+    </details>`).join('');
+  report.innerHTML = `
+    <p>Through ${escapeHtml(priceReview.through)} · First verified pregame prices · Flat 1u per result. Pushes return the stake.
+      Counts and returns below use the screened picks. Open a market for the full comparison.</p>
+    <p>Moneylines and spreads need positive estimated EV. Two-way moneylines also require a projected winner.
+      Totals and props need at least 5% EV at -125 or better. The shortlist requires 30 results on 8 dates,
+      profit in both halves by date, and profit after each stress test.</p>
+    ${[...sports].map(([sport, markets]) => `<details class="price-sport">
+      <summary>${escapeHtml(sport)} <span>${markets.map(m => m.passes ? marketLabel(m) : '').filter(Boolean).map(escapeHtml).join(' · ') || 'Tracking only'}</span></summary>
+      ${rows(markets)}
+    </details>`).join('')}
+    <p>Historical results span model versions. The 95% ranges resample dates and do not account for testing multiple markets.
+      NFL and NHL have separate price cards. This review covers NHL player props only.</p>`;
+}
+
+function renderHomeSportPrices(): void {
+  const section = document.getElementById('home-sport-prices');
+  const winners = document.getElementById('home-reviewed-winners');
+  if (!section || !winners) return;
+  section.hidden = homeMode === 'settled';
+  if (section.hidden) return;
+  const audit = document.getElementById('home-price-audit');
+  if (audit && !audit.dataset.bound) {
+    audit.dataset.bound = 'true';
+    audit.addEventListener('toggle', renderPriceReview, { once: true });
+  }
+  const now = Date.now();
+  const cards = activePickMode === 'team' ? getTeamPicks().filter(p => p.date === selectedDate && isOpenPick(p))
+    .map(p => reviewedWinner(p, now)).filter(card => card != null).sort((a, b) => b.ev - a.ev) : [];
+  winners.innerHTML = cards.length ? `
+    <div class="sim-strip-head">
+      <div><div class="sim-strip-kicker">PREGAME · PRICE RESEARCH · 0U</div>
+        <h2>Moneylines above break-even</h2></div>
+      <div class="sim-strip-record"><strong>${escapeHtml(dateLabel(selectedDate))}</strong><span>CFB &amp; MLB</span></div>
+    </div>
+    <div class="sim-strip-grid">${cards.map(({ pick, history, odds, probability, required, quote, limit, ev }) => {
+      const day = centralDateKey(new Date(quote));
+      const book = String(pick.market_odds_provider || pick.price_source || 'Odds').replace(/^espn_scoreboard:/, '');
+      return `<article class="sim-card">
+        <div class="sim-card-top"><span class="sim-card-grade">${escapeHtml(pick.sport)} · Projected winner</span>
+          <span class="sim-card-status">${ev < .001 ? '&lt;0.1%' : formatEvValue(ev)} est. EV</span></div>
+        <div class="sim-card-pick">${teamLogoHtml(pickedTeam(pick), pick.team, 'md')}
+          <div class="sim-card-title">${escapeHtml(pickSelectionText(pick))} · ${formatAmericanOddsValue(odds)}</div>
+        </div>
+        <div class="sim-card-meta">${escapeHtml(pick.matchup || '')} · ${formatStart(pick.start_time)}</div>
+        <div class="sim-card-price">Win <strong>${(100 * probability).toFixed(2)}%</strong> · Break-even ${(100 * required).toFixed(2)}%</div>
+        <div class="sim-card-price">Price needed <strong>${formatAmericanOddsValue(limit)}</strong> or better</div>
+        <div class="sim-card-meta">${escapeHtml(book)} as of ${day === selectedDate ? '' : escapeHtml(dateLabel(day)) + ' · '}${formatStart(quote)}</div>
+        <div class="sim-card-meta">Historical screen · ${history.wins}–${history.losses} · ${signedUnits(history.net)} at 1u each</div>
+      </article>`;
+    }).join('')}</div>
+    <div class="sim-strip-more">Each projected winner cleared both the first and latest price. These estimates are unproven.</div>` : '';
+}
+
 function renderHomeNflPrices(): void {
   const section = document.getElementById('home-nfl-prices');
   if (!section) return;
@@ -1397,7 +1480,7 @@ function renderHomeNflPrices(): void {
         <div class="sim-card-meta">${escapeHtml(provider)} as of ${escapeHtml(stamp)}</div>
       </article>`;
     }).join('')}</div>
-    <div class="sim-strip-more">Ranked by percentage points above break-even. Check the line and odds again before following.</div>`
+    <div class="sim-strip-more">Ranked by percentage points above break-even. Spreads passed the historical review. Moneylines are tracking only. Check the latest odds and line.</div>`
       : '<div class="sim-card-meta">No upcoming NFL sides beat a verified price. All forecasts remain on the board.</div>'}`;
 }
 
@@ -5463,6 +5546,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.setInterval(() => {
     if (latestPicksUpdatedAt) updateSyncStatus();
     if (homeTabActive()) {
+      if (document.getElementById('home-reviewed-winners')?.innerHTML) renderHomeSportPrices();
       if (!document.getElementById('home-nfl-prices')?.hidden) renderHomeNflPrices();
       if (document.querySelector('#home-nhl-prices:not([hidden]), #home-nhl-ml-prices:not([hidden]), #home-nhl-totals-prices:not([hidden])')) renderHomeNhlPrices();
     }

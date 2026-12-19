@@ -819,6 +819,9 @@ def _attach_pick(
             _stamp_two_sided_no_vig(pick, selected_price, opposite_price)
         if replace:
             _replace_assumed_price(pick, selected_price, provider)
+            if is_f5:
+                # A matched first-five book has replaced the full-game placeholder.
+                pick["line_source"] = "posted_f5_moneyline"
         return True
 
     return False
