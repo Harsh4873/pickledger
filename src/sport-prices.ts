@@ -8,7 +8,7 @@ export type MarketReview = typeof review.markets[number];
 // their own panel. A future replay alone cannot enable another market.
 const winnerModels = new Map([['CFB ML', 'cfb'], ['MLB ML', 'mlb_new']]);
 
-function observedWinner(row: Pick, start: number) {
+function observedWinner(row: Pick, start: number, now?: number) {
   const { odds, probability } = row;
   const quote = String(row.market_updated_at || row.market_retrieved_at || row.market_odds_captured_at || '');
   const timestamp = Date.parse(quote);
@@ -16,8 +16,14 @@ function observedWinner(row: Pick, start: number) {
   const published = Date.parse(timing?.published_at || '');
   if (!['h2h', 'moneyline'].includes(row.market || String(row.market_type))) return null;
   const provenance = [row.pricing_type, row.odds_source, row.price_source, row.line_source].join(' ');
+  // Closing-line captures can update the current sportsbook quote without
+  // changing the certified forecast clock. The first offer stays immutable.
+  const refreshed = now != null && row.market_updated_at === row.market_odds_captured_at
+    && row.market_updated_at === quote && row.selected_odds === odds
+    && row.price_source === row.market_odds_provider && /^espn_scoreboard:./.test(String(row.price_source));
   if (row.market_priced !== true || !timing?.trusted || !(published < start && timestamp < start)
-      || published - timestamp > 86_400_000 || timestamp - published > 300_000
+      || (now != null && published > now + 300_000)
+      || published - timestamp > 86_400_000 || (timestamp - published > 300_000 && !refreshed)
       || (row.market_odds_captured_at && Date.parse(String(row.market_odds_captured_at)) !== timestamp)
       || !row.odds_source || /assumed|synthetic|proxy|default|unknown|fallback|estimated/i.test(provenance)
       || !Number.isInteger(odds) || Math.abs(odds) < 100 || (row.selected_odds != null && row.selected_odds !== odds)
@@ -39,7 +45,7 @@ export function reviewedWinner(pick: Pick, now: number) {
   const history = review.markets.find(m => m.model === model && m.market === 'h2h' && m.passes);
   const start = Date.parse(pick.start_time || '');
   if (!history || !(start > now)) return null;
-  const current = observedWinner(pick, start);
+  const current = observedWinner(pick, start, now);
   if (!current || now - current.timestamp > 86_400_000 || current.timestamp - now > 300_000) return null;
   // A price move cannot create a retrospective winner or resurrect a switched team.
   const first = pick.pregame_snapshot as Pick | undefined;

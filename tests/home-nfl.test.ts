@@ -216,6 +216,14 @@ test('MLB price cards require a verified current price and the same initial winn
   };
   const pick = { ...row, pregame_snapshot: row };
   assert.equal(reviewedWinner(pick, now)?.limit, -177);
+  const updated = '2026-08-01T15:59Z';
+  const refreshed = { ...pick, market_updated_at: updated, market_odds_captured_at: updated,
+    market_odds_provider: 'espn_scoreboard:DraftKings', price_source: 'espn_scoreboard:DraftKings',
+    odds: -130, selected_odds: -130 };
+  assert.equal(reviewedWinner(refreshed, now)?.odds, -130);
+  assert.equal(reviewedWinner({ ...refreshed, selected_odds: -120 }, now), null);
+  assert.equal(reviewedWinner({ ...refreshed, pregame_snapshot: refreshed }, now), null);
+  assert.equal(reviewedWinner({ ...refreshed, odds: -180, selected_odds: -180 }, now), null);
   for (const change of [
     { odds_source: 'assumed' }, { selected_odds: -125 }, { odds: -180 }, { price_verified: false },
     { source: 'NBA New' }, { scraped: true }, { certification_timing: undefined },
