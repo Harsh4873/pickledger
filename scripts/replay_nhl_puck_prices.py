@@ -59,11 +59,18 @@ def price_results(forecasts, *, price_key="puck_line_price"):
         if -100 < worse_odds < 100:
             worse_odds -= 200
         worse_net += price_won / american_implied_probability(worse_odds) - 1
+    return flat_results(days, wins, worse_net, opposite=opposite)
+
+
+def flat_results(days, wins, worse_net, *, opposite=None, pushes=0):
+    """Flat one-unit returns, resampling whole slates to keep related picks together."""
     n = sum(map(len, days.values()))
     if not n:
         return "no qualifying prices"
     net = sum(map(sum, days.values()))
-    report = f"{wins}-{n-wins}, {opposite} opposite the forecast, {net:+.2f}u ({net/n:+.1%} ROI)"
+    record = f"{wins}-{n-wins-pushes}"
+    record += f", {opposite} opposite the forecast" if opposite is not None else f"-{pushes}"
+    report = f"{record}, {net:+.2f}u ({net/n:+.1%} ROI)"
     report += f", five cents worse {worse_net:+.2f}u"
     if len(days) > 1:
         rng = random.Random(4873)

@@ -32,6 +32,7 @@ from scripts.merge_model_cache_payload import (  # noqa: E402
 )
 from scripts.mlb_team_consensus import apply_mlb_team_consensus_to_payload  # noqa: E402
 from scripts.nba_linked_margin import link_nba_winner_to_margin, price_check_nba_winner  # noqa: E402
+from scripts.nhl_total_prices import attach_total_prices  # noqa: E402
 from scripts.nhl_moneyline_prices import attach_moneyline_prices  # noqa: E402
 from scripts.team_price_check import apply_nfl_side_prices, apply_team_price_check  # noqa: E402
 from scripts.pick_calibration import apply_calibration_to_payload  # noqa: E402
@@ -320,7 +321,9 @@ def _write_json_cache(date_iso: str, payload: dict[str, Any]) -> dict[str, Any]:
     )
     nhl = (payload.get("models") or {}).get("nhl")
     if isinstance(nhl, dict) and nhl.get("ok"):
-        attach_moneyline_prices(nhl, now=datetime.now(timezone.utc))
+        observed_at = datetime.now(timezone.utc)
+        attach_moneyline_prices(nhl, now=observed_at)
+        attach_total_prices(nhl, now=observed_at)
     merged = merge_payload(payload, MODEL_CACHE_DIR)
     # NBA New's winner pick and Simulator's NBA spread pick share one margin,
     # so the two can never back opposite teams. This sets the side before the

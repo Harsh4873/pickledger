@@ -369,6 +369,14 @@ function pickExpandableDetails(pick: Pick): { reason: string; factors: string[] 
   if (isPuckLine && typeof pick.poisson_probability === 'number') {
     factors.push(`Team ratings alone ${formatProbabilityValue(pick.poisson_probability)}`);
   }
+  if (pick.sport === 'NHL' && pick.total_price) {
+    const offer = nhlTotalOffer(pick);
+    if (offer) factors.push(
+      `Win${offer.push ? ' excluding pushes' : ''} ${formatProbabilityValue(offer.probability)}`,
+      `Break-even ${formatProbabilityValue(offer.required)}`,
+      `Estimated EV ${formatEvValue(offer.ev)}${pick.market === 'team_total' ? ' · Tracking only' : ''}`,
+    );
+  }
   const isNhlWinner = pick.source === 'NHL ML' && pick.moneyline_price != null;
   if ((isSpread || isPuckLine || isNhlWinner || typeof pick.margin_probability === 'number') && probability != null) {
     const fair = pick.market_no_vig_selected_probability ?? pick.market_probability;
@@ -1393,16 +1401,86 @@ function renderHomeNflPrices(): void {
       : '<div class="sim-card-meta">No upcoming NFL sides beat a verified price. All forecasts remain on the board.</div>'}`;
 }
 
+function nhlQuoteStamp(pick: Pick, now: number): string | null {
+  const quote = String(pick.market_retrieved_at || '');
+  const age = now - Date.parse(quote);
+  if (!Number.isFinite(age) || age < -300_000 || age > 86_400_000 ||
+      quote !== pick.market_odds_captured_at || Date.parse(quote) >= Date.parse(pick.start_time || '')) return null;
+  const quoteDate = centralDateKey(new Date(quote));
+  return (quoteDate === selectedDate ? '' : dateLabel(quoteDate) + ' · ') + formatStart(quote);
+}
+
+function nhlTotalOffer(pick: Pick) {
+  const price = pick.total_price as Record<string, unknown> | undefined;
+  const { probability, odds, line, direction, push_probability: push } = pick;
+  if (price?.rule !== 'nhl_totals_ev5_cap125_v1' || pick.season_type !== 'REG' ||
+      !pick.price_verified || pick.market_priced !== true || pick.odds_source !== 'draftkings' ||
+      price.quoted_at !== pick.market_retrieved_at || price.quoted_at !== pick.market_odds_captured_at ||
+      price.market !== pick.market || line !== pick.market_line || line !== price.line || !(line > 0) ||
+      direction !== price.direction || (direction !== 'over' && direction !== 'under') ||
+      price.odds !== odds || !Number.isInteger(odds) || Math.abs(odds) < 100 ||
+      price.probability !== probability || price.push_probability !== push ||
+      typeof push !== 'number' || !(push >= 0 && probability > 0 && probability + push < 1) ||
+      typeof price.worst_odds !== 'number' || !Number.isInteger(price.worst_odds)) return null;
+  if (pick.market === 'team_total') {
+    if (!pick.team || price.team !== pick.team || price.side !== pick.side) return null;
+  } else if (pick.market !== 'totals' || price.opposite_odds !== pick.opposite_odds ||
+      typeof pick.opposite_odds !== 'number' || Math.abs(pick.opposite_odds) < 100) return null;
+  const required = odds > 0 ? 100 / (100 + odds) : -odds / (100 - odds);
+  const ev = probability / required + push - 1;
+  return { probability: probability / (1 - push), push, required, ev, limit: price.worst_odds,
+    shortlisted: pick.market === 'totals' && price.shortlisted === true && odds >= -125 &&
+      odds >= price.worst_odds && ev >= .05 - 1e-12 };
+}
+
+function renderHomeNhlTotals(upcoming: Pick[], now: number): void {
+  const section = document.getElementById('home-nhl-totals-prices');
+  if (!section) return;
+  const games = upcoming.filter(p => p.source === 'NHL Total');
+  const teams = upcoming.filter(p => p.source === 'NHL Team Total');
+  section.hidden = !games.length && !teams.length;
+  if (section.hidden) {
+    section.innerHTML = '';
+    return;
+  }
+  const cards = games.flatMap(pick => {
+    const offer = nhlTotalOffer(pick);
+    const stamp = nhlQuoteStamp(pick, now);
+    return offer?.shortlisted && stamp ? [{ pick, stamp, ...offer }] : [];
+  }).sort((a, b) => b.ev - a.ev);
+  section.innerHTML = `
+    <div class="sim-strip-head">
+      <div>
+        <div class="sim-strip-kicker">NHL · PRICE RESEARCH · 0U</div>
+        <h2 id="home-nhl-totals-title">NHL totals above break-even</h2>
+      </div>
+      <div class="sim-strip-record"><strong>${cards.length} of ${games.length} games</strong>
+        <span>Game totals · ${escapeHtml(dateLabel(selectedDate))}</span></div>
+    </div>
+    ${cards.length ? `<div class="sim-strip-grid">${cards.map(({ pick, stamp, ev, probability, required, push, limit }) => `
+      <article class="sim-card">
+        <div class="sim-card-top"><span class="sim-card-grade">Game total</span>
+          <span class="sim-card-status">${formatEvValue(ev)} est. EV</span></div>
+        <div class="sim-card-title">${pick.direction === 'over' ? 'Over' : 'Under'} ${pick.line} · ${formatOdds(pick)}</div>
+        <div class="sim-card-meta">${escapeHtml(pick.matchup || '')} · ${formatStart(pick.start_time)}</div>
+        <div class="sim-card-price">Win${push ? ' excluding pushes' : ''} <strong>${(100 * probability).toFixed(2)}%</strong> · Break-even ${(100 * required).toFixed(2)}%</div>
+        <div class="sim-card-price">Price needed <strong>${formatAmericanOddsValue(limit)}</strong> or better</div>
+        <div class="sim-card-meta">DraftKings as of ${escapeHtml(stamp)}</div>
+      </article>`).join('')}</div>`
+      : '<div class="sim-card-meta">No upcoming game total clears the price filter.</div>'}
+    <div class="sim-strip-more">At least 5% estimated EV at -125 or better. The historical edge is uncertain.
+      ${teams.length ? `Team totals · ${teams.length} tracking only. This filter lost money on team totals in the historical test.` : ''}
+      All predictions stay on the board.</div>`;
+}
+
 function nhlPriceCard(pick: Pick, now: number) {
   const moneyline = pick.source === 'NHL ML';
   if (!pick.price_verified || pick.market_priced !== true || pick.probability == null ||
       (!moneyline && (pick.line !== pick.market_line || Math.abs(pick.line ?? 0) !== 1.5)) ||
       typeof pick.odds !== 'number' || Math.abs(pick.odds) < 100 ||
       typeof pick.opposite_odds !== 'number' || Math.abs(pick.opposite_odds) < 100) return null;
-  const quote = String(pick.market_retrieved_at || '');
-  const age = now - Date.parse(quote);
-  if (!Number.isFinite(age) || age < -300_000 || age > 86_400_000 ||
-      quote !== pick.market_odds_captured_at || Date.parse(quote) >= Date.parse(pick.start_time || '')) return null;
+  const stamp = nhlQuoteStamp(pick, now);
+  if (!stamp) return null;
   const price = (moneyline ? pick.moneyline_price : pick.puck_line_price) as Record<string, unknown> | undefined;
   if (!price?.above_price || (price.side !== 'home' && price.side !== 'away')) return null;
   const opposite = price.side !== pick.side;
@@ -1417,8 +1495,6 @@ function nhlPriceCard(pick: Pick, now: number) {
   // A retained first offer or a later change of side cannot price this card.
   if (!team || team !== price.team || line !== price.line || odds !== price.odds ||
       probability !== price.probability || !(probability > required && probability < 1)) return null;
-  const quoteDate = centralDateKey(new Date(quote));
-  const stamp = (quoteDate === selectedDate ? '' : dateLabel(quoteDate) + ' · ') + formatStart(quote);
   const label = line == null ? 'ML' : (line > 0 ? '+' : '') + line;
   const limit = moneyline && typeof price.worst_odds === 'number' ? price.worst_odds : null;
   return { pick, team, label, limit, odds, probability, required, stamp, opposite, ev: probability / required - 1 };
@@ -1431,6 +1507,7 @@ function renderHomeNhlPrices(): void {
     && Date.parse(pick.start_time || '') > now) : [];
   renderNhlMarket('home-nhl', upcoming.filter(p => p.source === 'NHL Spread' && p.puck_line_price), now);
   renderNhlMarket('home-nhl-ml', upcoming.filter(p => p.source === 'NHL ML' && p.moneyline_price), now);
+  renderHomeNhlTotals(upcoming, now);
 }
 
 function renderNhlMarket(id: 'home-nhl' | 'home-nhl-ml', picks: Pick[], now: number): void {
@@ -5387,7 +5464,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (latestPicksUpdatedAt) updateSyncStatus();
     if (homeTabActive()) {
       if (!document.getElementById('home-nfl-prices')?.hidden) renderHomeNflPrices();
-      if (document.querySelector('#home-nhl-prices:not([hidden]), #home-nhl-ml-prices:not([hidden])')) renderHomeNhlPrices();
+      if (document.querySelector('#home-nhl-prices:not([hidden]), #home-nhl-ml-prices:not([hidden]), #home-nhl-totals-prices:not([hidden])')) renderHomeNhlPrices();
     }
   }, 60_000);
   window.setInterval(() => void refreshForCentralClock(), AUTO_REFRESH_MS);
