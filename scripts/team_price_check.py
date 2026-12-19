@@ -12,11 +12,13 @@ rule as the NBA winner check (``scripts.nba_linked_margin``):
   model error, not an edge;
 * the blend must beat the break-even of the posted price.
 
-A call that fails becomes a PASS. The check never turns a PASS into a call, and
-it never touches player props, team totals, NHL game totals, started games
-or settled rows.
+NFL research spreads and moneylines are priced separately before the initial
+snapshot. They show a zero-unit LEAN whenever the published forecast beats
+the exact quoted price. The blended check only downgrades calls and skips
+these research rows. Neither check touches player props, team totals, NHL
+game totals, started games or settled rows.
 
-It runs after calibration, so the immutable first-publication snapshot each
+The blended check runs after calibration, so the immutable first-publication snapshot each
 row carries (which the frozen staking evaluations read) still records the
 model's own call. The model's fields are stored on the row the first time, so
 a later refresh with a better price restores the call.
@@ -27,6 +29,9 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 
+from scripts.devig import two_sided_no_vig
+from scripts.market_odds import _looks_assumed
+from scripts.price_clock import observed_quote_timing
 from scripts.nba_linked_margin import (
     NBA_MAX_PRICE_GAP,
     NBA_MODEL_WEIGHT,
@@ -61,6 +66,64 @@ def _model_call(pick: dict[str, Any]) -> str:
         return decision
     held = str(pick.get("source_decision") or pick.get("shadow_decision") or "").upper()
     return held if held in {"BET", "LEAN"} else ""
+
+
+def apply_nfl_side_prices(picks: list[dict[str, Any]], *, now: datetime) -> None:
+    """Price research forecasts at generation and again after the sportsbook attach."""
+    for pick in picks:
+        if not isinstance(pick, dict) or _market(pick) not in {"h2h", "moneyline", "spread"}:
+            continue
+        if pick.get("scope") == "player" or str(pick.get("season_type")).lower() in {"pre", "preseason", "exhibition"}:
+            continue
+        if str(pick.get("result") or "pending").lower() != "pending":
+            continue
+        start = _parse_time(pick.get("game_start_time") or pick.get("start_time"))
+        if start is None or start <= now:
+            continue
+        # A validated segment call still goes through the ordinary stake checks.
+        if pick.get("decision_basis") != "nfl_side_price" and (
+            _model_call(pick) or _STORE in pick or not str(pick.get("decision_reason")).startswith("research_only")
+        ):
+            continue
+
+        probability = _number(pick.get("probability"))
+        odds = _american(pick.get("odds"))
+        opposite = _american(pick.get("opposite_odds"))
+        line = _number(pick.get("line"))
+        timing = observed_quote_timing(pick, published_at=now, start_at=start)
+        threshold = gap = ev = None
+        if probability is None or not 0 < probability < 1:
+            reason = "invalid_probability"
+        elif pick.get("market_priced") is not True or odds is None or _looks_assumed(pick):
+            reason = "no_posted_price"
+        elif opposite is None or _american(pick.get("selected_odds", odds)) != odds:
+            reason = "no_two_sided_price"
+        elif _market(pick) == "spread" and (line is None or line != _number(pick.get("market_line"))):
+            reason = "line_mismatch"
+        elif timing:
+            reason = timing
+        else:
+            threshold = break_even(odds)
+            gap = probability - threshold
+            ev = probability / threshold - 1
+            reason = "positive_expected_value" if gap > 0 else "no_positive_expected_value"
+            # Keep the separate no-vig comparison consistent with the same pair.
+            fair = two_sided_no_vig(odds, opposite)
+            pick.update(market_probability=round(fair, 4), market_implied_probability=round(fair, 4),
+                        edge=round((probability - fair) * 100, 2))
+
+        decision = "LEAN" if gap is not None and gap > 0 else "PASS"
+        reason = f"price_check:{reason}"
+        pick.update(
+            decision_basis="nfl_side_price", decision=decision, units=0, actionability="research",
+            source_decision=decision, source_units=0, source_decision_reason=reason,
+            decision_reason=reason, price_check_reason=reason,
+            market_break_even_probability=threshold,
+            price_check_edge=round(gap * 100, 6) if gap is not None else None,
+            expected_value=round(ev, 6) if ev is not None else None,
+        )
+        for key in ("shadow_decision", "shadow_units", "staking_policy"):
+            pick.pop(key, None)
 
 
 def price_check(pick: dict[str, Any]) -> tuple[bool, str, float | None, float | None]:
@@ -111,6 +174,8 @@ def apply_team_price_check(payload: dict[str, Any], *, now: datetime | None = No
                 continue
             start = _parse_time(pick.get("game_start_time") or pick.get("start_time"))
             if start is None or start <= clock:
+                continue
+            if model_key == "nfl" and pick.get("decision_basis") == "nfl_side_price":
                 continue
             stored = pick.get(_STORE)
             if (model_key, _market(pick)) in EXEMPT:

@@ -13,10 +13,8 @@ Publication contract:
 * a game whose kickoff has passed at generation time is skipped (the cache
   merge keeps the rows published before kickoff), so a re-run can never
   re-decide a live game;
-* BET/LEAN are minted only through ``metadata.decision_policy`` segments that
-  ``nfl_train.py`` validated at recorded closing prices, at a real posted
-  price no heavier than the segment's juice cap; everything else is PASS at
-  0u with an explicit ``decision_reason``;
+* positive stakes require validated decision-policy segments. Research
+  spreads and moneylines that beat the posted break-even show LEAN at 0u;
 * prices are never invented: ``odds`` is the posted nflverse price for the
   exact side or ``None``.
 """
@@ -29,6 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from scripts.model_artifacts import ArtifactLoadError, serialized_artifact_load
+from scripts.team_price_check import apply_nfl_side_prices
 
 try:
     from nfl_core import (
@@ -75,10 +74,6 @@ def _no_vig(selected: float | None, opposite: float | None) -> float | None:
     if a is None or b is None:
         return None
     return a / (a + b)
-
-
-def _decimal_profit(odds: float) -> float:
-    return odds / 100.0 if odds > 0 else 100.0 / abs(odds)
 
 
 def _num(value: Any) -> float | None:
@@ -266,7 +261,9 @@ def generate_nfl_picks(date_iso: str, *, now: datetime | None = None) -> dict[st
     evidence_ok = seasons[-2] in loaded_seasons or seasons[-1] in loaded_seasons
 
     clock = ensure_utc(now)
-    quote_at = games_retrieved_at() or _iso(clock)
+    # A checkout can serve cached games after a failed download. Only a
+    # successful fetch or the subsequent sportsbook overlay dates a quote.
+    quote_at = games_retrieved_at()
     slate = features_for_date(rows, date_iso, team_stats)
     coverage = {
         "official_games": len(slate),
@@ -311,14 +308,6 @@ def generate_nfl_picks(date_iso: str, *, now: datetime | None = None) -> dict[st
         opposite_odds = away_ml if pick_home else home_ml
         ml_market = _no_vig(side_odds, opposite_odds)
         team = str(game.get("home_team") if pick_home else game.get("away_team"))
-        ml_ev = (side_prob * _decimal_profit(side_odds) - (1.0 - side_prob)) if side_odds is not None else None
-        ml_policy = policy.get("h2h") or {"mode": "research_only"}
-        ml_decision, ml_units = "PASS", 0.0
-        ml_reason = (
-            "research_only:market_parity"
-            if str(ml_policy.get("mode") or "research_only") == "research_only"
-            else "research_only:no_h2h_segment_gate"
-        )
         picks.append({
             **base,
             "pick": f"{team} ML ({base['matchup']})",
@@ -337,12 +326,11 @@ def generate_nfl_picks(date_iso: str, *, now: datetime | None = None) -> dict[st
             "market_implied_probability": round(ml_market, 4) if ml_market is not None else None,
             "market_probability": round(ml_market, 4) if ml_market is not None else None,
             "edge": round((side_prob - ml_market) * 100, 2) if ml_market is not None else None,
-            "expected_value": round(ml_ev, 4) if ml_ev is not None else None,
-            "decision": ml_decision,
-            "source_decision": ml_decision,
-            "decision_reason": ml_reason,
+            "decision": "PASS",
+            "source_decision": "PASS",
+            "decision_reason": "research_only",
             "confidence_label": _confidence_label(side_prob),
-            "units": ml_units,
+            "units": 0.0,
             "features": rounded_features,
         })
 
@@ -451,11 +439,12 @@ def generate_nfl_picks(date_iso: str, *, now: datetime | None = None) -> dict[st
             "total_residual": round(total_residual, 2) if total_residual is not None else None,
         })
 
+    apply_nfl_side_prices(picks, now=clock)
     note = f"NFL active slate: {len(games_out)} game(s), {len(picks)} row(s)."
     if coverage["staked_rows"]:
         note += f" {coverage['staked_rows']} staked row(s) from validated segments."
     elif games_out:
-        note += " No market cleared a validated segment; rows are research (PASS)."
+        note += " All forecasts are research (0u). Spreads and moneylines above break-even show LEAN."
     if coverage["started_games"]:
         note += f" {coverage['started_games']} started game(s) skipped; pre-kickoff rows are retained by the cache merge."
     if coverage["unpriced_games"]:

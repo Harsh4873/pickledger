@@ -117,6 +117,7 @@ def _serve(monkeypatch, rows, date_iso, now, artifacts, stats=None):
 
     monkeypatch.setattr(nfl_model, "load_games", lambda refresh=True: rows)
     monkeypatch.setattr(nfl_model, "_load_artifacts", lambda: artifacts)
+    monkeypatch.setattr(nfl_model, "games_retrieved_at", lambda: now.isoformat())
     monkeypatch.setattr(nfl_model, "load_team_stats", lambda seasons, **_kw: (stats or {}, [2025, 2026]))
     return nfl_model.generate_nfl_picks(date_iso, now=now)
 
@@ -142,8 +143,9 @@ def test_slate_publishes_research_rows_and_stakes_only_validated_segments(monkey
         assert pick["model_version"].startswith("nfl_")
     ml = by_market["h2h"]
     assert ml["team"] == "KC" and ml["odds"] == -150 and ml["opposite_odds"] == 130
-    assert ml["decision"] == "PASS" and ml["units"] == 0
-    assert ml["decision_reason"].startswith("research_only")
+    assert ml["decision"] == "LEAN" and ml["units"] == 0
+    assert ml["market_break_even_probability"] == 0.60
+    assert ml["price_check_edge"] == 1.0
     assert ml["market_priced"] is True and ml["odds_source"] == "nflverse_posted_lines"
     assert ml["market_retrieved_at"]
     assert ml["certification_timing"]["trusted"] is True
@@ -194,7 +196,7 @@ def test_over_side_and_heavy_juice_never_stake(monkeypatch):
             assert pick["decision"] == "PASS"
             assert pick["decision_reason"] == "no_segment_for_direction:over"
     assert over_payload["coverage"]["staked_rows"] == 0
-    assert "research (PASS)" in over_payload["note"]
+    assert "research (0u)" in over_payload["note"]
 
 
 def test_started_games_are_skipped_and_explained(monkeypatch):
@@ -232,11 +234,14 @@ def test_missing_team_stats_disable_segment_gates(monkeypatch):
     monkeypatch.setattr(nfl_model, "load_games", lambda refresh=True: rows)
     monkeypatch.setattr(nfl_model, "_load_artifacts", lambda: _artifacts(policy=UNDER_GATE))
     monkeypatch.setattr(nfl_model, "load_team_stats", lambda seasons, **_kw: ({}, []))
+    monkeypatch.setattr(nfl_model, "games_retrieved_at", lambda: None)
     payload = nfl_model.generate_nfl_picks("2026-09-13", now=datetime(2026, 9, 13, 12, 0, tzinfo=timezone.utc))
     total = next(pick for pick in payload["picks"] if pick["market"] == "totals")
     assert total["decision"] == "PASS"
     assert total["decision_reason"] == "research_only:team_stats_unavailable"
     assert "segment gates disabled" in payload["note"]
+    ml = next(pick for pick in payload["picks"] if pick["market"] == "h2h")
+    assert ml["decision"] == "PASS" and ml["decision_reason"] == "price_check:missing_quote_timestamp"
 
 
 def test_no_game_day_is_explicit(monkeypatch):
@@ -399,3 +404,74 @@ def test_total_probability_is_symmetric_in_residual_sign(monkeypatch):
     # segment stakes; the Over side stays research at any residual.
     assert under_total["decision"] == "BET" and under_total["units"] == 0.5
     assert over_total["decision"] == "PASS" and over_total["units"] == 0
+
+
+def test_side_leans_follow_the_last_pregame_price_without_changing_the_first_call(monkeypatch):
+    from scripts.market_odds import _attach_pick
+    from scripts.merge_model_cache_payload import _preserve_pick_metadata
+    from scripts.model_stake_policy import apply_stake_policy
+    from scripts.pick_calibration import apply_calibration_to_payload
+    from scripts.team_price_check import apply_nfl_side_prices, apply_team_price_check
+
+    now = datetime(2026, 9, 13, 12, tzinfo=timezone.utc)
+    rows = [_game("2026-09-13", 2026, 2, "KC", "CIN", None, None, -4.5, 48.0)]
+    bucket = _serve(monkeypatch, rows, "2026-09-13", now, _artifacts(p_home=0.6, spread_residual=1.3, total_residual=0))
+    data = {"models": {"nfl": bucket}}
+    picks = bucket["picks"]
+    ml, spread, total = picks
+    assert ml["edge"] > 0 and ml["price_check_edge"] == 0 and ml["decision"] == "PASS"
+    assert spread["decision"] == "LEAN" and spread["price_check_edge"] > 0
+    assert bucket["coverage"]["staked_rows"] == 0
+    original = dict(ml)
+
+    def refresh(moneyline, price):
+        game = {"homeNames": {"kc"}, "awayNames": {"cin"}, "markets": {
+            "moneyline": {"home": moneyline, "away": -120},
+            "spread": {"homeLine": 4.5, "home": price, "away": -105},
+        }}
+        for pick in (ml, spread):
+            assert _attach_pick(pick, game, bucket_key="nfl", captured_at=now.isoformat())
+        apply_nfl_side_prices(picks, now=now)
+        apply_calibration_to_payload(data, active={})
+        apply_team_price_check(data, now=now)
+        apply_stake_policy(data, model_keys={"nfl"}, approvals={"approvals": []})
+
+    refresh(105, -150)
+    assert (ml["decision"], spread["decision"]) == ("LEAN", "PASS")
+    assert ml["market_break_even_probability"] == pytest.approx(100 / 205)
+    assert ml["units"] == ml["shadow_units"] == spread["units"] == 0
+    assert ml["pregame_snapshot"]["decision"] == "LEAN"
+    assert spread["pregame_snapshot"]["decision"] == "PASS"
+    assert "decision_basis" not in total
+
+    merged = _preserve_pick_metadata(bucket, {"picks": [original]})["picks"][0]
+    assert (merged["odds"], merged["opposite_odds"]) == (-150, 130)
+    assert "market_odds_captured_at" not in merged
+    assert merged["pregame_snapshot"]["odds"] == 105
+
+    refresh(-160, -108)
+    assert len(picks) == 3 and (ml["decision"], spread["decision"]) == ("PASS", "LEAN")
+    assert ml["source_decision"] == "PASS" and "shadow_decision" not in ml
+    assert ml["expected_value"] < 0 and spread["expected_value"] > 0
+    assert ml["pregame_snapshot"]["decision"] == "LEAN"
+    assert spread["pregame_snapshot"]["decision"] == "PASS"
+    assert spread["units"] == 0
+
+
+@pytest.mark.parametrize("override", [
+    {"opposite_odds": None}, {"odds_source": "assumed"}, {"market_line": 3.5},
+    {"market_updated_at": "2026-09-12T10:00Z"}, {"market_updated_at": "2026-09-13T17:00Z"},
+    {"market_priced": False}, {"game_start_time": "2026-09-13T12:00Z"},
+    {"season_type": "PRE"}, {"result": "loss"},
+])
+def test_unavailable_or_closed_side_stays_a_forecast(override):
+    from scripts.team_price_check import apply_nfl_side_prices
+
+    pick = dict(market="spread", line=4.5, market_line=4.5, odds=-110, opposite_odds=-110,
+                market_priced=True, odds_source="posted_market", probability=0.55,
+                game_start_time="2026-09-13T17:00Z", market_updated_at="2026-09-13T11:55Z",
+                decision="PASS", units=0, decision_reason="research_only")
+    pick.update(override)
+    rows = [pick]
+    apply_nfl_side_prices(rows, now=datetime(2026, 9, 13, 12, tzinfo=timezone.utc))
+    assert rows == [pick] and pick["decision"] == "PASS" and pick["units"] == 0

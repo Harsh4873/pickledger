@@ -32,7 +32,7 @@ from scripts.merge_model_cache_payload import (  # noqa: E402
 )
 from scripts.mlb_team_consensus import apply_mlb_team_consensus_to_payload  # noqa: E402
 from scripts.nba_linked_margin import link_nba_winner_to_margin, price_check_nba_winner  # noqa: E402
-from scripts.team_price_check import apply_team_price_check  # noqa: E402
+from scripts.team_price_check import apply_nfl_side_prices, apply_team_price_check  # noqa: E402
 from scripts.pick_calibration import apply_calibration_to_payload  # noqa: E402
 from scripts.team_prop_pregame_ledger import (  # noqa: E402
     TEAM_PROP_MODEL_KEYS,
@@ -326,6 +326,10 @@ def _write_json_cache(date_iso: str, payload: dict[str, Any]) -> dict[str, Any]:
     # Attach real pregame market prices to every bucket in the merged slate
     # (in-house models and external feeds alike) before it is snapshotted.
     apply_market_odds_to_payload(merged)
+    # Freeze the NFL research call at the price actually published.
+    nfl = merged["models"].get("nfl")
+    if isinstance(nfl, dict):
+        apply_nfl_side_prices(nfl.get("picks") or [], now=datetime.now(timezone.utc))
     # NBA New's winner rows are only BET/LEAN when the shared-margin view,
     # leaned toward the no-vig price, still beats the posted price.
     print(f"[nba-price-check] {price_check_nba_winner(merged)}")

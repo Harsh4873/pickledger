@@ -1064,7 +1064,7 @@ function renderDecisionBoardHtml(picks: Pick[], itemLabel: string): string {
     return `<section class="home-decision-board home-decision-${decision.toLowerCase()}" data-home-decision="${decision}">
       <div class="home-decision-head">
         <div>
-          <div class="home-decision-kicker">${decision === 'BET' ? 'BETTING' : decision === 'LEAN' ? 'SMALLER PLAYS' : 'FORECASTS · 0U'}</div>
+          <div class="home-decision-kicker">${decision === 'BET' ? 'BETTING' : decision === 'LEAN' ? 'MODEL LEANS' : 'FORECASTS · 0U'}</div>
           <div class="home-decision-title">${decision === 'BET' ? 'Bets' : decision === 'LEAN' ? 'Leans' : 'Model predictions'}</div>
           <div class="home-decision-meta">${escapeHtml(homeDecisionSectionMeta(decision, sectionPicks.length, itemLabel))}</div>
         </div>
@@ -1227,6 +1227,7 @@ function renderHome(): void {
   renderResearchBoard();
   renderSimulatorResearch();
   renderHomeProfitDesk();
+  renderHomeNflPrices();
   const datedPicks = datedModePicks();
   renderDecisionFilters(datedPicks);
   const picks = boardPicks();
@@ -1326,6 +1327,64 @@ function renderSourceStatus(): void {
   container.querySelector('details')?.addEventListener('toggle', event => {
     sourceStatusOpen = (event.currentTarget as HTMLDetailsElement).open;
   });
+}
+
+function renderHomeNflPrices(): void {
+  const section = document.getElementById('home-nfl-prices');
+  if (!section) return;
+  const now = Date.now();
+  const sides = activePickMode === 'team' && homeMode !== 'settled' ? getTeamPicks().filter(pick =>
+    pick.date === selectedDate && pick.sport === 'NFL' && pick.decision_basis === 'nfl_side_price'
+    && (pick.source === 'NFL Spread' || pick.source === 'NFL ML')
+    && isOpenPick(pick) && Date.parse(pick.start_time || '') > now) : [];
+  section.hidden = !sides.length;
+  if (section.hidden) {
+    section.innerHTML = '';
+    return;
+  }
+
+  const cards = sides.flatMap(pick => {
+    const { odds, probability } = pick;
+    if (dailyDecision(pick) !== 'LEAN' || !pick.price_verified || odds == null || Math.abs(odds) < 100
+      || probability == null || pick.market_priced !== true) return [];
+    const quote = String(pick.market_updated_at || pick.market_retrieved_at || '');
+    const age = now - Date.parse(quote);
+    if (!Number.isFinite(age) || age < -300_000 || age > 86_400_000) return [];
+    // Check the displayed odds too, so a mismatched cache row cannot advertise an old edge.
+    const required = odds > 0 ? 100 / (100 + odds) : -odds / (100 - odds);
+    if (probability <= required || required !== pick.market_break_even_probability) return [];
+    const book = String(pick.market_odds_provider || '').replace(/^espn_scoreboard:/, '');
+    const provider = book && book !== 'unknown' ? book : pick.odds_source === 'nflverse_posted_lines' ? 'nflverse' : 'Odds';
+    const quoteDate = centralDateKey(new Date(quote));
+    const stamp = (quoteDate === selectedDate ? '' : dateLabel(quoteDate) + ' · ') + formatStart(quote);
+    return [{ pick, odds, probability, required, provider, stamp, gap: 100 * (probability - required) }];
+  }).sort((a, b) => b.gap - a.gap);
+  section.innerHTML = `
+    <div class="sim-strip-head">
+      <div>
+        <div class="sim-strip-kicker">NFL MODEL · PREGAME · 0U</div>
+        <h2 id="home-nfl-title">NFL picks above break-even</h2>
+      </div>
+      <div class="sim-strip-record"><strong>${cards.length} of ${sides.length} forecasts</strong>
+        <span>Spreads &amp; moneylines · ${escapeHtml(dateLabel(selectedDate))}</span></div>
+    </div>
+    ${cards.length ? `<div class="sim-strip-grid">${cards.map(({ pick, odds, probability, required, provider, stamp, gap }) => {
+      const team = pickedTeam(pick);
+      return `<article class="sim-card">
+        <div class="sim-card-top">
+          <span class="sim-card-grade">${pick.source === 'NFL ML' ? 'Moneyline' : 'Spread'} · LEAN</span>
+          <span class="sim-card-status tone-win">${gap < 0.01 ? '&lt;0.01' : '+' + gap.toFixed(2)} pp</span>
+        </div>
+        <div class="sim-card-pick">${teamLogoHtml(team, team?.name || pick.pick, 'md')}
+          <div class="sim-card-title">${escapeHtml(pickSelectionText(pick))} · ${formatAmericanOddsValue(odds)}</div>
+        </div>
+        <div class="sim-card-meta">${escapeHtml(pick.matchup || '')} · ${formatStart(pick.start_time)}</div>
+        <div class="sim-card-price">Model <strong>${(100 * probability).toFixed(2)}%</strong> · Break-even ${(100 * required).toFixed(2)}%</div>
+        <div class="sim-card-meta">${escapeHtml(provider)} as of ${escapeHtml(stamp)}</div>
+      </article>`;
+    }).join('')}</div>
+    <div class="sim-strip-more">Ranked by percentage points above break-even. Check the line and odds again before following.</div>`
+      : '<div class="sim-card-meta">No upcoming NFL sides beat a verified price. All forecasts remain on the board.</div>'}`;
 }
 
 let simulatorLedger: SimulatorLedger | null = null;
@@ -5242,6 +5301,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   render();
   window.setInterval(() => {
     if (latestPicksUpdatedAt) updateSyncStatus();
+    if (homeTabActive() && !document.getElementById('home-nfl-prices')?.hidden) renderHomeNflPrices();
   }, 60_000);
   window.setInterval(() => void refreshForCentralClock(), AUTO_REFRESH_MS);
   document.addEventListener('visibilitychange', () => {
