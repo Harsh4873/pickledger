@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "Simulator",
-  "ledger_revision": "0e0ed49a017bfe4f0e44fb97970bd856e991a99b",
+  "ledger_revision": "e761d15c9e843bd351cfe10c22b772c68759da03",
   "picks": [
     {
       "category": "spread",
@@ -5759,7 +5759,13 @@
       "first_seen_at": "2026-12-19T14:43:42Z",
       "ingestion": "pregame",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "loss",
+        "actual": 1,
+        "units": -1,
+        "settled_at": "2026-12-19T19:51:21Z"
+      },
+      "result_revision": "a8178c763cdc27bf1fd2b1f368594c9fa9ae5f0e"
     },
     {
       "category": "nhl_prop",
@@ -5792,7 +5798,39 @@
       "ingestion": "pregame",
       "pickledger_units": 0,
       "result": null
+    },
+    {
+      "category": "nhl_prop",
+      "date": "2026-12-19",
+      "eventId": "401892964",
+      "title": "Nikita Kucherov Under 0.5 assists",
+      "projectionLabel": "Model projection 1 assists",
+      "matchup": "TB at TOR",
+      "tip": "2026-12-20T00:00:00Z",
+      "pricedAt": "2026-12-19T21:04:11.368Z",
+      "posted_at": "2026-12-19T21:06:54Z",
+      "book": "DraftKings",
+      "odds": 125,
+      "modelProbability": 0.45451817952981927,
+      "breakEven": 0.4444444444444444,
+      "expectedReturn": 0.022665903942093335,
+      "grade": "THIN",
+      "settle": {
+        "kind": "nhl_prop",
+        "athlete_id": "2563060",
+        "market": "assists",
+        "side": "under",
+        "line": 0.5
+      },
+      "evidence": "Below the edge bar: the simulation has it at 55.1% against the market’s 41.4%, which blend to 45.5%; that clears the 44.4% break-even by 1.0 points.",
+      "source_first_revision": "e761d15c9e843bd351cfe10c22b772c68759da03",
+      "source_first_committed_at": "2026-12-19T21:10:18Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-19T21:59:04Z",
+      "ingestion": "pregame",
+      "pickledger_units": 0,
+      "result": null
     }
   ],
-  "imported_at": "2026-12-19T18:53:45Z"
+  "imported_at": "2026-12-19T21:59:04Z"
 }
