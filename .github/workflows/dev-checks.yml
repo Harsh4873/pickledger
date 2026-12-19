@@ -21,11 +21,12 @@ jobs:
         with:
           fetch-depth: 1
           lfs: false
-          # Vite uses source/root assets; frontend tests mock cache requests.
+          # Vite bundles the frozen price review. Tests mock daily cache requests.
           # Sparse checkout also enables checkout's blob:none fetch filter.
           sparse-checkout: |
             src
             tests
+            data/backtests
 
       - name: Setup Node
         uses: actions/setup-node@v4
