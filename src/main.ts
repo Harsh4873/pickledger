@@ -369,7 +369,8 @@ function pickExpandableDetails(pick: Pick): { reason: string; factors: string[] 
   if (isPuckLine && typeof pick.poisson_probability === 'number') {
     factors.push(`Team ratings alone ${formatProbabilityValue(pick.poisson_probability)}`);
   }
-  if ((isSpread || isPuckLine || typeof pick.margin_probability === 'number') && probability != null) {
+  const isNhlWinner = pick.source === 'NHL ML' && pick.moneyline_price != null;
+  if ((isSpread || isPuckLine || isNhlWinner || typeof pick.margin_probability === 'number') && probability != null) {
     const fair = pick.market_no_vig_selected_probability ?? pick.market_probability;
     if (typeof fair === 'number') factors.push(`Market without vig ${formatProbabilityValue(fair)}`);
     if (pick.price_verified && pick.odds && Math.abs(pick.odds) >= 100) {
@@ -1392,20 +1393,24 @@ function renderHomeNflPrices(): void {
       : '<div class="sim-card-meta">No upcoming NFL sides beat a verified price. All forecasts remain on the board.</div>'}`;
 }
 
-function nhlPuckPrice(pick: Pick, now: number) {
+function nhlPriceCard(pick: Pick, now: number) {
+  const moneyline = pick.source === 'NHL ML';
   if (!pick.price_verified || pick.market_priced !== true || pick.probability == null ||
-      pick.line !== pick.market_line || Math.abs(pick.line ?? 0) !== 1.5 ||
+      (!moneyline && (pick.line !== pick.market_line || Math.abs(pick.line ?? 0) !== 1.5)) ||
       typeof pick.odds !== 'number' || Math.abs(pick.odds) < 100 ||
       typeof pick.opposite_odds !== 'number' || Math.abs(pick.opposite_odds) < 100) return null;
   const quote = String(pick.market_retrieved_at || '');
   const age = now - Date.parse(quote);
   if (!Number.isFinite(age) || age < -300_000 || age > 86_400_000 ||
       quote !== pick.market_odds_captured_at || Date.parse(quote) >= Date.parse(pick.start_time || '')) return null;
-  const price = pick.puck_line_price as Record<string, unknown> | undefined;
+  const price = (moneyline ? pick.moneyline_price : pick.puck_line_price) as Record<string, unknown> | undefined;
   if (!price?.above_price || (price.side !== 'home' && price.side !== 'away')) return null;
   const opposite = price.side !== pick.side;
   const team = price.side === 'home' ? pick.home_team : pick.away_team;
-  const line = Number(pick.line) * (opposite ? -1 : 1);
+  if (moneyline && (opposite || pick.team !== team || pick.probability <= 0.5 ||
+      price.rule !== 'nhl_ml_winner_above_price_v1' || price.opposite_odds !== pick.opposite_odds ||
+      pick.odds_source !== 'draftkings' || pick.season_type !== 'REG')) return null;
+  const line = moneyline ? undefined : Number(pick.line) * (opposite ? -1 : 1);
   const odds = opposite ? pick.opposite_odds : pick.odds;
   const probability = opposite ? Number((1 - pick.probability).toFixed(4)) : pick.probability;
   const required = odds > 0 ? 100 / (100 + odds) : -odds / (100 - odds);
@@ -1414,44 +1419,55 @@ function nhlPuckPrice(pick: Pick, now: number) {
       probability !== price.probability || !(probability > required && probability < 1)) return null;
   const quoteDate = centralDateKey(new Date(quote));
   const stamp = (quoteDate === selectedDate ? '' : dateLabel(quoteDate) + ' · ') + formatStart(quote);
-  return { pick, team, line, odds, probability, required, stamp, opposite, ev: probability / required - 1 };
+  const label = line == null ? 'ML' : (line > 0 ? '+' : '') + line;
+  const limit = moneyline && typeof price.worst_odds === 'number' ? price.worst_odds : null;
+  return { pick, team, label, limit, odds, probability, required, stamp, opposite, ev: probability / required - 1 };
 }
 
 function renderHomeNhlPrices(): void {
-  const section = document.getElementById('home-nhl-prices');
-  if (!section) return;
   const now = Date.now();
-  const picks = activePickMode === 'team' && homeMode !== 'settled' ? getTeamPicks().filter(pick =>
-    pick.date === selectedDate && pick.sport === 'NHL' && pick.source === 'NHL Spread'
-    && isOpenPick(pick) && Date.parse(pick.start_time || '') > now && pick.puck_line_price) : [];
+  const upcoming = activePickMode === 'team' && homeMode !== 'settled' ? getTeamPicks().filter(pick =>
+    pick.date === selectedDate && pick.sport === 'NHL' && isOpenPick(pick)
+    && Date.parse(pick.start_time || '') > now) : [];
+  renderNhlMarket('home-nhl', upcoming.filter(p => p.source === 'NHL Spread' && p.puck_line_price), now);
+  renderNhlMarket('home-nhl-ml', upcoming.filter(p => p.source === 'NHL ML' && p.moneyline_price), now);
+}
+
+function renderNhlMarket(id: 'home-nhl' | 'home-nhl-ml', picks: Pick[], now: number): void {
+  const section = document.getElementById(`${id}-prices`);
+  if (!section) return;
+  const moneyline = id === 'home-nhl-ml';
   section.hidden = !picks.length;
   if (section.hidden) {
     section.innerHTML = '';
     return;
   }
-  const cards = picks.map(pick => nhlPuckPrice(pick, now))
+  const cards = picks.map(pick => nhlPriceCard(pick, now))
     .filter(card => card != null).sort((a, b) => b.ev - a.ev);
   section.innerHTML = `
     <div class="sim-strip-head">
       <div>
         <div class="sim-strip-kicker">NHL · PRICE RESEARCH · 0U</div>
-        <h2 id="home-nhl-title">Puck lines above break-even</h2>
+        <h2 id="${id}-title">${moneyline ? 'NHL moneylines' : 'Puck lines'} above break-even</h2>
       </div>
       <div class="sim-strip-record"><strong>${cards.length} of ${picks.length} games</strong>
-        <span>Both sides checked · ${escapeHtml(dateLabel(selectedDate))}</span></div>
+        <span>${moneyline ? 'Projected winners' : 'Both sides checked'} · ${escapeHtml(dateLabel(selectedDate))}</span></div>
     </div>
-    ${cards.length ? `<div class="sim-strip-grid">${cards.map(({pick, team, line, odds, probability, required, stamp, opposite, ev}) => `
+    ${cards.length ? `<div class="sim-strip-grid">${cards.map(({pick, team, label, limit, odds, probability, required, stamp, opposite, ev}) => `
       <article class="sim-card">
-        <div class="sim-card-top"><span class="sim-card-grade">${opposite ? 'Opposite the forecast' : 'Matches forecast'}</span>
+        <div class="sim-card-top"><span class="sim-card-grade">${moneyline ? 'Projected winner' : opposite ? 'Opposite the forecast' : 'Matches forecast'}</span>
           <span class="sim-card-status">${ev < 0.001 ? '&lt;0.1%' : formatEvValue(ev)} est. EV</span></div>
         <div class="sim-card-pick">${teamLogoHtml(findTeam('NHL', team), team, 'md')}
-          <div class="sim-card-title">${escapeHtml(team)} ${line > 0 ? '+' : ''}${line} · ${formatAmericanOddsValue(odds)}</div>
+          <div class="sim-card-title">${escapeHtml(team)} ${label} · ${formatAmericanOddsValue(odds)}</div>
         </div>
         <div class="sim-card-meta">${escapeHtml(pick.matchup || '')} · ${formatStart(pick.start_time)}</div>
-        <div class="sim-card-price">Cover <strong>${(100 * probability).toFixed(2)}%</strong> · Break-even ${(100 * required).toFixed(2)}%</div>
+        <div class="sim-card-price">${moneyline ? 'Win' : 'Cover'} <strong>${(100 * probability).toFixed(2)}%</strong> · Break-even ${(100 * required).toFixed(2)}%</div>
+        ${limit == null ? '' : `<div class="sim-card-price">Price needed <strong>${formatAmericanOddsValue(limit)}</strong> or better</div>`}
         <div class="sim-card-meta">${pick.odds_source === 'draftkings' ? 'DraftKings' : 'Odds'} as of ${escapeHtml(stamp)}</div>
       </article>`).join('')}</div>
-    <div class="sim-strip-more">The board predicts the likelier cover. A higher payout can favor the other side. These price estimates are unproven.</div>`
+    <div class="sim-strip-more">${moneyline
+      ? 'Only the predicted winner qualifies. The price limit uses the displayed forecast. The historical sample is small.'
+      : 'The board predicts the likelier cover. A higher payout can favor the other side. These price estimates are unproven.'}</div>`
       : '<div class="sim-card-meta">No verified price clears break-even. Every forecast stays on the board.</div>'}`;
 }
 
@@ -5371,7 +5387,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (latestPicksUpdatedAt) updateSyncStatus();
     if (homeTabActive()) {
       if (!document.getElementById('home-nfl-prices')?.hidden) renderHomeNflPrices();
-      if (!document.getElementById('home-nhl-prices')?.hidden) renderHomeNhlPrices();
+      if (document.querySelector('#home-nhl-prices:not([hidden]), #home-nhl-ml-prices:not([hidden])')) renderHomeNhlPrices();
     }
   }, 60_000);
   window.setInterval(() => void refreshForCentralClock(), AUTO_REFRESH_MS);

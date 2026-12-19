@@ -38,13 +38,13 @@ def fit_away_adjustment(rows, effective, weight):
             "away_adjustment": round(sum(errors) / (len(errors) + 200), 8)}
 
 
-def price_results(forecasts):
+def price_results(forecasts, *, price_key="puck_line_price"):
     """At most one side per game, paid at its own odds. Group uncertainty by slate."""
     days = defaultdict(list)
     wins = opposite = 0
     worse_net = 0.0
     for pick, won in forecasts:
-        price = pick.get("puck_line_price")
+        price = pick.get(price_key)
         if not price or not price["above_price"]:
             continue
         switched = price["side"] != pick["side"]

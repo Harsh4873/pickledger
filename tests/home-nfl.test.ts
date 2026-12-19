@@ -8,6 +8,8 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
   assert.match(html, /id="home-nfl-prices"[^>]*><\/section>\s*<section id="home-nhl-prices"/);
   const section = { hidden: true, innerHTML: '' };
   const nhl = { hidden: true, innerHTML: '' };
+  const ml = { hidden: true, innerHTML: '' };
+  assert.match(html, /id="home-nhl-prices"[^>]*><\/section>\s*<section id="home-nhl-ml-prices"/);
   const ui = {} as { switchTab: (tab: string) => void };
   const date = '2026-12-19';
   let now = Date.parse(date + 'T16:00:00Z');
@@ -26,7 +28,9 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
       addEventListener() {},
       querySelector: () => null,
       querySelectorAll: () => [],
-      getElementById: (id: string) => id === 'home-nfl-prices' ? section : id === 'home-nhl-prices' ? nhl : id === 'home-date-popover' ? calendar : null,
+      getElementById: (id: string) => ({
+        'home-nfl-prices': section, 'home-nhl-prices': nhl, 'home-nhl-ml-prices': ml, 'home-date-popover': calendar,
+      } as Record<string, unknown>)[id] ?? null,
     },
   });
   t.after(() => {
@@ -60,7 +64,28 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
     market_retrieved_at: quote, market_odds_captured_at: quote,
     puck_line_price: { side: 'away', team: 'Philadelphia Flyers', probability: .40, line: -1.5, odds: 180, above_price: true },
   };
+  const winner = {
+    date, sport: 'NHL', season_type: 'REG', market: 'h2h', decision: 'PASS', units: 0,
+    start_time: date + 'T18:00:00Z', market_retrieved_at: quote, market_odds_captured_at: quote,
+    market_priced: true, odds_source: 'draftkings', price_verified: true, odds: -140, opposite_odds: 120,
+    team: 'Boston Bruins', home_team: 'Boston Bruins', away_team: 'Philadelphia Flyers', matchup: 'PHI @ BOS',
+    pick: 'Boston Bruins ML', side: 'home', probability: .6, moneyline_price: {
+      rule: 'nhl_ml_winner_above_price_v1', team: 'Boston Bruins', side: 'home', probability: .6,
+      odds: -140, opposite_odds: 120, above_price: true, worst_odds: -149,
+    },
+  };
   const hockey = [
+    winner,
+    { ...winner, pick: 'Changed odds', odds: -142 },
+    { ...winner, pick: 'Changed opponent price', opposite_odds: 125 },
+    { ...winner, pick: 'Wrong side', moneyline_price: { ...winner.moneyline_price, side: 'away' } },
+    { ...winner, pick: 'Stale ML', market_retrieved_at: '2026-12-17T16:30Z', market_odds_captured_at: '2026-12-17T16:30Z' },
+    { ...winner, pick: 'Moneyline finished', result: 'win' },
+    { ...winner, pick: 'Tied price', start_time: date + 'T21:00:00Z', odds: -150,
+      moneyline_price: { ...winner.moneyline_price, odds: -150 } },
+    { ...winner, team: 'Minnesota Wild', away_team: 'Minnesota Wild', pick: 'Minnesota Wild ML',
+      matchup: 'MIN @ BOS', side: 'away', probability: .65,
+      moneyline_price: { ...winner.moneyline_price, probability: .65, side: 'away', team: 'Minnesota Wild', worst_odds: -185 } },
     puck, { ...puck, pick: 'Line changed', market_line: -1.5 },
     { ...puck, pick: 'Price changed', opposite_odds: 160 },
     { ...puck, pick: 'Expired', market_retrieved_at: '2026-12-17T16:30Z', market_odds_captured_at: '2026-12-17T16:30Z' },
@@ -77,6 +102,13 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
   button.click();
   assert.equal(getTeamPicks().length, picks.length + hockey.length);
   assert.equal(section.hidden, false);
+  assert.equal(ml.hidden, false);
+  assert.match(ml.innerHTML, /NHL moneylines above break-even/);
+  assert.equal(ml.innerHTML.match(/<article/g)?.length, 2);
+  assert.match(ml.innerHTML, /Minnesota Wild ML · -140[\s\S]*Boston Bruins ML · -140/);
+  assert.match(ml.innerHTML, /60.00%.*Break-even 58.33%/);
+  assert.match(ml.innerHTML, /Price needed.*-149.*or better/);
+  assert.ok(getTeamPicks().some(row => row.pick === winner.pick && row.decision === 'PASS' && row.units === 0));
   assert.equal(nhl.hidden, false);
   assert.match(nhl.innerHTML, /Opposite the forecast/);
   assert.match(nhl.innerHTML, /Philadelphia Flyers -1.5 · \+180/);
@@ -91,10 +123,12 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
   ui.switchTab('home');
   assert.match(section.innerHTML, /No upcoming NFL sides/);
   assert.match(nhl.innerHTML, /No verified price/);
+  assert.match(ml.innerHTML, /No verified price/);
   assert.doesNotMatch(section.innerHTML, /CIN|KC/);
   button.dataset.date = '2026-12-20';
   button.click();
   assert.equal(section.hidden, true);
   assert.equal(nhl.hidden, true);
+  assert.equal(ml.hidden, true);
   assert.equal(getTeamPicks().length, picks.length + hockey.length);
 });
