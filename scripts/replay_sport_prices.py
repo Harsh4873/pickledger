@@ -79,7 +79,7 @@ class Offer:
 
 
 def estimate(model, market, probability, odds, line=None, push=None):
-    """The MLS probabilities already exclude pushes. CFB and NHL publish raw wins."""
+    """The MLS and NFL probabilities already exclude pushes. CFB and NHL publish raw wins."""
     p = score._number(probability)
     if p is None or not 0 < p < 1:
         return None
@@ -88,7 +88,7 @@ def estimate(model, market, probability, odds, line=None, push=None):
     q = score._number(0 if push is None else push)
     if q is None or not 0 <= q < 1 or (line is not None and line % 1 and q):
         return None
-    win = p * (1 - q) if model == "mls" else p
+    win = p * (1 - q) if model in {"mls", "nfl"} else p
     if win + q > 1:
         return None
     return win / american_implied_probability(odds) + q - 1

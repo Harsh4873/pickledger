@@ -64,6 +64,7 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
     { ...base, pick: 'Assumed price', odds_source: 'assumed' },
     { ...base, pick: 'Stale price', market_updated_at: '2026-12-17T15:55:00Z' },
     { ...base, pick: 'Other market', market: 'totals' },
+    { date, sport: 'NFL', decision: 'PASS', projection_only: true, pick: 'Projected total 44.1', market: 'totals' },
     { ...base, pick: 'Already started', start_time: date + 'T15:58:00Z' },
     { ...base, pick: 'Already graded', result: 'win' },
   ];
@@ -158,6 +159,10 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
   audit.openReport();
   assert.match(report.innerHTML, /Five cents worse/);
   assert.match(report.innerHTML, /Retrained moneylines/);
+  assert.match(report.innerHTML, /Retrained NFL spreads[\s\S]*31–13–1/);
+  assert.match(report.innerHTML, /Retrained NFL moneylines[\s\S]*21–10–0/);
+  assert.match(report.innerHTML, /Retrained NFL totals[\s\S]*Testing only/);
+  assert.ok(getTeamPicks().some(p => p.pick === 'Projected total 44.1' && p.odds == null));
   assert.match(report.innerHTML, /Brier score, lower is better/);
   assert.match(report.innerHTML, /Too few signals to establish an edge/);
   assert.match(report.innerHTML, /No verified sample/);

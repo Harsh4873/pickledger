@@ -647,6 +647,8 @@ def _attach_pick(
     bucket_key: str,
     captured_at: str,
 ) -> bool:
+    if pick.get("projection_only") is True:
+        return False
     markets = game.get("markets") or {}
     if (bucket_key in {"nhl", "mls"} and pick.get("staking_candidate_fingerprint")
             and pick.get("market_priced") is True and pick.get("market_retrieved_at")):

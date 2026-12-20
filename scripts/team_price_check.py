@@ -105,7 +105,8 @@ def apply_nfl_side_prices(picks: list[dict[str, Any]], *, now: datetime) -> None
         else:
             threshold = break_even(odds)
             gap = probability - threshold
-            ev = probability / threshold - 1
+            push = (_number(pick.get("push_probability")) or 0) if pick.get("probability_conditional_on_no_push") else 0
+            ev = (probability / threshold - 1) * (1 - push)
             reason = "positive_expected_value" if gap > 0 else "no_positive_expected_value"
             # Keep the separate no-vig comparison consistent with the same pair.
             fair = two_sided_no_vig(odds, opposite)

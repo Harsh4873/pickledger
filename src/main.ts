@@ -1,6 +1,7 @@
 import { fetchJsonWithTimeout } from './http';
 import { isSimulatorProp, simulatorRecord, simulatorSport, type SimulatorLedger, type SimulatorPick } from './simulator-research';
 import { accentColor, findTeam, gameTeams, headshotUrl, pickedTeam, teamInitials, type TeamInfo } from './teams';
+import nflFitReview from '../data/backtests/nfl_retrain.json' with { type: 'json' };
 import nbaFitReview from '../data/backtests/nba_margin.json' with { type: 'json' };
 import { marketLabel, priceReview, reviewedWinner, reviewStatus, type MarketReview } from './sport-prices';
 import { initModelBacktests } from './backtests';
@@ -1352,6 +1353,35 @@ function renderSourceStatus(): void {
   });
 }
 
+function nflModelReview(): string {
+  const { archived, closing, training_games, launch_games, through } = nflFitReview;
+  return (['spread', 'h2h', 'totals'] as const).map(key => {
+    const { previous, points, direct, market } = archived[key];
+    const labels = { spread: 'spreads', h2h: 'moneylines', totals: 'totals' };
+    const record = (row: typeof points) => `${row.wins}–${row.losses}–${row.pushes} · ${signedUnits(row.net)}`;
+    const historical = closing[key].points;
+    return `<details class="price-market">
+      <summary><span>Retrained NFL ${labels[key]}</span>
+        <strong>${points.selected} · ${signedUnits(points.net)}</strong>
+        <span>${key === 'totals' ? 'Testing only' : 'Replay only'}</span></summary>
+      <div class="sim-card-meta">
+        ${escapeHtml(dateLabel(points.first))} – ${escapeHtml(dateLabel(points.last))} · ${points.settled} paired pregame prices.
+        Trained on ${training_games} games through the 2025 season.<br>
+        Price screen · Previous ${record(previous)} · Retrained ${record(points)}<br>
+        All predictions excluding pushes · Previous ${previous.correct}/${previous.decisions} · Retrained ${points.correct}/${points.decisions}<br>
+        Brier score, lower is better · Previous ${previous.brier.toFixed(4)} · Retrained ${points.brier.toFixed(4)} · No-vig market ${market.brier.toFixed(4)}<br>
+        Five cents worse ${signedUnits(points.worse)} · 95% ROI range by date ${formatEvValue(points.low)} to ${formatEvValue(points.high)}<br>
+        Separate 2018–25 closing prices · ${historical.selected} screened · ${signedUnits(historical.net)}<br>
+        A second model trained directly on outcomes produced ${direct.selected ? record(direct) : 'no qualifying prices'}.
+        We compared both models on this sample. Future results will test whether the gains hold up.<br>
+        ${key === 'totals' ? 'The previous totals forecast stays on the board while both new models run alongside it.'
+          : `The new forecast uses ${launch_games} games through ${escapeHtml(through)}.`}
+        The archived records below cover the original picks.
+      </div>
+    </details>`;
+  }).join('');
+}
+
 function nbaModelReview(): string {
   const { previous, retrained, market_brier, launch } = nbaFitReview;
   const record = (row: typeof retrained) => `${row.correct}/${row.forecasts} winners · ${row.margin_rmse.toFixed(2)} points RMSE`;
@@ -1409,7 +1439,7 @@ function renderPriceReview(): void {
       profit in both halves by date, and profit after each stress test.</p>
     ${[...sports].map(([sport, markets]) => `<details class="price-sport">
       <summary>${escapeHtml(sport)} <span>${markets.map(m => m.passes ? marketLabel(m) : '').filter(Boolean).map(escapeHtml).join(' · ') || 'Tracking only'}</span></summary>
-      ${sport === 'NBA' ? nbaModelReview() : ''}
+      ${sport === 'NBA' ? nbaModelReview() : sport === 'NFL' ? nflModelReview() : ''}
       ${rows(markets)}
     </details>`).join('')}
     <p>Historical results span model versions. The 95% ranges resample dates and do not account for testing multiple markets.
@@ -1509,7 +1539,7 @@ function renderHomeNflPrices(): void {
         <div class="sim-card-meta">${escapeHtml(provider)} as of ${escapeHtml(stamp)}</div>
       </article>`;
     }).join('')}</div>
-    <div class="sim-strip-more">Ranked by percentage points above break-even. Spreads passed the historical review. Moneylines are tracking only. Check the latest odds and line.</div>`
+    <div class="sim-strip-more">Ranked by percentage points above break-even. The retrained sides gained at archived pregame prices and lost at historical closing prices. Both are tracking only.</div>`
       : '<div class="sim-card-meta">No upcoming NFL sides beat a verified price. All forecasts remain on the board.</div>'}`;
 }
 

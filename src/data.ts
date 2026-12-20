@@ -882,6 +882,8 @@ function isTrackedPick(pick: Pick): boolean {
   if (sport === 'CFB' || sport === 'NFL') {
     const market = String(pick.market || pick.market_type || '').trim().toLowerCase();
     if (market === 'spread') return true;
+    // Without a posted total, NFL publishes a point estimate with no over/under probability.
+    if (sport === 'NFL' && market === 'totals' && pick.projection_only === true) return true;
     const probability = Number(
       pick.probability ?? pick.calibrated_probability ?? Number.NaN,
     );

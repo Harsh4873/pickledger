@@ -30,6 +30,7 @@ from scripts.model_artifacts import ArtifactLoadError, serialized_artifact_load
 from scripts.team_price_check import apply_nfl_side_prices
 
 try:
+    import nfl_forecast as forecast
     from nfl_core import (
         FEATURE_NAMES,
         ensure_utc,
@@ -42,6 +43,7 @@ try:
         slate_seasons,
     )
 except ImportError:
+    from . import nfl_forecast as forecast
     from .nfl_core import (
         FEATURE_NAMES,
         ensure_utc,
@@ -96,7 +98,12 @@ def _load_artifacts() -> dict[str, Any]:
     import joblib
 
     metadata = json.loads((ARTIFACT_DIR / "metadata.json").read_text(encoding="utf-8"))
+    try:
+        refit = json.loads((ARTIFACT_DIR / "nfl_v2.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        refit = None
     return {
+        "refit": refit,
         "ml": joblib.load(ARTIFACT_DIR / "nfl_ml.joblib"),
         "ml_free": joblib.load(ARTIFACT_DIR / "nfl_ml_free.joblib"),
         "spread": joblib.load(ARTIFACT_DIR / "nfl_spread.joblib"),
@@ -227,6 +234,18 @@ def _confidence_label(probability: float) -> str:
     return "Low"
 
 
+def _comparison(refit, inputs, market, previous):
+    if not refit:
+        return {}, None
+    pair, residual = forecast.comparison(refit, inputs, market, previous)
+    line = inputs["total_line" if market == "totals" else "spread_line"]
+    return {
+        "nfl_comparison": pair,
+        "push_probability": forecast.push_rate(refit, market, line),
+        "probability_conditional_on_no_push": True,
+    }, residual
+
+
 def generate_nfl_picks(date_iso: str, *, now: datetime | None = None) -> dict[str, Any]:
     rows = load_games()
     if not rows:
@@ -248,6 +267,9 @@ def generate_nfl_picks(date_iso: str, *, now: datetime | None = None) -> dict[st
         }
     metadata = artifacts["metadata"]
     model_version = str(metadata.get("model_version") or "")
+    refit = artifacts.get("refit")
+    if refit and not (refit["through"] < refit["start"] <= date_iso):
+        refit = None
     head_features: dict[str, list[str]] = metadata.get("head_features") or {}
     policy: dict[str, Any] = metadata.get("decision_policy") or {}
     sigma_margin = float(metadata.get("margin_residual_sigma") or 13.0)
@@ -293,6 +315,15 @@ def generate_nfl_picks(date_iso: str, *, now: datetime | None = None) -> dict[st
         base = _row_base(game, date_iso, model_version, clock=clock)
         rounded_features = {name: round(float(features[name]), 4) for name in FEATURE_NAMES}
 
+        # Use the same precision available in immutable replay snapshots.
+        # Missing companion lines are filled only from market-free projections.
+        inputs = rounded_features.copy()
+        if refit:
+            if total_line is None:
+                inputs["total_line"] = forecast.predict(refit, inputs, "total_free")
+            if spread_line is None:
+                inputs["spread_line"] = forecast.predict(refit, inputs, "margin_free")
+
         # --- Moneyline (research) -------------------------------------------
         if spread_line is not None:
             p_home = float(artifacts["ml"].predict_proba(_vector(features, head_features["moneyline"]))[0][1])
@@ -300,6 +331,16 @@ def generate_nfl_picks(date_iso: str, *, now: datetime | None = None) -> dict[st
         else:
             p_home = float(artifacts["ml_free"].predict_proba(_vector(features, head_features["moneyline_free"]))[0][1])
             ml_probability_source = "market_free_logistic"
+        ml_extra = {}
+        if refit:
+            if spread_line is None:
+                p_home = forecast.predict(refit, inputs, "winner_free")
+                ml_probability_source = "market_free_logistic"
+            else:
+                ml_extra, _ = _comparison(refit, inputs, "h2h", p_home)
+                p_home = ml_extra["nfl_comparison"]["points"]
+                ml_probability_source = "nfl_v2_logistic"
+            ml_extra["model_version"] = refit["version"]
         home_ml = _american(game.get("home_moneyline"))
         away_ml = _american(game.get("away_moneyline"))
         pick_home = p_home >= 0.5
@@ -310,6 +351,7 @@ def generate_nfl_picks(date_iso: str, *, now: datetime | None = None) -> dict[st
         team = str(game.get("home_team") if pick_home else game.get("away_team"))
         picks.append({
             **base,
+            **ml_extra,
             "pick": f"{team} ML ({base['matchup']})",
             "market": "h2h",
             "market_type": "h2h",
@@ -337,15 +379,22 @@ def generate_nfl_picks(date_iso: str, *, now: datetime | None = None) -> dict[st
         # --- Spread -------------------------------------------------------------
         if spread_line is not None:
             margin_residual = float(artifacts["spread"].predict(_vector(features, head_features["spread"]))[0])
-            pick_home_spread = margin_residual > 0
+            spread_extra, new_residual = _comparison(refit, inputs, "spread", _phi(margin_residual / sigma_margin))
+            if refit:
+                margin_residual = new_residual
+                spread_extra.update(model_version=refit["version"], probability_source="nfl_v2_margin")
+                home_cover = spread_extra["nfl_comparison"]["points"]
+            else:
+                home_cover = _phi(margin_residual / sigma_margin)
+            pick_home_spread = home_cover >= .5 if refit else margin_residual > 0
             spread_team = str(game.get("home_team") if pick_home_spread else game.get("away_team"))
             team_line = -spread_line if pick_home_spread else spread_line
-            cover_prob = _phi(abs(margin_residual) / sigma_margin)
+            cover_prob = max(home_cover, 1 - home_cover)
             spread_odds = _american(game.get("home_spread_odds") if pick_home_spread else game.get("away_spread_odds"))
             spread_opposite = _american(game.get("away_spread_odds") if pick_home_spread else game.get("home_spread_odds"))
             spread_market = _no_vig(spread_odds, spread_opposite)
             decision, units, reason = _segment_decision(
-                policy.get("spread") or {"mode": "research_only"},
+                {} if refit else policy.get("spread") or {"mode": "research_only"},
                 direction="home" if pick_home_spread else "away",
                 residual=margin_residual,
                 odds=spread_odds,
@@ -355,6 +404,7 @@ def generate_nfl_picks(date_iso: str, *, now: datetime | None = None) -> dict[st
                 coverage["staked_rows"] += 1
             picks.append({
                 **base,
+                **spread_extra,
                 "pick": f"{spread_team} {team_line:+g} ({base['matchup']})",
                 "market": "spread",
                 "market_type": "spread",
@@ -385,6 +435,9 @@ def generate_nfl_picks(date_iso: str, *, now: datetime | None = None) -> dict[st
         # --- Total ----------------------------------------------------------------
         if total_line is not None:
             total_residual = float(artifacts["total"].predict(_vector(features, head_features["total"]))[0])
+            # Keep v1 totals and its frozen policy intact. Capture both
+            # challengers at exactly the same line for prospective grading.
+            total_extra, _ = _comparison(refit, inputs, "totals", _phi(total_residual / sigma_total))
             over = total_residual > 0
             direction = "over" if over else "under"
             total_prob = _phi(abs(total_residual) / sigma_total)
@@ -402,6 +455,7 @@ def generate_nfl_picks(date_iso: str, *, now: datetime | None = None) -> dict[st
                 coverage["staked_rows"] += 1
             picks.append({
                 **base,
+                **total_extra,
                 "pick": f"{direction.title()} {total_line:g} ({base['matchup']})",
                 "market": "totals",
                 "market_type": "totals",
@@ -428,6 +482,22 @@ def generate_nfl_picks(date_iso: str, *, now: datetime | None = None) -> dict[st
         else:
             total_residual = None
 
+        if refit:
+            for market, line, name in (("spread", spread_line, "spread_line"), ("totals", total_line, "total_line")):
+                if line is not None:
+                    continue
+                value = inputs[name]
+                label = (f"{base['home_team']} projected margin {value:+.1f}" if market == "spread"
+                         else f"Projected total {value:.1f}")
+                picks.append({
+                    **base, **_price_fields(None), "model_version": refit["version"],
+                    "market": market, "market_type": market, "features": rounded_features,
+                    "pick": f"{label} ({base['matchup']})", "selection": label,
+                    "projected_points": round(value, 2), "projection_only": True, "grade_supported": False,
+                    "decision": "PASS", "source_decision": "PASS", "units": 0,
+                    "actionability": "research", "decision_reason": "unpriced_projection",
+                })
+
         games_out.append({
             "game_id": base["game_id"],
             "matchup": base["matchup"],
@@ -449,6 +519,8 @@ def generate_nfl_picks(date_iso: str, *, now: datetime | None = None) -> dict[st
         note += f" {coverage['started_games']} started game(s) skipped; pre-kickoff rows are retained by the cache merge."
     if coverage["unpriced_games"]:
         note += f" {coverage['unpriced_games']} game(s) without posted lines published as unpriced research."
+    if not refit and date_iso >= forecast.START:
+        note += " NFL refit unavailable. Serving the previous version."
     if not evidence_ok:
         note += " Weekly team stats unavailable; segment gates disabled for this refresh."
     if not slate:
@@ -458,7 +530,7 @@ def generate_nfl_picks(date_iso: str, *, now: datetime | None = None) -> dict[st
         "ok": True,
         "date": date_iso,
         "model": "NFLModel",
-        "model_version": model_version,
+        "model_version": refit["version"] if refit else model_version,
         "shadow_mode": False,
         "actionability": "bet_signal",
         "coverage": coverage,

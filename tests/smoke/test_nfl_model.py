@@ -475,3 +475,90 @@ def test_unavailable_or_closed_side_stays_a_forecast(override):
     rows = [pick]
     apply_nfl_side_prices(rows, now=datetime(2026, 9, 13, 12, tzinfo=timezone.utc))
     assert rows == [pick] and pick["decision"] == "PASS" and pick["units"] == 0
+
+
+def test_nfl_refit_uses_new_sides_and_keeps_totals_comparisons(monkeypatch):
+    from NFLPredictionModel import nfl_forecast as forecast, nfl_model
+    from scripts.model_stake_policy import apply_stake_policy
+    from scripts.replay_sport_prices import estimate
+    from scripts.team_price_check import apply_team_price_check
+
+    artifacts = nfl_model._load_artifacts()
+    model = artifacts["refit"]
+    assert model["through"] < model["start"] == forecast.START
+    assert model["games"] > 5300
+    now = datetime(2026, 12, 20, 10, tzinfo=timezone.utc)
+    game = _game(forecast.START, 2026, 15, "KC", "LV", None, None, 3, 45.5)
+    bucket = _serve(monkeypatch, [game], forecast.START, now, artifacts)
+    data = {"models": {"nfl": bucket}}
+    apply_team_price_check(data, now=now)
+    apply_stake_policy(data, model_keys={"nfl"}, approvals={"approvals": []})
+    ml, spread, total = bucket["picks"]
+    for p in bucket["picks"]:
+        assert p["units"] == 0
+        pair = p["nfl_comparison"]
+        assert pair["version"] == forecast.VERSION
+        assert 0 < pair["direct"] < 1
+        active = "previous" if p is total else "points"
+        assert p["probability"] == pytest.approx(max(pair[active], 1 - pair[active]))
+        assert p["model_version"] == (artifacts["metadata"]["model_version"] if p is total else forecast.VERSION)
+        if p is not total:
+            assert p["expected_value"] == pytest.approx(estimate("nfl", p["market"], p["probability"],
+                p["odds"], p.get("line"), p["push_probability"]), abs=1e-6)
+    assert total["push_probability"] == 0 < spread["push_probability"] < 1
+    assert ml["model_home_win_probability"] == ml["nfl_comparison"]["points"]
+    # A historical refresh cannot borrow the new fit or change the graded version.
+    old = _serve(monkeypatch, [dict(game, gameday="2026-12-13")], "2026-12-13", now.replace(day=13), artifacts)
+    assert all("nfl_comparison" not in p for p in old["picks"])
+
+
+@pytest.mark.parametrize("spread,total", [(None, None), (None, 41), (3, None)])
+def test_refit_publishes_three_forecasts_without_lines_or_prices(monkeypatch, spread, total):
+    from NFLPredictionModel import nfl_model
+    from scripts.market_odds import _attach_pick
+
+    day = "2026-12-20"
+    now = datetime(2026, 12, 20, 10, tzinfo=timezone.utc)
+    row = _game(day, 2026, 15, "KC", "LV", None, None, spread, total,
+                home_moneyline="", away_moneyline="", home_spread_odds="", away_spread_odds="",
+                over_odds="", under_odds="")
+    bucket = _serve(monkeypatch, [row], day, now, nfl_model._load_artifacts())
+    picks = bucket["picks"]
+    assert len(picks) == 3 and {p["market"] for p in picks} == {"h2h", "spread", "totals"}
+    assert all(p["decision"] == "PASS" and not p["market_priced"] and not p["units"] for p in picks)
+    projected = [p for p in picks if p.get("projection_only")]
+    assert len(projected) == (spread is None) + (total is None)
+    for p in projected:
+        assert isinstance(p["projected_points"], float) and not p["grade_supported"]
+        assert "line" not in p and "probability" not in p
+        assert not _attach_pick(p, {}, bucket_key="nfl", captured_at=now.isoformat())
+
+
+def test_nfl_replay_grades_selected_odds_and_returns_pushes():
+    from scripts.retrain_nfl import graded
+
+    def pick(score, p):
+        return graded("2026-09-24", "game", "spread", score, p, (-125, 105), .08)
+
+    assert pick(-3, .46).profit() == pytest.approx(1.05)
+    assert pick(-3, .46).selected and not pick(2, .54).selected
+    assert pick(0, .7).profit() == 0
+    assert pick(0, .7).ev == pytest.approx(.92 * (.7 / (125 / 225) - 1))
+
+
+def test_nfl_replay_requires_a_matching_two_sided_quote_before_publication(monkeypatch):
+    from NFLPredictionModel import nfl_model
+    from scripts.retrain_nfl import paired
+
+    day = "2026-12-20"
+    now = datetime(2026, 12, 20, 10, tzinfo=timezone.utc)
+    row = _game(day, 2026, 15, "KC", "LV", None, None, 3, 44)
+    spread = _serve(monkeypatch, [row], day, now, nfl_model._load_artifacts())["picks"][1]
+    record = dict(market="spread", game_id=row["game_id"], pick=spread["pick"], slate_date=day,
+                  published_at=now.isoformat(), data_as_of=now.isoformat(), game_start_time=spread["start_time"],
+                  certification={"status": "certified"}, pregame_snapshot=spread)
+    assert paired(record)[2] == (-108, -112)
+    for bad in ({"market_line": 7.5}, {"opposite_odds": None}, {"market_updated_at": day + "T10:01Z"},
+                {"odds_source": "assumed"}, {"team": "GB"}):
+        assert paired(dict(record, pregame_snapshot={**spread, **bad})) is None
+    assert paired(dict(record, certification={})) is None
