@@ -1,6 +1,7 @@
 import { fetchJsonWithTimeout } from './http';
 import { isSimulatorProp, simulatorRecord, simulatorSport, type SimulatorLedger, type SimulatorPick } from './simulator-research';
 import { accentColor, findTeam, gameTeams, headshotUrl, pickedTeam, teamInitials, type TeamInfo } from './teams';
+import nbaFitReview from '../data/backtests/nba_margin.json' with { type: 'json' };
 import { marketLabel, priceReview, reviewedWinner, reviewStatus, type MarketReview } from './sport-prices';
 import { initModelBacktests } from './backtests';
 import { gradeablePickText } from './grading';
@@ -363,6 +364,12 @@ function pickExpandableDetails(pick: Pick): { reason: string; factors: string[] 
     factors.push(`Projected cover margin ${Math.abs(pick.model_margin_residual).toFixed(1)} points`);
   }
   if (pick.sport === 'NBA' && typeof pick.margin_probability === 'number') {
+    const fit = pick.nba_margin_fit as { games: number; through: string; rest: number; home_margin: number } | undefined;
+    if (fit && Number.isFinite(fit.home_margin) && Number.isFinite(fit.rest)) {
+      factors.push(`Team ratings trained on ${fit.games} games through ${dateLabel(fit.through)}`,
+        `Home margin before Simulator ${fit.home_margin.toFixed(1)} points`,
+        `Back-to-back adjustment for home team ${fit.rest.toFixed(1)} points`);
+    }
     factors.push(`Margin alone ${formatProbabilityValue(pick.margin_probability)}`);
     if (typeof pick.predicted_spread === 'number') factors.push(`Projected win margin ${pick.predicted_spread.toFixed(1)} points`);
   }
@@ -1345,6 +1352,27 @@ function renderSourceStatus(): void {
   });
 }
 
+function nbaModelReview(): string {
+  const { previous, retrained, market_brier, launch } = nbaFitReview;
+  const record = (row: typeof retrained) => `${row.correct}/${row.forecasts} winners · ${row.margin_rmse.toFixed(2)} points RMSE`;
+  return `<details class="price-market">
+    <summary><span>Retrained moneylines</span>
+      <strong>${retrained.signals} · ${signedUnits(retrained.flat_units)}</strong>
+      <span>Replay only</span></summary>
+    <div class="sim-card-meta">
+      Nov 1 – Dec 18, 2026 · Each month used earlier scores only.<br>
+      Previous · ${record(previous)}<br>Retrained · ${record(retrained)}<br>
+      Win probability error on ${retrained.priced} games with paired odds (Brier score, lower is better)<br>
+      Previous ${previous.priced_brier.toFixed(4)} · Retrained ${retrained.priced_brier.toFixed(4)} · Market without vig ${market_brier.toFixed(4)}<br>
+      The existing NBA price checks flagged ${retrained.wins} wins and ${retrained.signals - retrained.wins} losses.
+      At prices five cents worse the result was ${signedUnits(retrained.worse_five_cents)}.
+      Too few signals to establish an edge.<br>
+      The launch model used ${launch.games} final scores through ${escapeHtml(launch.through)}.
+      The archived results below cover the previously published picks.
+    </div>
+  </details>`;
+}
+
 function renderPriceReview(): void {
   const report = document.getElementById('home-price-report');
   if (!report || report.innerHTML) return;
@@ -1381,6 +1409,7 @@ function renderPriceReview(): void {
       profit in both halves by date, and profit after each stress test.</p>
     ${[...sports].map(([sport, markets]) => `<details class="price-sport">
       <summary>${escapeHtml(sport)} <span>${markets.map(m => m.passes ? marketLabel(m) : '').filter(Boolean).map(escapeHtml).join(' · ') || 'Tracking only'}</span></summary>
+      ${sport === 'NBA' ? nbaModelReview() : ''}
       ${rows(markets)}
     </details>`).join('')}
     <p>Historical results span model versions. The 95% ranges resample dates and do not account for testing multiple markets.

@@ -157,6 +157,9 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
   assert.equal(report.innerHTML, '');
   audit.openReport();
   assert.match(report.innerHTML, /Five cents worse/);
+  assert.match(report.innerHTML, /Retrained moneylines/);
+  assert.match(report.innerHTML, /Brier score, lower is better/);
+  assert.match(report.innerHTML, /Too few signals to establish an edge/);
   assert.match(report.innerHTML, /No verified sample/);
   assert.match(report.innerHTML, /MLB/);
   assert.match(report.innerHTML, /NFL/);

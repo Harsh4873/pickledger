@@ -8,7 +8,9 @@ New called the same team to win outright at 60%.
 
 This module gives every NBA New winner row one home margin:
 
-* NBA New's projected margin, averaged with Simulator's projected margin when
+* A fitted score differential for the current season, falling back to
+  NBA New's original projection when training coverage is unavailable.
+  The margin is averaged with Simulator's projected margin when
   Simulator posted a spread for the same game (both were about equally accurate
   on the 29 settled games they shared, 12.5 RMSE, and the average was best).
 * The winner is the side that margin favours. When that lands on the other
@@ -39,6 +41,9 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping
+
+from NBAPredictionModel import score_margin
+from scripts.price_clock import observed_quote_timing
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SIMULATOR_LEDGER = REPO_ROOT / "data" / "simulator_research" / "ledger.json"
@@ -206,6 +211,7 @@ def link_nba_winner_to_margin(
     simulator: Mapping[tuple[str, str, str], Mapping[str, Any]] | None = None,
     *,
     now: datetime | None = None,
+    fit_context: tuple | None = None,
 ) -> dict[str, int]:
     """Set each upcoming NBA New winner row from the shared margin. Runs before prices attach."""
     clock = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
@@ -219,12 +225,28 @@ def link_nba_winner_to_margin(
             continue
         original = _original(pick)
         nba_margin = _number(original.get("predicted_spread"))
-        if nba_margin is None:
-            continue
         home, away = str(pick["home_team"]), str(pick["away_team"])
         original_team = str(original.get("team") or pick.get("team") or "")
-        nba_home_margin = nba_margin if _norm(original_team) == _norm(home) else -nba_margin
+        day = pick.get("date") or payload.get("date")
+        model, played = score_margin.for_slate(day) if fit_context is None else fit_context
+        estimate = score_margin.projection(model, played, day, home, away)
+        if not estimate and nba_margin is None:
+            continue
+        # Keep monthly fits identifiable in the model and staking ledgers.
+        version = str(pick.get("prediction_model_version") or "").split(":fit-")[0]
+        if version:
+            pick["prediction_model_version"] = version + (":fit-" + estimate["fit_id"] if estimate else "")
+        if estimate:
+            pick["nba_margin_fit"] = estimate
+            nba_home_margin = estimate["home_margin"]
+        else:
+            pick.pop("nba_margin_fit", None)
+            nba_home_margin = nba_margin if _norm(original_team) == _norm(home) else -nba_margin
         sim = simulator.get(_game_key(home, away, pick.get("game_start_time") or pick.get("start_time")))
+        if sim and sim.get("posted_at"):
+            posted = _parse_time(sim["posted_at"])
+            if posted is None or posted > clock:
+                sim = None
         sim_home_margin = _number(sim.get("home_margin")) if sim else None
         home_margin = nba_home_margin if sim_home_margin is None else (nba_home_margin + sim_home_margin) / 2
         # When the shared margin lands on the other side from Simulator's own
@@ -253,7 +275,7 @@ def link_nba_winner_to_margin(
             probability=round(probability, 4),
             prob=round(probability, 4),
             shared_margin={
-                "version": LINK_VERSION,
+                "version": score_margin.VERSION if estimate else LINK_VERSION,
                 "home_margin": round(home_margin, 2),
                 "nba_new_home_margin": round(nba_home_margin, 2),
                 "simulator_home_margin": None if sim_home_margin is None else round(sim_home_margin, 2),
@@ -319,7 +341,11 @@ def price_check_nba_winner(payload: dict[str, Any], *, now: datetime | None = No
         selected = _american(pick.get("selected_odds"))
         opposite = _american(pick.get("opposite_odds"))
         decision, units, reason, blended, edge = "PASS", 0.0, "", None, None
-        if probability is None or selected is None or opposite is None or pick.get("market_priced") is not True:
+        invalid_quote = pick.get("nba_margin_fit") and (
+            _american(pick.get("odds")) != selected or pick.get("odds_source") != "posted_market"
+            or observed_quote_timing(pick, published_at=clock,
+                                     start_at=pick.get("game_start_time") or pick.get("start_time")))
+        if probability is None or selected is None or opposite is None or pick.get("market_priced") is not True or invalid_quote:
             reason = "price_check:no_two_sided_price"
             summary["no_price"] += 1
         else:
@@ -352,7 +378,7 @@ def price_check_nba_winner(payload: dict[str, Any], *, now: datetime | None = No
             pick.pop("calibration", None)
             pick.update(probability=forecast, prob=forecast, raw_probability=probability,
                         calibrated_probability=forecast, calibration_excluded=True,
-                        probability_source="linked_margin" if blended is None else LINK_VERSION,
+                        probability_source="linked_margin" if blended is None else pick["shared_margin"].get("version", LINK_VERSION),
                         edge=None if blended is None else round((forecast - break_even(selected)) * 100, 2))
         pick.update(
             decision=decision,
