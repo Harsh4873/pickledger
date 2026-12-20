@@ -1,6 +1,7 @@
 import { fetchJsonWithTimeout } from './http';
 import { isSimulatorProp, simulatorRecord, simulatorSport, type SimulatorLedger, type SimulatorPick } from './simulator-research';
 import { accentColor, findTeam, gameTeams, headshotUrl, pickedTeam, teamInitials, type TeamInfo } from './teams';
+import nhlFitReview from '../data/backtests/nhl_retrain.json' with { type: 'json' };
 import nflFitReview from '../data/backtests/nfl_retrain.json' with { type: 'json' };
 import nbaFitReview from '../data/backtests/nba_margin.json' with { type: 'json' };
 import { marketLabel, priceReview, reviewedWinner, reviewStatus, type MarketReview } from './sport-prices';
@@ -373,6 +374,15 @@ function pickExpandableDetails(pick: Pick): { reason: string; factors: string[] 
     }
     factors.push(`Margin alone ${formatProbabilityValue(pick.margin_probability)}`);
     if (typeof pick.predicted_spread === 'number') factors.push(`Projected win margin ${pick.predicted_spread.toFixed(1)} points`);
+  }
+  if (pick.sport === 'NHL' && pick.nhl_forecasts) {
+    const comparison = pick.nhl_forecasts as { previous: number[]; retrained: number[] };
+    const first = pick.direction ? pick.direction === 'over' : pick.side === 'home';
+    const selected = ([p, push]: number[]) => formatProbabilityValue(first ? p : 1 - p - push);
+    if (Array.isArray(comparison.previous) && Array.isArray(comparison.retrained)) {
+      factors.push(`This selection · Previous ${selected(comparison.previous)} · Retrained ${selected(comparison.retrained)}`,
+        pick.market === 'team_total' ? 'Retrained forecast · Tracking only' : 'Previous forecast shown · Retrained model in testing');
+    }
   }
   const isPuckLine = pick.source === 'NHL Spread' && pick.puck_line_price != null;
   if (isPuckLine && typeof pick.poisson_probability === 'number') {
@@ -1353,6 +1363,38 @@ function renderSourceStatus(): void {
   });
 }
 
+function nhlModelReview(): string {
+  const { markets, training, launch, through } = nhlFitReview;
+  const labels = { spread: 'puck lines', h2h: 'moneylines', totals: 'game totals', team_total: 'team totals' };
+  return (['spread', 'h2h', 'totals', 'team_total'] as const).map(key => {
+    const { previous, previous_matched, retrained, market_brier, ensemble, conflicts } = markets[key];
+    const teams = key === 'team_total';
+    const record = (row: typeof previous) => `${row.wins}–${row.losses} · ${signedUnits(row.net)}`;
+    return `<details class="price-market">
+      <summary><span>Retrained NHL ${labels[key]}</span>
+        <strong>${retrained.selected} · ${signedUnits(retrained.net)}</strong>
+        <span>${teams ? 'Tracking only' : 'Testing only'}</span></summary>
+      <div class="sim-card-meta">
+        ${escapeHtml(dateLabel(previous.first))} – ${escapeHtml(dateLabel(previous.last))} · ${retrained.forecasts} forecasts.
+        Trained on ${training} earlier games.<br>
+        ${teams ? `Only the original side’s price was saved. Both models picked that side on ${retrained.settled} forecasts.
+          The other ${previous.forecasts - retrained.settled} count toward accuracy only.<br>` : ''}
+        Same available prices · Previous ${record(previous_matched)} · Retrained ${record(retrained)}<br>
+        Correct · Previous ${previous.correct}/${previous.decisions} · Retrained ${retrained.correct}/${retrained.decisions}<br>
+        Brier score, lower is better · Previous ${previous.brier.toFixed(4)} · Retrained ${retrained.brier.toFixed(4)}
+        ${market_brier == null ? '' : ` · No-vig market ${market_brier.toFixed(4)}`}<br>
+        Five cents worse ${signedUnits(retrained.worse)} · December ${signedUnits(retrained.december)} ·
+        95% ROI range by date ${formatEvValue(retrained.low)} to ${formatEvValue(retrained.high)}<br>
+        ${teams ? 'Team totals use the retrained probability. The price screen lost money and stays off the shortlist.'
+          : `The previous forecast stays on the board. A 50/50 blend returned ${signedUnits(ensemble.net)} on ${ensemble.selected} signals.`}
+        ${key === 'spread' ? 'The price check considers both sides of the puck line.' : ''}
+        ${conflicts ? `Official final scores replaced ${conflicts} conflicting historical grade${conflicts === 1 ? '' : 's'} in this replay.` : ''}<br>
+        The new fit uses ${launch} games through ${escapeHtml(through)}. Future prices will test it independently.
+      </div>
+    </details>`;
+  }).join('');
+}
+
 function nflModelReview(): string {
   const { archived, closing, training_games, launch_games, through } = nflFitReview;
   return (['spread', 'h2h', 'totals'] as const).map(key => {
@@ -1439,11 +1481,11 @@ function renderPriceReview(): void {
       profit in both halves by date, and profit after each stress test.</p>
     ${[...sports].map(([sport, markets]) => `<details class="price-sport">
       <summary>${escapeHtml(sport)} <span>${markets.map(m => m.passes ? marketLabel(m) : '').filter(Boolean).map(escapeHtml).join(' · ') || 'Tracking only'}</span></summary>
-      ${sport === 'NBA' ? nbaModelReview() : sport === 'NFL' ? nflModelReview() : ''}
+      ${sport === 'NBA' ? nbaModelReview() : sport === 'NFL' ? nflModelReview() : sport === 'NHL' ? nhlModelReview() : ''}
       ${rows(markets)}
     </details>`).join('')}
     <p>Historical results span model versions. The 95% ranges resample dates and do not account for testing multiple markets.
-      NFL and NHL have separate price cards. This review covers NHL player props only.</p>`;
+      NFL and NHL have separate price cards. Retrained results are historical simulations.</p>`;
 }
 
 function renderHomeSportPrices(): void {

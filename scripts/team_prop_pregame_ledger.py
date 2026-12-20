@@ -588,7 +588,7 @@ def _fitted_artifact_version(model_key: str, bucket: Mapping[str, Any], pick: Ma
     for source in (pick, bucket):
         value = _text(source.get("model_version"))
         if (str(model_key) == "nfl" and value.startswith("nfl_v")) or (
-            str(model_key) == "nhl" and value.startswith("nhl_poisson_v")
+            str(model_key) == "nhl" and value.startswith(("nhl_poisson_v", "nhl_form_v"))
         ) or (
             str(model_key) == "mls" and value.startswith("mls_dixon_coles_v")
         ):

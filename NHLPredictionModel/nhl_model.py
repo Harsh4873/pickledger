@@ -1,7 +1,7 @@
 """Daily NHL publisher.
 
-Moneyline, puck line, and game total rows need an observed American price.
-Team totals and player props also need an observed scoring mean. Preseason
+Game markets always have forecasts. Only observed prices can enter price
+comparisons. Player props still require a price and an observed mean. Preseason
 games are blocked. The fixed EV rule emits research shadow candidates only;
 without an unused priced holdout, every visible decision stays PASS at 0u.
 """
@@ -11,15 +11,17 @@ import math
 from datetime import datetime, timezone
 from typing import Any
 
-from scripts.price_clock import observed_quote_timing
+from scripts.price_clock import aware_time, observed_quote_timing
 
 try:
+    import nhl_form as form
     from nhl_core import canonical_abbrev, counting_outcomes, load_ratings, project_game, total_outcomes
     from nhl_data import is_pregame, load_slate
     from nhl_markets import fetch_pregame_quotes
     from nhl_observed import fetch_player_rates, lookup_player_mean, stat_key_from_market, team_observed_mean
     from nhl_policy import priced_choice, puck_price, shadow_candidate
 except ImportError:
+    from . import nhl_form as form
     from .nhl_core import canonical_abbrev, counting_outcomes, load_ratings, project_game, total_outcomes
     from .nhl_data import is_pregame, load_slate
     from .nhl_markets import fetch_pregame_quotes
@@ -226,6 +228,12 @@ def generate_nhl_picks(
         raise ValueError("now must be timezone-aware")
     clock_iso = clock.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
     model_version = str(loaded.get("model_version") or "nhl_poisson_v1")
+    publish_all = date_iso >= form.START
+    refit = form.load(date_iso) if publish_all else None
+    history, results = {}, []
+    day = datetime.fromisoformat(date_iso).date()
+    if refit:
+        history, results = form.schedule_history(refit, day, refresh=games is None and bool(slate))
     policy = loaded.get("decision_policy") if isinstance(loaded.get("decision_policy"), dict) else {}
     picks: list[dict[str, Any]] = []
     games_out: list[dict[str, Any]] = []
@@ -243,7 +251,8 @@ def generate_nhl_picks(
     for game in slate:
         if not isinstance(game, dict):
             continue
-        if not is_pregame(game):
+        puck_drop = aware_time(game.get("start_time"))
+        if not is_pregame(game) or (publish_all and puck_drop and puck_drop <= clock):
             started += 1
             continue
         home = str(game.get("home_team") or "")
@@ -309,6 +318,13 @@ def generate_nhl_picks(
             })
             continue
         published_markets: list[str] = []
+        begin = len(picks)
+        fresh = None
+        if refit and base["season_type"] == "REG":
+            fresh = form.forecasts(refit, history, day, base["home_abbrev"], base["away_abbrev"])
+        if fresh:
+            base["model_version"] = form.VERSION
+            base["features"].update({k: fresh[k] for k in ("form_home", "form_away", "form_through")})
         # Only the exact pair available before puck drop can update the prior.
         # Stale or incomplete pairs leave the Poisson probability unchanged.
         weights = policy.get("side_model_weights") or {}
@@ -330,7 +346,7 @@ def generate_nhl_picks(
         side_probability = home_probability if pick_home else 1.0 - home_probability
         side_odds = home_ml if pick_home else away_ml
         opposite_odds = away_ml if pick_home else home_ml
-        if side_odds is None or projection["ot_home_win_rate"] is None:
+        if not publish_all and (side_odds is None or projection["ot_home_win_rate"] is None):
             skipped["h2h"] += 1
         else:
             pick_row = _row_shell(
@@ -388,7 +404,7 @@ def generate_nhl_picks(
             if spread_choice:
                 spread_probability = spread_choice["probability"]
             spread_odds = home_spread_odds if pick_home_spread else away_spread_odds
-            if spread_odds is None:
+            if spread_odds is None and not publish_all:
                 skipped["spread"] += 1
             else:
                 pick_row = _row_shell(
@@ -443,7 +459,7 @@ def generate_nhl_picks(
             direction = "over" if over else "under"
             published_probability = over_prob if over else under_prob
             total_odds = over_odds if over else under_odds
-            if total_odds is None:
+            if total_odds is None and not publish_all:
                 skipped["totals"] += 1
             else:
                 pick_row = _row_shell(
@@ -505,11 +521,17 @@ def generate_nhl_picks(
                 # Standings goals-for already reflects final scores; do not
                 # add the game's deciding OT/SO goal to this observed mean.
                 over_prob, under_prob, push_prob = counting_outcomes(observed_mean, line)
+                prior = (over_prob, under_prob, push_prob)
+                if fresh and explicit_mean is None:
+                    over_prob, under_prob, push_prob = form.outcomes(fresh[side], line)
+                    observed_mean = sum(fresh[side])
+                    mean_source = "nhl_form_final_goals"
+                    mean_games = refit["games"]
                 take_over = over_prob >= under_prob
                 direction = "over" if take_over else "under"
                 probability = over_prob if take_over else under_prob
                 price = _american(row.get("over_odds") if take_over else row.get("under_odds"))
-                if price is None:
+                if price is None and not publish_all:
                     continue
                 picks.append(_row_shell(
                     base=base,
@@ -533,12 +555,67 @@ def generate_nhl_picks(
                         "push_probability": round(push_prob, 4),
                     },
                 ))
+                if publish_all:
+                    picks[-1]["opposite_odds"] = _american(row.get("under_odds" if take_over else "over_odds"))
+                if mean_source == "nhl_form_final_goals":
+                    picks[-1].update(probability_source=mean_source, nhl_forecasts={
+                        "version": form.VERSION, "previous": form.rounded(prior),
+                        "retrained": form.rounded((over_prob, under_prob, push_prob)),
+                    })
                 published_team_total = True
             if published_team_total:
                 published_markets.append("team_total")
             elif not saw_team_price:
                 skipped["team_total"] += 1
 
+        if fresh:
+            for pick in picks[begin:]:
+                m = pick["market"]
+                if m == "team_total":
+                    continue
+                if m == "totals":
+                    previous = form.rounded(total_outcomes(projection["lambda_home"], projection["lambda_away"], total_line))
+                    revised = form.rounded(form.outcomes(fresh["totals"], total_line))
+                else:
+                    prob = pick["probability"]
+                    previous = [prob if pick["side"] == "home" else round(1-prob, 4), 0.]
+                    pair = (pick["odds"], pick.get("opposite_odds"))
+                    if pick["side"] == "away":
+                        pair = pair[::-1]
+                    revised = form.side_probability(fresh, m, home_spread, pair if m in weights else (None, None),
+                                                    pick.get("away_cover_adjustment", 0))
+                pick["nhl_forecasts"] = {"version": form.VERSION, "previous": previous, "retrained": revised}
+
+        if publish_all:
+            # Provide point projections when there is no posted line. These
+            # are never graded or passed to a sportsbook as a market line.
+            def add_projection(market, label, value, **extra):
+                picks.append({
+                    **base, **_price_fields(None, None, None), **extra,
+                    "market": market, "market_type": market, "selection": label,
+                    "pick": f"{label} ({matchup})", "projected_goals": round(value, 3),
+                    "projection_only": True, "grade_supported": False,
+                    "decision": "PASS", "source_decision": "PASS", "decision_reason": "unpriced_projection",
+                })
+                if market not in published_markets:
+                    published_markets.append(market)
+
+            means = {side: sum(fresh[side]) if fresh else projection["lambda_" + side]
+                     for side in ("home", "away")}
+            if "spread" not in published_markets:
+                margin = means["home"] - means["away"]
+                add_projection("spread", f"{home} projected margin {margin:+.2f}", margin)
+            if "totals" not in published_markets:
+                goals = sum(fresh["totals"]) if fresh else projection["expected_total_with_ot_goal"]
+                add_projection("totals", f"Projected total {goals:.2f}", goals)
+            covered = {r["side"] for r in picks[begin:] if r["market"] == "team_total"}
+            for side, mean in means.items():
+                if side not in covered:
+                    team = base[side + "_team"]
+                    add_projection("team_total", f"{team} projected goals {mean:.2f}", mean, team=team, side=side)
+
+        # Player props use the separate, unchanged skater priors.
+        base = {**base, "model_version": model_version, "features": _round_features(projection)}
         raw_props = game.get("player_props") if isinstance(game.get("player_props"), list) else []
         if not raw_props:
             skipped["player_props"] += 1
@@ -624,18 +701,19 @@ def generate_nhl_picks(
     from scripts.model_stake_policy import apply_stake_policy
     stamp_candidate(picks, "nhl")
     apply_stake_policy({"models": {"nhl": {"picks": picks}}}, model_keys={"nhl"})
+    priced = sum(pick["market_priced"] for pick in picks)
     if not slate:
         note = f"NHL active slate: 0 game(s), 0 row(s). No NHL games scheduled for {date_iso}."
     else:
         note = (
-            f"NHL active slate: {len(games_out)} pregame game(s), {len(picks)} priced row(s). "
+            f"NHL active slate: {len(games_out)} pregame game(s), {len(picks)} forecasts, {priced} priced row(s). "
             "Only exact approved candidates stake; unapproved candidates remain shadow PASS at 0 units."
         )
         if started:
             note += f" {started} started game(s) skipped."
         missing = [name for name, count in skipped.items() if count]
         if missing:
-            note += " Markets with no observed price were skipped: " + ", ".join(missing) + "."
+            note += (" Missing prices or unsupported lines for " if publish_all else " Markets with no observed price were skipped: ") + ", ".join(missing) + "."
         if team_mean_missing:
             note += f" {team_mean_missing} team total(s) had a line but no observed team scoring mean, so no side was published."
         if player_prior_missing:
@@ -653,7 +731,8 @@ def generate_nhl_picks(
         "ok": True,
         "date": date_iso,
         "model": "NHLModel",
-        "model_version": model_version,
+        "model_version": form.VERSION if refit else model_version,
+        "form_results": results,
         "decision_policy": policy,
         "shadow_mode": False,
         "actionability": "approved" if any(p["decision"] in {"BET", "LEAN"} for p in picks) else "research",
@@ -675,7 +754,7 @@ def generate_nhl_picks(
             "started_games": started,
             "staked_rows": sum(pick["decision"] in {"BET", "LEAN"} for pick in picks),
             "shadow_candidate_rows": sum(pick.get("shadow_decision") in {"BET", "LEAN"} for pick in picks),
-            "priced_rows": len(picks),
+            "priced_rows": priced,
             "preseason_blocked": preseason_blocked,
         },
     }

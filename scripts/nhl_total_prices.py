@@ -18,8 +18,9 @@ def total_price(pick: dict[str, Any], *, now: datetime) -> dict[str, Any] | None
     odds, other = pick.get("odds"), pick.get("opposite_odds")
     p, push = pick.get("probability"), pick.get("push_probability")
     quote = pick.get("market_retrieved_at")
+    refit = team and pick.get("probability_source") == "nhl_form_final_goals"
     if (pick.get("sport") != "NHL" or market not in {"totals", "team_total"}
-            or pick.get("season_type") != "REG" or pick.get("probability_source") != "prior_season_poisson"
+            or pick.get("season_type") != "REG" or (not refit and pick.get("probability_source") != "prior_season_poisson")
             or not (pick.get("features") or {}).get("evidence_ok")
             or str(pick.get("result") or "pending").lower() != "pending"
             or direction not in {"over", "under"}
@@ -32,9 +33,9 @@ def total_price(pick: dict[str, Any], *, now: datetime) -> dict[str, Any] | None
                                      start_at=pick.get("game_start_time"))):
         return None
     if team:
-        # The team forecast only records the selected price. Never infer the other side.
+        # Earlier team forecasts only recorded the selected price.
         if (pick.get("side") not in {"home", "away"} or not pick.get("team")
-                or pick.get("mean_source") != "nhl_standings_goals_for"):
+                or pick.get("mean_source") != ("nhl_form_final_goals" if refit else "nhl_standings_goals_for")):
             return None
     elif not isinstance(other, int) or abs(other) < 100:
         return None

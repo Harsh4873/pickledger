@@ -139,17 +139,18 @@ def test_priced_regular_season_candidates_are_shadow_only_and_certifiable(tmp_pa
     from scripts.model_stake_policy import _policy_version
     from scripts.team_prop_pregame_ledger import capture_team_prop_pregame_snapshots, load_team_prop_pregame_ledger
 
-    clock = datetime(2026, 12, 20, 18, tzinfo=timezone.utc)
+    clock = datetime(2026, 12, 21, 18, tzinfo=timezone.utc)
     game = _game(
-        season_type="REG", start_time="2026-12-20T23:00:00Z",
-        odds_source="draftkings", market_retrieved_at="2026-12-20T18:00:00Z",
+        season_type="REG", start_time="2026-12-21T23:00:00Z",
+        odds_source="draftkings", market_retrieved_at="2026-12-21T18:00:00Z",
         home_moneyline=-140, away_moneyline=120,
         spread_line=-1.5, home_spread_odds=-100, away_spread_odds=-100,
         total_line=6.5, over_odds=-105, under_odds=-115,
+        team_totals={side: {"line": 3.5, "over_odds": 125, "under_odds": -145} for side in ("home", "away")},
     )
-    result = nhl_model.generate_nhl_picks("2026-12-20", games=[game], now=clock)
+    result = nhl_model.generate_nhl_picks("2026-12-21", games=[game], now=clock)
     rows = {row["market"]: row for row in result["picks"]}
-    assert set(rows) == {"h2h", "spread", "totals"}
+    assert set(rows) == {"h2h", "spread", "totals", "team_total"}
     # The away payout used to override the projected home win.
     ml = rows["h2h"]
     assert ml["side"] == "home" and ml["odds"] == -140 and ml["opposite_odds"] == 120
@@ -163,7 +164,7 @@ def test_priced_regular_season_candidates_are_shadow_only_and_certifiable(tmp_pa
     assert rows["spread"]["source_decision"] == "BET"
     assert rows["spread"]["source_units"] == 0.5
     assert rows["spread"]["staking_policy"] == "awaiting_approved_holdout"
-    assert rows["spread"]["market_retrieved_at"] == "2026-12-20T18:00:00Z"
+    assert rows["spread"]["market_retrieved_at"] == "2026-12-21T18:00:00Z"
     assert rows["spread"]["expected_value"] > 0.1
     assert rows["spread"]["market_implied_probability"] == 0.5
     assert all(row["decision"] == "PASS" and row["units"] == 0 for row in rows.values())
@@ -172,9 +173,9 @@ def test_priced_regular_season_candidates_are_shadow_only_and_certifiable(tmp_pa
 
     rows["spread"]["prediction_model_version"] = "nhl:unrelated-serving-hash"
     assert _policy_version(rows["spread"], result) == result["model_version"]
-    payload = {"date": "2026-12-20", "generatedAt": clock.isoformat(), "models": {"nhl": result}}
+    payload = {"date": "2026-12-21", "generatedAt": clock.isoformat(), "models": {"nhl": result}}
     captured = capture_team_prop_pregame_snapshots(payload, repo_root=tmp_path)
-    assert captured["added"] == 3
+    assert captured["added"] == 5
     records = load_team_prop_pregame_ledger(tmp_path)["records"]
     spread = next(record for record in records if record["market"] == "spread")
     assert spread["model_version"] == result["model_version"]
@@ -573,12 +574,12 @@ def test_nhl_generator_promotes_only_the_approved_market(monkeypatch):
                 "holdout": {"unused_during_selection": True, "independently_priced_settled": 100,
                             "roi": .1, "clustered_lower_95": .01, "calibration_no_material_regression": True}}
     monkeypatch.setattr(model_stake_policy, "load_approvals", lambda: {"approvals": [approval]})
-    game = _game(season_type="REG", start_time="2026-12-20T23:00:00Z",
-                 odds_source="draftkings", market_retrieved_at="2026-12-20T18:00:00Z",
+    game = _game(season_type="REG", start_time="2026-12-21T23:00:00Z",
+                 odds_source="draftkings", market_retrieved_at="2026-12-21T18:00:00Z",
                  home_moneyline=-140, away_moneyline=120,
                  spread_line=-1.5, home_spread_odds=-100, away_spread_odds=-100,
                  total_line=6.5, over_odds=-105, under_odds=-115)
-    result = nhl_model.generate_nhl_picks("2026-12-20", games=[game], now=datetime(2026, 12, 20, 18, tzinfo=timezone.utc))
+    result = nhl_model.generate_nhl_picks("2026-12-21", games=[game], now=datetime(2026, 12, 21, 18, tzinfo=timezone.utc))
     rows = {row["market"]: row for row in result["picks"]}
     assert rows["spread"]["decision"] == "BET" and rows["spread"]["units"] == .5
     assert rows["spread"]["actionability"] == "approved"
@@ -627,7 +628,9 @@ def test_nhl_new_version_cannot_inherit_an_earlier_candidate():
     assert not candidate_matches({"staking_candidate_fingerprint": previous["candidate_fingerprint"],
                                   "model_version": previous["fitted_version"]}, "nhl")
     artifact = json.loads((ROOT / "NHLPredictionModel/artifacts/nhl_ratings.json").read_text())
-    assert freeze["fitted_version"] == model_version(artifact["prior_season"]) == artifact["model_version"]
+    from NHLPredictionModel import nhl_form
+    assert freeze["fitted_version"] == nhl_form.VERSION == nhl_form.load(nhl_form.START)["version"]
+    assert model_version(artifact["prior_season"]) == artifact["model_version"]
     assert artifact["decision_policy"] == decision_policy()
 
 
@@ -704,3 +707,88 @@ def test_puck_calibration_and_price_scoring_keep_cutoffs_and_opposite_grades():
     assert "+1.80u" in price_results([(pick, False)])
     assert "-1.00u" in price_results([(pick, True)])
     assert "no qualifying" in price_results([(dict(pick, puck_line_price={"above_price": False}), True)])
+
+
+def test_form_uses_only_earlier_games_and_respects_integer_pushes():
+    from datetime import date
+    from NHLPredictionModel import nhl_form as form
+
+    day = date.fromisoformat(form.START)
+    fit = form.load(form.START)
+    assert form.load("2026-12-20") is None
+    assert fit["through"] == "2026-12-19" and fit["games"] == 5823
+    history, _ = form.schedule_history(fit, day)
+    before = form.project(fit["heads"], history, day, "BOS", "PHI")
+    form.observe(history, date(2026, 12, 20), "BOS", "PHI", 11, 0)
+    form.observe(history, day, "BOS", "PHI", 0, 12)
+    assert form.project(fit["heads"], history, day, "BOS", "PHI") == before
+    for key, line in (("totals", 6), ("home", 3), ("away", 3)):
+        curve = before[key]
+        assert sorted(curve, reverse=True) == curve
+        over, under, push = form.outcomes(curve, line)
+        assert min(over, under, push) > 0 and over + under + push == pytest.approx(1)
+        assert form.outcomes(curve, line + .5)[2] == pytest.approx(0)
+        assert form.outcomes(curve, line - .5)[0] == pytest.approx(over + push)
+
+
+def test_no_quote_still_publishes_all_game_and_team_projections():
+    from NHLPredictionModel import generate_nhl_picks
+    from scripts.market_odds import _attach_pick
+    from scripts.nhl_total_prices import attach_total_prices
+
+    clock = datetime(2026, 12, 21, 18, tzinfo=timezone.utc)
+    game = _game(season_type="REG", start_time="2026-12-21T23:00Z")
+    bucket = generate_nhl_picks("2026-12-21", games=[game, dict(game, start_time="2026-12-21T17:00Z")], now=clock)
+    assert bucket["coverage"]["started_games"] == 1 and bucket["coverage"]["priced_rows"] == 0
+    picks = bucket["picks"]
+    assert sorted(p["market"] for p in picks) == ["h2h", "spread", "team_total", "team_total", "totals"]
+    attach_total_prices(bucket, now=clock)
+    for p in picks:
+        assert p["decision"] == "PASS" and p["units"] == 0 and p["odds"] is None
+        assert "total_price" not in p and "line" not in p
+        if p["market"] != "h2h":
+            assert not p["grade_supported"] and p["projection_only"]
+            assert not _attach_pick(p, {}, bucket_key="nhl", captured_at=clock.isoformat())
+    partial = generate_nhl_picks("2026-12-21", games=[dict(game, spread_line=-1.5, total_line=6,
+        team_totals={"away": {"line": 3.5}})], now=clock)
+    assert len(partial["picks"]) == 5
+    assert sum(bool(p.get("projection_only")) for p in partial["picks"]) == 1
+    assert all(p.get("probability") for p in partial["picks"] if not p.get("projection_only"))
+
+
+def test_new_team_totals_use_opponent_and_archive_both_prices(tmp_path):
+    from NHLPredictionModel import generate_nhl_picks
+    from scripts.nhl_total_prices import attach_total_prices
+    from scripts.team_prop_pregame_ledger import capture_team_prop_pregame_snapshots, load_team_prop_pregame_ledger
+    from scripts.retrain_nhl import quote
+
+    now = datetime(2026, 12, 21, 18, tzinfo=timezone.utc)
+    game = _game(season_type="REG", start_time="2026-12-21T23:00Z", odds_source="draftkings",
+                 market_retrieved_at="2026-12-21T17:55Z", team_totals={
+                     side: {"line": 3.5, "over_odds": 135, "under_odds": -155} for side in ("home", "away")})
+    bucket = generate_nhl_picks("2026-12-21", games=[game], now=now)
+    attach_total_prices(bucket, now=now)
+    teams = [p for p in bucket["picks"] if p["market"] == "team_total"]
+    assert {p["side"] for p in teams} == {"home", "away"}
+    for p in teams:
+        assert p["probability_source"] == p["mean_source"] == "nhl_form_final_goals"
+        assert p["total_price"]["shortlisted"] is False
+        assert {p["odds"], p["opposite_odds"]} == {135, -155}
+        over, push = p["nhl_forecasts"]["retrained"]
+        assert p["probability"] == pytest.approx(max(over, 1 - over - push))
+    payload = {"date": "2026-12-21", "generatedAt": now.isoformat(), "models": {"nhl": bucket}}
+    capture_team_prop_pregame_snapshots(payload, repo_root=tmp_path)
+    saved = [r for r in load_team_prop_pregame_ledger(tmp_path)["records"] if r["market"] == "team_total"]
+    assert len(saved) == 2
+    for r in saved:
+        assert quote(r)[2] == (135, -155)
+        assert r["pregame_snapshot"]["nhl_forecasts"]["retrained"]
+        assert quote(dict(r, published_at="2026-12-21T23:02Z")) is None
+
+
+def test_replay_does_not_invent_team_price_or_mix_puck_sides():
+    from scripts.retrain_nhl import evaluate
+    _, correct, offer = evaluate("2026-12-01", "1", "team_total", (.6, 0), 1, (None, -120))
+    assert correct and offer is None
+    _, correct, offer = evaluate("2026-12-01", "2", "spread", (.63, 0), 1, (-200, 190))
+    assert correct and offer.odds == 190 and offer.result == "loss" and offer.selected

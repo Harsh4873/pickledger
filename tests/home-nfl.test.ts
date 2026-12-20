@@ -159,6 +159,10 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
   audit.openReport();
   assert.match(report.innerHTML, /Five cents worse/);
   assert.match(report.innerHTML, /Retrained moneylines/);
+  assert.match(report.innerHTML, /Retrained NHL puck lines/);
+  assert.match(report.innerHTML, /Retrained NHL moneylines/);
+  assert.match(report.innerHTML, /Retrained NHL game totals/);
+  assert.match(report.innerHTML, /Retrained NHL team totals[\s\S]*954 forecasts/);
   assert.match(report.innerHTML, /Retrained NFL spreads[\s\S]*31–13–1/);
   assert.match(report.innerHTML, /Retrained NFL moneylines[\s\S]*21–10–0/);
   assert.match(report.innerHTML, /Retrained NFL totals[\s\S]*Testing only/);
