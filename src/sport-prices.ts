@@ -1,3 +1,4 @@
+import cfbReview from '../data/backtests/cfb_retrain.json' with { type: 'json' };
 import wnbaReview from '../data/backtests/wnba_retrain.json' with { type: 'json' };
 import mlbReview from '../data/backtests/mlb_retrain.json' with { type: 'json' };
 import review from '../data/backtests/sport_prices.json' with { type: 'json' };
@@ -112,6 +113,18 @@ export function reviewedMlbTotal(pick: Pick, now: number) {
 
 function observedWinner(row: Pick, start: number, now?: number) {
   const price = observedPrice(row, start, now);
+  if (row.cfb_form) {
+    const fit = row.cfb_form as { version: string; mode: string; previous: number; history_current: boolean };
+    const opposite = row.opposite_odds;
+    if (!price || fit.version !== 'cfb_form_v3' || fit.mode !== 'previous' || !fit.history_current
+        || !row.game_id || row.game_id !== row.espn_event_id || !['home', 'away'].includes(String(row.side))
+        || !/^espn_scoreboard:Draft ?Kings$/.test(String(row.market_odds_provider))
+        || row.price_source !== row.market_odds_provider || row.market_updated_at !== row.market_odds_captured_at
+        || row.selected_odds !== price.odds || typeof opposite !== 'number' || !Number.isInteger(opposite) || Math.abs(opposite) < 100
+        || !Number.isFinite(fit.previous) || Math.abs(price.probability - (row.side === 'home' ? fit.previous : 1 - fit.previous)) > .000001) return null;
+    const hold = price.required + (opposite > 0 ? 100 / (100 + opposite) : -opposite / (100 - opposite));
+    if (hold < .99 || hold > 1.25) return null;
+  }
   if (!price || price.probability <= .5 || !['h2h', 'moneyline'].includes(row.market || String(row.market_type))
       || (row.mlb_form && (row.mlb_form as { mode?: string }).mode !== 'previous')
       || !row.team || !row.pick?.startsWith(row.team + ' ML')
@@ -128,14 +141,15 @@ export function reviewedWinner(pick: Pick, now: number) {
   if (!model || pick.scraped || pick.sport !== pick.source.split(' ')[0] || pick.result !== 'pending'
       || !pick.price_verified
       || /^(pre|preseason|exhibition)$/i.test(String(pick.season_type))) return null;
-  const history = pick.mlb_form ? mlbReview.markets.h2h.previous : review.markets.find(m => m.model === model && m.market === 'h2h' && m.passes);
+  const history = pick.cfb_form ? cfbReview.markets.h2h.anchored.previous : pick.mlb_form ? mlbReview.markets.h2h.previous : review.markets.find(m => m.model === model && m.market === 'h2h' && m.passes);
   const start = Date.parse(pick.start_time || '');
   if (!history?.passes || !(start > now)) return null;
   const current = observedWinner(pick, start, now);
   if (!current || now - current.timestamp > 86_400_000 || current.timestamp - now > 300_000) return null;
   // A price move cannot create a retrospective winner or resurrect a switched team.
   const first = pick.pregame_snapshot as Pick | undefined;
-  if (!first || first.team !== pick.team || first.pick !== pick.pick || first.date !== pick.date
+  if (!first || Boolean(first.cfb_form) !== Boolean(pick.cfb_form)
+      || (pick.cfb_form && first.start_time !== pick.start_time) || first.team !== pick.team || first.pick !== pick.pick || first.date !== pick.date
       || first.game_id !== pick.game_id || first.sport !== pick.sport || first.side !== pick.side) return null;
   const initial = observedWinner(first, start);
   if (!initial || initial.timestamp > current.timestamp) return null;

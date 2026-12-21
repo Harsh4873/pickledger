@@ -1,6 +1,8 @@
 """Daily CFB moneyline, spread, and total publisher.
 
-Publication contract (see ``cfb_train.py`` for the walk-forward evidence):
+From December 21, 2026, cfb_publish uses the new cover and total fits,
+retains the previous winner where available and publishes all three markets.
+Earlier slates keep their historical publication contract (see ``cfb_train.py`` for the walk-forward evidence):
 
 * every eligible pregame FBS game gets one research row per posted market;
 * the market-free originator supplies the displayed margin/total forecast and
@@ -169,6 +171,8 @@ def _board_eligible(row: dict[str, Any]) -> bool:
         return True
     if decision != "PASS":
         return False
+    if row.get("cfb_form"):
+        return True
     market = str(row.get("market") or row.get("market_type") or "").strip().lower()
     if market == "spread":
         return True
@@ -390,13 +394,15 @@ def _row(
 
 
 def generate_cfb_picks(date_iso: str) -> dict[str, Any]:
+    from CFBPredictionModel import cfb_form, cfb_publish
+    active = date_iso >= cfb_form.START
     artifact_error = "CFB model artifacts are missing or unreadable; forecasts could not run."
     try:
         artifacts = _load_artifacts()
     except ArtifactLoadError as exc:
         artifacts = None
         artifact_error += f" {exc}"
-    if artifacts is None:
+    if artifacts is None and not active:
         return {
             "ok": False,
             "date": date_iso,
@@ -406,7 +412,7 @@ def generate_cfb_picks(date_iso: str) -> dict[str, Any]:
             "picks": [],
             "error": artifact_error,
         }
-    bundle, metadata = artifacts
+    bundle, metadata = artifacts or ({}, {})
     coverage: dict[str, int] = {}
     slate = serving_rows(date_iso, coverage=coverage)
     if not slate:
@@ -414,7 +420,7 @@ def generate_cfb_picks(date_iso: str) -> dict[str, Any]:
             "ok": True,
             "date": date_iso,
             "model": "CFB Model",
-            "model_version": metadata["model_version"],
+            "model_version": cfb_form.VERSION if active else metadata["model_version"],
             "shadow_mode": False,
             "games": [],
             "picks": [],
@@ -425,6 +431,10 @@ def generate_cfb_picks(date_iso: str) -> dict[str, Any]:
                 "No eligible pregame FBS-vs-FBS games; started games and unsupported opponents are excluded."
             ),
         }
+
+    if active:
+        previous = (bundle.get("anchored") or {}).get("moneyline")
+        return cfb_publish.publish(date_iso, slate, coverage, previous, _base)
 
     vectors = matrix(slate)
     margin_predictions = bundle["margin_model"].predict(vectors)

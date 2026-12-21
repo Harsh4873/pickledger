@@ -849,7 +849,7 @@ def apply_market_odds_to_payload(
             for bucket in models.values()
             if isinstance(bucket, Mapping)
             for pick in bucket.get("picks") or []
-            if isinstance(pick, Mapping) and not pick.get("wnba_form")
+            if isinstance(pick, Mapping) and not (pick.get("wnba_form") or pick.get("cfb_form"))
         }
         if preloaded_mlb is not None:
             sports_present.discard("MLB")
@@ -868,7 +868,7 @@ def apply_market_odds_to_payload(
                 continue
             # Run forecasts already matched both clubs and exact start. A name-only
             # overlay could price a reference line or the other doubleheader game.
-            if pick.get("mlb_form") or pick.get("wnba_form"):
+            if pick.get("cfb_form") or pick.get("mlb_form") or pick.get("wnba_form"):
                 continue
             pick_date = _text(pick.get("date") or payload.get("date"))
             if pick_date != date_iso:

@@ -26,6 +26,8 @@ def stamp_prediction_versions(payload, root=ROOT):
             paths.append(mlb / "regular_linescores.csv")
             if key != "mlb_new":
                 paths.extend([mlb / "run_form.py", mlb / "run_publish.py", mlb / "artifacts/run_form.json"])
+        if key == "cfb":
+            paths.append(directory / "fbs_scores.csv")
         if key == "wnba":
             paths.append(directory / "team_scores.csv")
         if key == "nba":

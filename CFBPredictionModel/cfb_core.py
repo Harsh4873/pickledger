@@ -433,20 +433,32 @@ def _american(value: Any) -> int | None:
     return int(round(number)) if number is not None and (number <= -100 or number >= 100) else None
 
 
-def _odds_price(node: Any) -> int | None:
+def _odds_price(node: Any, line: float | None = None, *, allow_open: bool = False) -> int | None:
+    """Legacy slates allowed opening prices. New slates require a current quote at the same line."""
     if not isinstance(node, Mapping):
         return None
-    for phase in ("close", "current", "open"):
-        values = node.get(phase)
-        if isinstance(values, Mapping):
-            price = _american(values.get("odds") or values.get("american"))
-            if price is not None:
-                return price
-    return _american(node.get("odds") or node.get("american") or node.get("moneyLine"))
+    for values in (node.get("close"), node.get("current"), node, node.get("open") if allow_open else None):
+        if not isinstance(values, Mapping):
+            continue
+        price = _american(values.get("odds") or values.get("american") or values.get("moneyLine"))
+        if price is None:
+            continue
+        posted = values.get("line", values.get("spread"))
+        if line is not None and posted is not None:
+            parsed = _num(str(posted).strip().lower().lstrip("ou "))
+            if parsed != line:
+                return None
+        return price
+    return None
 
 
 def load_live_slate(date_iso: str, *, coverage: dict[str, int] | None = None) -> list[dict[str, Any]]:
     """Load pregame identities; missing prices must not erase forecasts."""
+
+    from CFBPredictionModel import cfb_form
+
+    def read_price(node, line=None):
+        return _odds_price(node, line, allow_open=date_iso < cfb_form.START)
 
     try:
         payload = fetch_scoreboard_json(
@@ -489,22 +501,26 @@ def load_live_slate(date_iso: str, *, coverage: dict[str, int] | None = None) ->
         odds_rows = [row for row in competition.get("odds") or [] if isinstance(row, Mapping)]
         odds = odds_rows[0] if odds_rows else {}
         home_line = _num(odds.get("spread"))
+        if home_line and (odds.get("homeTeamOdds") or {}).get("favorite") is True:
+            home_line = -abs(home_line)
+        elif home_line and (odds.get("awayTeamOdds") or {}).get("favorite") is True:
+            home_line = abs(home_line)
         total_line = _num(odds.get("overUnder"))
         moneyline = odds.get("moneyline") if isinstance(odds.get("moneyline"), Mapping) else {}
-        home_ml = _odds_price(moneyline.get("home")) or _american((odds.get("homeTeamOdds") or {}).get("moneyLine"))
-        away_ml = _odds_price(moneyline.get("away")) or _american((odds.get("awayTeamOdds") or {}).get("moneyLine"))
+        home_ml = read_price(moneyline.get("home")) or _american((odds.get("homeTeamOdds") or {}).get("moneyLine"))
+        away_ml = read_price(moneyline.get("away")) or _american((odds.get("awayTeamOdds") or {}).get("moneyLine"))
         point_spread = odds.get("pointSpread") if isinstance(odds.get("pointSpread"), Mapping) else {}
         total = odds.get("total") if isinstance(odds.get("total"), Mapping) else {}
         counts["pregame_games"] += 1
         if None in (home_line, total_line, home_ml, away_ml):
             counts["unpriced_games"] += 1
-        season = int(_num((event.get("season") or {}).get("year"), int(date_iso[:4])))
+        season = int(_num((event.get("season") or {}).get("year"), int(date_iso[:4]) - (date_iso[5:7] == "01")))
         week = int(_num(((event.get("week") or {}).get("number")), 1) or 1)
         provider = odds.get("provider") if isinstance(odds.get("provider"), Mapping) else {}
-        home_spread_odds = _odds_price(point_spread.get("home"))
-        away_spread_odds = _odds_price(point_spread.get("away"))
-        over_odds = _odds_price(total.get("over"))
-        under_odds = _odds_price(total.get("under"))
+        home_spread_odds = read_price(point_spread.get("home"), home_line) or _american((odds.get("homeTeamOdds") or {}).get("spreadOdds"))
+        away_spread_odds = read_price(point_spread.get("away"), -home_line if home_line else home_line) or _american((odds.get("awayTeamOdds") or {}).get("spreadOdds"))
+        over_odds = read_price(total.get("over"), total_line) or _american(odds.get("overOdds"))
+        under_odds = read_price(total.get("under"), total_line) or _american(odds.get("underOdds"))
         row = {
             "game_id": _text(event.get("id")),
             "event_id": _text(event.get("id")),
@@ -548,16 +564,33 @@ def serving_rows(date_iso: str, *, coverage: dict[str, int] | None = None) -> li
     slate = load_live_slate(date_iso, coverage=coverage)
     if not slate:
         return []
-    season = int(date_iso[:4])
+    # January bowls and playoff games belong to the preceding season.
+    from CFBPredictionModel import cfb_form
+    season = max(int(g["season"]) for g in slate)
+    active = date_iso >= cfb_form.START
+    archive = cfb_form.history() if active else []
     history: list[dict[str, Any]] = []
     for year in range(season - 2, season + 1):
-        history.extend(load_schedule_season(year, refresh=year == season))
+        try:
+            rows = load_schedule_season(year, refresh=year == season)
+            if not rows:
+                raise ValueError("Empty CFB season")
+            history.extend(rows)
+        except (OSError, ValueError, RuntimeError) as exc:
+            if not active:
+                raise
+            if coverage is not None:
+                coverage["history_fallback"] = 1
+            print(f"[cfb] using archived results for {year}: {exc}")
     known_fbs: set[str] = set()
     for game in history:
         if game.get("home_division") == "fbs":
             known_fbs.add(_text(game.get("home_team_id")))
         if game.get("away_division") == "fbs":
             known_fbs.add(_text(game.get("away_team_id")))
+    for row in archive:
+        if row["season"] >= season-1:
+            known_fbs.update((row["home_team_id"], row["away_team_id"]))
     supported_slate = [
         game
         for game in slate
@@ -566,7 +599,14 @@ def serving_rows(date_iso: str, *, coverage: dict[str, int] | None = None) -> li
     if coverage is not None:
         coverage["excluded_non_fbs_games"] = len(slate) - len(supported_slate)
         coverage["forecast_games"] = len(supported_slate)
-    return features_for_slate(history, supported_slate)
+    entries = features_for_slate(history, supported_slate)
+    if active:
+        results = archive + [g for g in history if g["completed"] and _is_fbs_training_game(g)
+                             and g["start_time"][:10] >= archive[-1]["start_time"][:10]]
+        form = {g["game_id"]: f for g, f in cfb_form.walk(results, supported_slate)}
+        for entry in entries:
+            entry["form_features"] = form[entry["game"]["game_id"]]
+    return entries
 
 
 def matrix(records: list[dict[str, Any]]) -> list[list[float]]:

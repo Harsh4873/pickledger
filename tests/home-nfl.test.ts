@@ -159,6 +159,9 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
   audit.openReport();
   assert.match(report.innerHTML, /Five cents worse/);
   assert.match(report.innerHTML, /Retrained moneylines/);
+  assert.match(report.innerHTML, /Retrained CFB spreads[\s\S]*17–21–1/);
+  assert.match(report.innerHTML, /Retrained CFB moneylines[\s\S]*56–25–0[\s\S]*40–23–0/);
+  assert.match(report.innerHTML, /Retrained CFB game totals[\s\S]*5–5–0/);
   assert.match(report.innerHTML, /Retrained WNBA spreads[\s\S]*20–14–0[\s\S]*136 other archived price pairs/);
   assert.match(report.innerHTML, /Retrained WNBA moneylines[\s\S]*19 matched pregame prices/);
   assert.match(report.innerHTML, /Retrained WNBA game totals[\s\S]*20–21–0/);
@@ -316,4 +319,27 @@ test('WNBA spreads need an unchanged selection above both prices with current re
     assert.equal(reviewedWnbaSpread({ ...pick, pregame_snapshot: { ...row, ...change } }, now), null);
   }
   assert.equal(reviewedWnbaSpread(pick, Date.parse(row.start_time)), null);
+});
+
+test('Home only highlights the verified previous CFB winner above both pregame prices', async () => {
+  const { reviewedWinner } = await import('../src/sport-prices.ts');
+  const now = Date.parse('2027-01-01T16:00Z');
+  const quote = '2027-01-01T15:30Z';
+  const fit = { version: 'cfb_form_v3', mode: 'previous', previous: .6, history_current: true };
+  const row = {
+    id: 'cfb', date: '2027-01-01', sport: 'CFB', source: 'CFB ML', market: 'h2h', cfb_form: fit,
+    team: 'Irish', home_team: 'Irish', side: 'home', pick: 'Irish ML (A @ Irish)', result: 'pending' as const,
+    start_time: '2027-01-01T20:30Z', decision: 'PASS', units: 0, pl: 0, game_id: '1', espn_event_id: '1',
+    probability: .6, odds: -120, selected_odds: -120, opposite_odds: 105, market_priced: true, price_verified: true,
+    odds_source: 'posted_market', market_updated_at: quote, market_odds_captured_at: quote,
+    price_source: 'espn_scoreboard:DraftKings', market_odds_provider: 'espn_scoreboard:DraftKings',
+    certification_timing: { trusted: true, published_at: quote },
+  };
+  const pick = { ...row, pregame_snapshot: row };
+  assert.equal(reviewedWinner(pick, now)?.history.net, 6.07);
+  for (const change of [{ cfb_form: { ...fit, mode: 'retrained' } }, { cfb_form: { ...fit, history_current: false } },
+    { market_odds_provider: 'unknown' }, { odds: -155, selected_odds: -155 }, { espn_event_id: '2' }]) {
+    assert.equal(reviewedWinner({ ...pick, ...change }, now), null);
+    assert.equal(reviewedWinner({ ...pick, pregame_snapshot: { ...row, ...change } }, now), null);
+  }
 });

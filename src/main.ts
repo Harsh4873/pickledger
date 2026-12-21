@@ -1,3 +1,4 @@
+import cfbFitReview from '../data/backtests/cfb_retrain.json' with { type: 'json' };
 import wnbaFitReview from '../data/backtests/wnba_retrain.json' with { type: 'json' };
 import { fetchJsonWithTimeout } from './http';
 import { isSimulatorProp, simulatorRecord, simulatorSport, type SimulatorLedger, type SimulatorPick } from './simulator-research';
@@ -275,7 +276,7 @@ function formatStart(value: unknown): string {
 }
 
 function formatOdds(pick: Pick): string {
-  if ((pick.mlb_form || pick.wnba_form) && pick.line_source === 'reference') return 'Reference line';
+  if ((pick.cfb_form || pick.mlb_form || pick.wnba_form) && pick.line_source === 'reference') return 'Reference line';
   if (pick.odds != null) return pick.odds > 0 ? `+${pick.odds}` : String(pick.odds);
   const probability = Number(pick.probability);
   return Number.isFinite(probability)
@@ -377,6 +378,18 @@ function pickExpandableDetails(pick: Pick): { reason: string; factors: string[] 
     }
     factors.push(`Margin alone ${formatProbabilityValue(pick.margin_probability)}`);
     if (typeof pick.predicted_spread === 'number') factors.push(`Projected win margin ${pick.predicted_spread.toFixed(1)} points`);
+  }
+  if (pick.sport === 'CFB' && pick.cfb_form) {
+    const fit = pick.cfb_form as { first: number; previous: number | null; mode: string; push: number; history_current: boolean };
+    const first = pick.market === 'totals' ? pick.direction === 'over' : pick.side === 'home';
+    const selected = (p: number) => formatProbabilityValue(first ? p : 1 - p);
+    factors.push(`Retrained estimate for this pick · ${selected(fit.first)}`,
+      `Home margin ${formatPlayerMeasure(pick.model_margin)} · Projected total ${formatPlayerMeasure(pick.model_total)}`);
+    if (fit.previous != null) factors.push(`Previous model shown · ${selected(fit.previous)}`);
+    if (fit.mode === 'blend') factors.push('Equal weight on the retrained forecast and the market after removing the bookmaker margin');
+    if (fit.push > 0) factors.push(`Push ${formatProbabilityValue(fit.push)} · Win percentages exclude pushes`);
+    if (pick.line_source === 'reference') factors.push('Reference line for grading only · No sportsbook price');
+    if (!fit.history_current) factors.push('Recent scores unavailable · Tracking only');
   }
   if (pick.sport === 'WNBA' && pick.wnba_form) {
     const fit = pick.wnba_form as { first: number; previous: number | null; mode: string; push: number; home_margin: number; history_current: boolean };
@@ -1386,6 +1399,46 @@ function renderSourceStatus(): void {
   });
 }
 
+function cfbModelReview(): string {
+  const { markets, training, launch, through, season } = cfbFitReview;
+  const anchored = markets.h2h.anchored;
+  const labels = { spread: 'spreads', h2h: 'moneylines', totals: 'game totals' };
+  const choices = {
+    spread: 'The new model called more covers correctly, but its screened picks lost money. All spreads stay on the board.',
+    h2h: `Home uses the previous spread-based winner at qualifying prices. On the ${anchored.previous.offers} prices with that version,
+      the previous model went ${anchored.previous.wins}–${anchored.previous.losses} (${signedUnits(anchored.previous.net)})
+      versus ${signedUnits(anchored.retrained.net)} for the new model. The new model also fills gaps.`,
+    totals: 'Priced totals use the average of the new forecast and the no-vig market. The blend qualified at zero prices.',
+  };
+  return (['spread', 'h2h', 'totals'] as const).map(key => {
+    const { previous, retrained, market, blend } = markets[key];
+    const record = (r: typeof retrained) => `${r.wins}–${r.losses}–${r.pushes} · ${signedUnits(r.net)}`;
+    return `<details class="price-market">
+      <summary><span>Retrained CFB ${labels[key]}</span>
+        <strong>${retrained.selected} · ${signedUnits(retrained.net)}</strong>
+        <span>Tracking only</span></summary>
+      <div class="sim-card-meta">
+        ${escapeHtml(dateLabel(retrained.first))} – ${escapeHtml(dateLabel(retrained.last))} · ${retrained.offers} matched pregame prices<br>
+        Screened · Previous ${record(previous)} · Retrained ${record(retrained)} · Blend ${record(blend)}<br>
+        Correct excluding pushes · Previous ${previous.correct}/${previous.decisions} · Retrained ${retrained.correct}/${retrained.decisions}
+        · Blend ${blend.correct}/${blend.decisions} · Market ${market.correct}/${market.decisions}<br>
+        Brier score, lower is better · Previous ${previous.brier.toFixed(4)} · Retrained ${retrained.brier.toFixed(4)}
+        · Blend ${blend.brier.toFixed(4)} · No-vig market ${market.brier.toFixed(4)}<br>
+        Retrained · All prices ${signedUnits(retrained.allNet)} · Screened first half ${signedUnits(retrained.early)}
+        · Second half ${signedUnits(retrained.late)} · Five cents worse ${signedUnits(retrained.worse)}
+        · Best day removed ${signedUnits(retrained.withoutBest)}<br>
+        95% ROI range by date · Previous ${formatEvValue(previous.low)} to ${formatEvValue(previous.high)}
+        · Retrained ${formatEvValue(retrained.low)} to ${formatEvValue(retrained.high)}<br>
+        From Oct 4 · Previous ${previous.sinceOctober.selected} picks ${signedUnits(previous.sinceOctober.net)}
+        · Retrained ${retrained.sinceOctober.selected} picks ${signedUnits(retrained.sinceOctober.net)}<br>
+        ${choices[key]} No consistent profit established.<br>
+        Training pool of ${training} games through 2025 · ${season.games} games in 2026 before matching prices
+        · Refit on ${launch} games through ${through}.
+      </div>
+    </details>`;
+  }).join('');
+}
+
 function wnbaModelReview(): string {
   const { markets, additional, training, launch, through, season } = wnbaFitReview;
   const labels = { spread: 'spreads', h2h: 'moneylines', totals: 'game totals' };
@@ -1552,6 +1605,7 @@ function renderPriceReview(): void {
   }
   const sample = (count: number, net: number) => count ? `${count} · ${signedUnits(net)}` : '—';
   const shortlist = (sport: string, markets: MarketReview[]) => {
+    if (sport === 'CFB') return cfbFitReview.markets.h2h.anchored.previous.passes ? 'Previous moneyline' : 'Tracking only';
     const labels = markets.filter(m => m.passes).map(marketLabel);
     if (sport === 'MLB' && mlbFitReview.markets.totals.blend.passes) labels.push('Blended game total');
     if (sport === 'WNBA' && wnbaFitReview.markets.spread.retrained.passes && wnbaFitReview.additional.spread.retrained.passes) labels.push('Retrained spread');
@@ -1582,8 +1636,8 @@ function renderPriceReview(): void {
       profit in both halves by date, and profit after each stress test.</p>
     ${[...sports].map(([sport, markets]) => `<details class="price-sport">
       <summary>${escapeHtml(sport)} <span>${shortlist(sport, markets)}</span></summary>
-      ${sport === 'NBA' ? nbaModelReview() : sport === 'NFL' ? nflModelReview() : sport === 'NHL' ? nhlModelReview() : sport === 'MLB' ? mlbModelReview() : sport === 'WNBA' ? wnbaModelReview() : ''}
-      ${rows(markets)}
+      ${sport === 'NBA' ? nbaModelReview() : sport === 'NFL' ? nflModelReview() : sport === 'NHL' ? nhlModelReview() : sport === 'MLB' ? mlbModelReview() : sport === 'WNBA' ? wnbaModelReview() : sport === 'CFB' ? cfbModelReview() : ''}
+      ${sport === 'CFB' ? '' : rows(markets)}
     </details>`).join('')}
     <p>Historical results span model versions. The 95% ranges resample dates and do not account for testing multiple markets.
       NFL and NHL have separate price cards. Retrained results are historical simulations.</p>`;

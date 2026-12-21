@@ -879,6 +879,7 @@ function isTrackedPick(pick: Pick): boolean {
   // under 0.5. Keep in sync with CFBPredictionModel.PASS_BOARD_PROBABILITY and
   // `_board_eligible`.
   const sport = String(pick.sport || pick.league || '').trim().toUpperCase();
+  if (sport === 'CFB' && pick.cfb_form) return true;
   if (sport === 'CFB' || sport === 'NFL') {
     const market = String(pick.market || pick.market_type || '').trim().toLowerCase();
     if (market === 'spread') return true;
