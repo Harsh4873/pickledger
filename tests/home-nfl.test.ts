@@ -159,6 +159,9 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
   audit.openReport();
   assert.match(report.innerHTML, /Five cents worse/);
   assert.match(report.innerHTML, /Retrained moneylines/);
+  assert.match(report.innerHTML, /Retrained WNBA spreads[\s\S]*20–14–0[\s\S]*136 other archived price pairs/);
+  assert.match(report.innerHTML, /Retrained WNBA moneylines[\s\S]*19 matched pregame prices/);
+  assert.match(report.innerHTML, /Retrained WNBA game totals[\s\S]*20–21–0/);
   assert.match(report.innerHTML, /Retrained NHL puck lines/);
   assert.match(report.innerHTML, /Retrained NHL moneylines/);
   assert.match(report.innerHTML, /Retrained NHL game totals/);
@@ -278,4 +281,39 @@ test('MLB total cards require a matching blend, price pair and push-adjusted edg
     assert.equal(reviewedMlbTotal({ ...pick, ...change }, now), null);
     assert.equal(reviewedMlbTotal({ ...pick, pregame_snapshot: { ...row, ...change } }, now), null);
   }
+});
+
+test('WNBA spreads need an unchanged selection above both prices with current results', async () => {
+  const { reviewedWnbaSpread } = await import('../src/sport-prices.ts');
+  const date = '2027-06-11';
+  const quote = date + 'T15:30Z';
+  const now = Date.parse(date + 'T16:00Z');
+  const fit = { mode: 'retrained', version: 'wnba_team_form_v1', first: .4, push: .04, history_current: true };
+  const row = {
+    id: 'spread', date, sport: 'WNBA', source: 'WNBA Spread', market: 'spread',
+    pick: 'Chicago Sky +6.0 (Chicago Sky @ Indiana Fever)', game_id: '777', espn_event_id: '777',
+    result: 'pending' as const, season_type: 'regular', side: 'away', team: 'Chicago Sky',
+    home_team: 'Indiana Fever', away_team: 'Chicago Sky', start_time: date + 'T23:00Z',
+    decision: 'PASS', units: 0, pl: 0, probability: .6, push_probability: .04, wnba_form: fit,
+    line: 6, market_line: 6, odds: -110, selected_odds: -110, opposite_odds: -110,
+    market_odds_provider: 'espn_scoreboard:DraftKings', price_source: 'espn_scoreboard:DraftKings',
+    line_source: 'posted_market', odds_source: 'posted_market', market_updated_at: quote,
+    market_odds_captured_at: quote, market_priced: true, price_verified: true,
+    certification_timing: { trusted: true, published_at: quote },
+  };
+  const pick = { ...row, pregame_snapshot: row };
+  const card = reviewedWnbaSpread(pick, now);
+  assert.equal(card?.limit, -149);
+  assert.equal(card?.history.selected, 34);
+  for (const change of [
+    { line_source: 'reference' }, { market_line: -6 }, { line: 5.5 }, { opposite_odds: null },
+    { side: 'home' }, { push_probability: 0 }, { wnba_form: { ...fit, history_current: false } },
+    { odds: -150, selected_odds: -150, opposite_odds: 125 }, { market_priced: false },
+    { market_updated_at: row.start_time }, { probability: .51 }, { team: 'Indiana Fever' },
+    { market_updated_at: '2027-06-09T16:00Z', market_odds_captured_at: '2027-06-09T16:00Z' },
+  ]) {
+    assert.equal(reviewedWnbaSpread({ ...pick, ...change }, now), null);
+    assert.equal(reviewedWnbaSpread({ ...pick, pregame_snapshot: { ...row, ...change } }, now), null);
+  }
+  assert.equal(reviewedWnbaSpread(pick, Date.parse(row.start_time)), null);
 });

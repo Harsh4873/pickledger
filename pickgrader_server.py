@@ -2317,6 +2317,8 @@ def find_game_for_pick(
     pick_text: str,
     pick: dict[str, Any] | None = None,
 ) -> dict[str, Any] | None:
+    if pick and pick.get("wnba_form") and pick.get("espn_event_id"):
+        return next((g for g in games if str(g.get("eventId")) == str(pick["espn_event_id"])), None)
     if pick and pick.get("mlb_form"):
         # Never grade game two with the first final from a doubleheader.
         from scripts.price_clock import aware_time

@@ -140,7 +140,7 @@ def team_offer(row):
                                    for d in (price, pick))):
         return None
     ev = estimate(model, market, row.get("displayed_probability"), odds, line, pick.get("push_probability"),
-                  conditional=bool(pick.get("mlb_form")))
+                  conditional=bool(pick.get("mlb_form") or pick.get("wnba_form")))
     if market == "player_props":
         stat = re.search(r"\b(assists|points|goals|shots on goal) O/U$", pick["stat"], re.I)
         if not stat:

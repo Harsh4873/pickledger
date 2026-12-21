@@ -21,6 +21,7 @@ sys.path.insert(0, str(REPO_ROOT))
 
 import pickgrader_server as server  # noqa: E402
 from MLBPredictionModel.run_publish import refresh as refresh_mlb_form
+from WNBAPredictionModel.publish_form import refresh as refresh_wnba_form
 from scripts.cache_manifest import write_cache_manifest  # noqa: E402
 from scripts.model_versions import stamp_prediction_versions
 from scripts.model_stake_policy import apply_stake_policy  # noqa: E402
@@ -305,6 +306,8 @@ def _run_model_job_with_retries(
 
 def _write_json_cache(date_iso: str, payload: dict[str, Any]) -> dict[str, Any]:
     MODEL_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    if server.RUN_WNBA:
+        refresh_wnba_form(payload)
     mlb_book = refresh_mlb_form(payload)
     stamp_prediction_versions(payload)
     # This is the only normal publication path that is allowed to certify a

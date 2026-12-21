@@ -1,3 +1,4 @@
+import wnbaReview from '../data/backtests/wnba_retrain.json' with { type: 'json' };
 import mlbReview from '../data/backtests/mlb_retrain.json' with { type: 'json' };
 import review from '../data/backtests/sport_prices.json' with { type: 'json' };
 import type { Pick } from './data';
@@ -30,6 +31,45 @@ function observedPrice(row: Pick, start: number, now?: number) {
       || typeof probability !== 'number' || !(probability >= .5 && probability < 1)) return null;
   const required = odds > 0 ? 100 / (100 + odds) : -odds / (100 - odds);
   return { probability, odds, required, quote, timestamp };
+}
+
+function observedWnbaSpread(row: Pick, start: number, now?: number) {
+  const price = observedPrice(row, start, now);
+  const { line, side, push_probability: push, opposite_odds: opposite } = row;
+  const fit = row.wnba_form as { mode: string; version: string; history_current: boolean; first: number; push: number } | undefined;
+  if (!price || fit?.mode !== 'retrained' || fit.version !== 'wnba_team_form_v1' || !fit.history_current
+      || row.market !== 'spread' || !row.game_id || row.game_id !== row.espn_event_id
+      || row.market_updated_at !== row.market_odds_captured_at || row.price_source !== row.market_odds_provider
+      || !/^espn_scoreboard:Draft ?Kings$/.test(String(row.market_odds_provider))
+      || row.line_source !== 'posted_market' || row.odds_source !== 'posted_market'
+      || typeof line !== 'number' || !Number.isFinite(line) || line % .5 || row.market_line !== line
+      || !row.team || (side !== 'home' && side !== 'away') || row.team !== (side === 'home' ? row.home_team : row.away_team)
+      || !row.pick.startsWith(row.team + ' ' + (line >= 0 ? '+' : '') + line.toFixed(1) + ' (')
+      || row.selected_odds !== price.odds || typeof opposite !== 'number' || !Number.isInteger(opposite) || Math.abs(opposite) < 100
+      || typeof push !== 'number' || !(push >= 0 && push < 1) || (line % 1 && push !== 0)
+      || !Number.isFinite(fit.first) || !Number.isFinite(fit.push) || Math.abs(push - fit.push) > .000001
+      || Math.abs(price.probability - (side === 'home' ? fit.first : 1 - fit.first)) > .000051) return null;
+  const hold = price.required + (opposite > 0 ? 100 / (100 + opposite) : -opposite / (100 - opposite));
+  const ev = (price.probability / price.required - 1) * (1 - push);
+  if (hold < .99 || hold > 1.25 || ev <= 1e-12) return null;
+  const limit = price.probability === .5 ? 101 : -(Math.ceil(100 * price.probability / (1 - price.probability) - 1e-9) - 1);
+  return { ...price, ev, limit };
+}
+
+export function reviewedWnbaSpread(pick: Pick, now: number) {
+  const history = wnbaReview.markets.spread.retrained;
+  const start = Date.parse(pick.start_time || '');
+  if (!history.passes || !wnbaReview.additional.spread.retrained.passes || pick.source !== 'WNBA Spread'
+      || pick.sport !== 'WNBA' || pick.scraped || !pick.price_verified || pick.result !== 'pending'
+      || !(start > now) || !['regular', 'postseason'].includes(String(pick.season_type))) return null;
+  const current = observedWnbaSpread(pick, start, now);
+  const first = pick.pregame_snapshot as Pick | undefined;
+  if (!current || now - current.timestamp > 86_400_000 || current.timestamp > now + 300_000
+      || !first || first.game_id !== pick.game_id || first.date !== pick.date || first.pick !== pick.pick
+      || first.team !== pick.team || first.side !== pick.side || first.line !== pick.line || first.start_time !== pick.start_time) return null;
+  const initial = observedWnbaSpread(first, start);
+  if (!initial || initial.timestamp > current.timestamp) return null;
+  return { pick, history, ...current };
 }
 
 function observedTotal(row: Pick, start: number, now?: number) {
