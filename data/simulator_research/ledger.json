@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "Simulator",
-  "ledger_revision": "26bcb3bbb909333d5891aed67e2ce91f82b8d464",
+  "ledger_revision": "1d43d090a802bfab276b2c43d379fefb43675d01",
   "picks": [
     {
       "category": "spread",
@@ -5923,7 +5923,13 @@
       "first_seen_at": "2026-12-20T11:13:46Z",
       "ingestion": "pregame",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "win",
+        "actual": 12,
+        "units": 0.9524,
+        "settled_at": "2026-12-21T01:32:53Z"
+      },
+      "result_revision": "1d43d090a802bfab276b2c43d379fefb43675d01"
     },
     {
       "category": "nfl_spread",
@@ -6095,7 +6101,13 @@
       "first_seen_at": "2026-12-20T20:08:23Z",
       "ingestion": "pregame",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "win",
+        "actual": 2,
+        "units": 1.75,
+        "settled_at": "2026-12-21T01:32:53Z"
+      },
+      "result_revision": "1d43d090a802bfab276b2c43d379fefb43675d01"
     },
     {
       "category": "nfl_spread",
@@ -6127,7 +6139,13 @@
       "first_seen_at": "2026-12-20T23:39:17Z",
       "ingestion": "after_start",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "win",
+        "actual": 7,
+        "units": 0.9804,
+        "settled_at": "2026-12-21T00:41:13Z"
+      },
+      "result_revision": "b699b048d921aab88ca32aa843f9b2a33f203c1e"
     },
     {
       "category": "nhl_spread",
@@ -6192,7 +6210,39 @@
       "ingestion": "pregame",
       "pickledger_units": 0,
       "result": null
+    },
+    {
+      "category": "nhl_prop",
+      "date": "2026-12-20",
+      "eventId": "401892977",
+      "title": "Nathan MacKinnon Under 0.5 assists",
+      "projectionLabel": "Model projection 0 assists",
+      "matchup": "SEA at COL",
+      "tip": "2026-12-21T01:00:00Z",
+      "pricedAt": "2026-12-21T00:17:53.525Z",
+      "posted_at": "2026-12-21T00:19:47Z",
+      "book": "DraftKings",
+      "odds": 150,
+      "modelProbability": 0.4283934848639153,
+      "breakEven": 0.4,
+      "expectedReturn": 0.07098371215978827,
+      "grade": "THIN",
+      "settle": {
+        "kind": "nhl_prop",
+        "athlete_id": "3041969",
+        "market": "assists",
+        "side": "under",
+        "line": 0.5
+      },
+      "evidence": "Below the edge bar: the simulation has it at 55.7% against the market’s 37.5%, which blend to 42.8%; that clears the 40.0% break-even by 2.8 points.",
+      "source_first_revision": "524ec0d461815756bfd786ddad8f188784685332",
+      "source_first_committed_at": "2026-12-21T00:22:12Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-21T02:43:29Z",
+      "ingestion": "after_start",
+      "pickledger_units": 0,
+      "result": null
     }
   ],
-  "imported_at": "2026-12-20T23:39:17Z"
+  "imported_at": "2026-12-21T02:43:29Z"
 }
