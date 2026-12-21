@@ -629,7 +629,7 @@ const SOURCE_ALIASES: Record<string, string> = {
 // "MLB Model" history decomposes into its ML and Total components with the
 // underlying algorithms untouched.
 const MARKET_SOURCE_LABELS: Record<string, Record<string, string>> = {
-  mlb_new: { h2h: 'MLB ML', moneyline: 'MLB ML', totals: 'MLB Total', total: 'MLB Total' },
+  mlb_new: { spread: 'MLB Run Line', h2h: 'MLB ML', moneyline: 'MLB ML', totals: 'MLB Total', total: 'MLB Total' },
   mlb_first_five: { f5_side: 'MLB F5', f5_total: 'MLB F5 Total' },
   // Early-June wnba rows predate market_type stamping and were all
   // moneylines, so the empty-market fallback belongs to WNBA ML.

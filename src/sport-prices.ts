@@ -1,3 +1,4 @@
+import mlbReview from '../data/backtests/mlb_retrain.json' with { type: 'json' };
 import review from '../data/backtests/sport_prices.json' with { type: 'json' };
 import type { Pick } from './data';
 
@@ -8,13 +9,12 @@ export type MarketReview = typeof review.markets[number];
 // their own panel. A future replay alone cannot enable another market.
 const winnerModels = new Map([['CFB ML', 'cfb'], ['MLB ML', 'mlb_new']]);
 
-function observedWinner(row: Pick, start: number, now?: number) {
+function observedPrice(row: Pick, start: number, now?: number) {
   const { odds, probability } = row;
   const quote = String(row.market_updated_at || row.market_retrieved_at || row.market_odds_captured_at || '');
   const timestamp = Date.parse(quote);
   const timing = row.certification_timing as { trusted?: boolean; published_at?: string } | undefined;
   const published = Date.parse(timing?.published_at || '');
-  if (!['h2h', 'moneyline'].includes(row.market || String(row.market_type))) return null;
   const provenance = [row.pricing_type, row.odds_source, row.price_source, row.line_source].join(' ');
   // Closing-line captures can update the current sportsbook quote without
   // changing the certified forecast clock. The first offer stays immutable.
@@ -27,14 +27,60 @@ function observedWinner(row: Pick, start: number, now?: number) {
       || (row.market_odds_captured_at && Date.parse(String(row.market_odds_captured_at)) !== timestamp)
       || !row.odds_source || /assumed|synthetic|proxy|default|unknown|fallback|estimated/i.test(provenance)
       || !Number.isInteger(odds) || Math.abs(odds) < 100 || (row.selected_odds != null && row.selected_odds !== odds)
-      || typeof probability !== 'number' || !(probability > .5 && probability < 1)
+      || typeof probability !== 'number' || !(probability >= .5 && probability < 1)) return null;
+  const required = odds > 0 ? 100 / (100 + odds) : -odds / (100 - odds);
+  return { probability, odds, required, quote, timestamp };
+}
+
+function observedTotal(row: Pick, start: number, now?: number) {
+  const price = observedPrice(row, start, now);
+  const { line, direction, push_probability: push, opposite_odds: opposite } = row;
+  const over = direction === 'over';
+  if (!price || (row.mlb_form as { mode?: string })?.mode !== 'blend' || row.market !== 'totals'
+      || !row.game_id || row.line_source !== 'posted_market' || row.odds_source !== 'posted_market'
+      || !/^espn_scoreboard:Draft ?Kings$/.test(String(row.market_odds_provider))
+      || row.market_updated_at !== row.market_odds_captured_at || row.price_source !== row.market_odds_provider
+      || typeof line !== 'number' || line <= 0 || line % .5 || row.market_line !== line
+      || (!over && direction !== 'under') || !row.pick.startsWith((over ? 'Over ' : 'Under ') + line + ' (')
+      || row.selected_odds !== price.odds || price.odds !== (over ? row.market_over_odds : row.market_under_odds)
+      || typeof opposite !== 'number' || !Number.isInteger(opposite) || Math.abs(opposite) < 100
+      || opposite !== (over ? row.market_under_odds : row.market_over_odds)
+      || typeof push !== 'number' || !(push >= 0 && push < 1) || (line % 1 && push !== 0)) return null;
+  const hold = price.required + (opposite > 0 ? 100 / (100 + opposite) : -opposite / (100 - opposite));
+  const ev = (price.probability / price.required - 1) * (1 - push);
+  if (hold < .99 || hold > 1.25 || price.odds < -125 || ev < .05 - 1e-12) return null;
+  const maxCost = price.probability / (1 + .05 / (1 - push));
+  const limit = maxCost >= .5 ? -Math.min(125, Math.floor(100 * maxCost / (1 - maxCost) + 1e-9))
+    : Math.ceil(100 * (1 - maxCost) / maxCost - 1e-9);
+  return { ...price, limit, ev };
+}
+
+export function reviewedMlbTotal(pick: Pick, now: number) {
+  const history = mlbReview.markets.totals.blend;
+  const start = Date.parse(pick.start_time || '');
+  if (!history.passes || pick.source !== 'MLB Total' || pick.sport !== 'MLB' || pick.scraped
+      || !pick.price_verified || pick.result !== 'pending' || !(start > now) || pick.season_type !== 'regular') return null;
+  const current = observedTotal(pick, start, now);
+  const first = pick.pregame_snapshot as Pick | undefined;
+  if (!current || now - current.timestamp > 86_400_000 || current.timestamp > now + 300_000
+      || !first || first.game_id !== pick.game_id || first.date !== pick.date || first.pick !== pick.pick
+      || first.line !== pick.line || first.direction !== pick.direction || first.start_time !== pick.start_time) return null;
+  const initial = observedTotal(first, start);
+  if (!initial || initial.timestamp > current.timestamp) return null;
+  return { pick, history, ...current };
+}
+
+function observedWinner(row: Pick, start: number, now?: number) {
+  const price = observedPrice(row, start, now);
+  if (!price || price.probability <= .5 || !['h2h', 'moneyline'].includes(row.market || String(row.market_type))
+      || (row.mlb_form && (row.mlb_form as { mode?: string }).mode !== 'previous')
       || !row.team || !row.pick?.startsWith(row.team + ' ML')
       || (row.side && row.team !== (row.side === 'home' ? row.home_team : row.away_team))) return null;
-  const required = odds > 0 ? 100 / (100 + odds) : -odds / (100 - odds);
+  const { probability, required } = price;
   if (probability - required <= 1e-12) return null;
   // Strictly above break-even, even when the exact fair price is an integer.
   const limit = -(Math.ceil(100 * probability / (1 - probability) - 1e-9) - 1);
-  return { probability, odds, required, quote, timestamp, limit, ev: probability / required - 1 };
+  return { ...price, limit, ev: probability / required - 1 };
 }
 
 export function reviewedWinner(pick: Pick, now: number) {
@@ -42,9 +88,9 @@ export function reviewedWinner(pick: Pick, now: number) {
   if (!model || pick.scraped || pick.sport !== pick.source.split(' ')[0] || pick.result !== 'pending'
       || !pick.price_verified
       || /^(pre|preseason|exhibition)$/i.test(String(pick.season_type))) return null;
-  const history = review.markets.find(m => m.model === model && m.market === 'h2h' && m.passes);
+  const history = pick.mlb_form ? mlbReview.markets.h2h.previous : review.markets.find(m => m.model === model && m.market === 'h2h' && m.passes);
   const start = Date.parse(pick.start_time || '');
-  if (!history || !(start > now)) return null;
+  if (!history?.passes || !(start > now)) return null;
   const current = observedWinner(pick, start, now);
   if (!current || now - current.timestamp > 86_400_000 || current.timestamp - now > 300_000) return null;
   // A price move cannot create a retrospective winner or resurrect a switched team.

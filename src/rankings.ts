@@ -146,6 +146,7 @@ export function isTeamRankingWindowPick(pick: Pick): boolean {
   // Legacy sources (MLB ML, MLB Total, MLB Model) keep their full
   // consensus-era history but only count picks that carry the v1 epoch
   // stamp — this filters out any pre-consensus rows from their record.
+  if (pick.mlb_form) return true;
   if (LEGACY_RECORD_SOURCES.has(source)) {
     const epoch = String(pick.ml_rank_epoch || pick.ranking_epoch || pick.model_epoch || '').trim();
     return epoch.startsWith(MLB_TEAM_CONSENSUS_EPOCH_PREFIX);

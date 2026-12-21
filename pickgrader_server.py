@@ -2317,6 +2317,14 @@ def find_game_for_pick(
     pick_text: str,
     pick: dict[str, Any] | None = None,
 ) -> dict[str, Any] | None:
+    if pick and pick.get("mlb_form"):
+        # Never grade game two with the first final from a doubleheader.
+        from scripts.price_clock import aware_time
+        board_id = pick.get("mlb_scoreboard_id")
+        if board_id:
+            return next((g for g in games if str(g.get("eventId")) == str(board_id)), None)
+        start = aware_time(pick.get("game_start_time"))
+        games = [g for g in games if start and aware_time(g.get("startTime")) == start]
     event = _football_event_id(pick or {})
     if event:
         return next((g for g in games if str(g.get("eventId")) == event), None)

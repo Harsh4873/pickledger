@@ -1,10 +1,11 @@
 import { fetchJsonWithTimeout } from './http';
 import { isSimulatorProp, simulatorRecord, simulatorSport, type SimulatorLedger, type SimulatorPick } from './simulator-research';
 import { accentColor, findTeam, gameTeams, headshotUrl, pickedTeam, teamInitials, type TeamInfo } from './teams';
+import mlbFitReview from '../data/backtests/mlb_retrain.json' with { type: 'json' };
 import nhlFitReview from '../data/backtests/nhl_retrain.json' with { type: 'json' };
 import nflFitReview from '../data/backtests/nfl_retrain.json' with { type: 'json' };
 import nbaFitReview from '../data/backtests/nba_margin.json' with { type: 'json' };
-import { marketLabel, priceReview, reviewedWinner, reviewStatus, type MarketReview } from './sport-prices';
+import { marketLabel, priceReview, reviewedMlbTotal, reviewedWinner, reviewStatus, type MarketReview } from './sport-prices';
 import { initModelBacktests } from './backtests';
 import { gradeablePickText } from './grading';
 import { initMobileMode, initPickMode, initSettingsUI, initTheme, type PickMode } from './settings';
@@ -273,6 +274,7 @@ function formatStart(value: unknown): string {
 }
 
 function formatOdds(pick: Pick): string {
+  if (pick.mlb_form && pick.line_source === 'reference') return 'Reference line';
   if (pick.odds != null) return pick.odds > 0 ? `+${pick.odds}` : String(pick.odds);
   const probability = Number(pick.probability);
   return Number.isFinite(probability)
@@ -374,6 +376,14 @@ function pickExpandableDetails(pick: Pick): { reason: string; factors: string[] 
     }
     factors.push(`Margin alone ${formatProbabilityValue(pick.margin_probability)}`);
     if (typeof pick.predicted_spread === 'number') factors.push(`Projected win margin ${pick.predicted_spread.toFixed(1)} points`);
+  }
+  if (pick.sport === 'MLB' && pick.mlb_form) {
+    const fit = pick.mlb_form as { first: number; previous: number | null; previous_first: boolean; push: number; mode: string };
+    const first = pick.direction ? pick.direction === 'over' : pick.side === 'home';
+    const previous = fit.previous == null ? '' : 'Previous ' + formatProbabilityValue(first === fit.previous_first ? fit.previous : 1 - fit.previous) + ' · ';
+    factors.push(`This selection · ${previous}Retrained ${formatProbabilityValue(first ? fit.first : 1 - fit.first)}`,
+      fit.mode === 'blend' ? 'Equal blend at this line' : fit.mode === 'previous' ? 'Previous model shown' : 'Retrained model shown');
+    if (fit.push > 0) factors.push(`Push ${formatProbabilityValue(fit.push)} · Win percentages exclude pushes`);
   }
   if (pick.sport === 'NHL' && pick.nhl_forecasts) {
     const comparison = pick.nhl_forecasts as { previous: number[]; retrained: number[] };
@@ -1363,6 +1373,41 @@ function renderSourceStatus(): void {
   });
 }
 
+function mlbModelReview(): string {
+  const { markets, training, launch, through } = mlbFitReview;
+  const labels = { spread: 'run lines', h2h: 'moneylines', totals: 'game totals', team_total: 'team totals',
+    f5_side: 'first five winners', f5_total: 'first five totals' };
+  return (['spread', 'h2h', 'totals', 'team_total', 'f5_side', 'f5_total'] as const).map(key => {
+    const group = markets[key];
+    const { retrained, market } = group;
+    const old = 'previous' in group ? group.previous : null;
+    const blend = key === 'totals' ? markets.totals.blend : null;
+    const shown = blend ?? retrained;
+    const record = (r: typeof retrained) => `${r.wins}–${r.losses}–${r.pushes} · ${signedUnits(r.net)}`;
+    return `<details class="price-market">
+      <summary><span>Retrained MLB ${labels[key]}</span>
+        <strong>${shown.selected} · ${signedUnits(shown.net)}</strong>
+        <span>${blend ? '50/50 blend' : key === 'h2h' ? 'Testing only' : 'Tracking only'}</span></summary>
+      <div class="sim-card-meta">
+        ${escapeHtml(dateLabel(shown.first))} – ${escapeHtml(dateLabel(shown.last))} · ${shown.offers} paired pregame prices.
+        ${key === 'spread' ? 'Only games with archived scoreboard odds on external run-line picks are included.' : ''}<br>
+        ${old ? 'Previous ' + record(old) + ' · ' : ''}Retrained ${record(retrained)}
+        ${blend ? ' · Blend ' + record(blend) : ''}<br>
+        Correct excluding pushes · ${old ? 'Previous ' + old.correct + '/' + old.decisions + ' · ' : ''}
+        Retrained ${retrained.correct}/${retrained.decisions}${blend ? ' · Blend ' + blend.correct + '/' + blend.decisions : ''}<br>
+        Brier score, lower is better · ${old ? 'Previous ' + old.brier.toFixed(4) + ' · ' : ''}
+        Retrained ${retrained.brier.toFixed(4)}${blend ? ' · Blend ' + blend.brier.toFixed(4) : ''} · No-vig market ${market.brier.toFixed(4)}<br>
+        ${blend ? 'Blend' : 'Retrained'} · All prices ${signedUnits(shown.allNet)} · Screened first half ${signedUnits(shown.early)}
+        · Second half ${signedUnits(shown.late)} · Five cents worse ${signedUnits(shown.worse)}<br>
+        95% ROI range by date ${formatEvValue(shown.low)} to ${formatEvValue(shown.high)}.
+        Trained on ${training} earlier games. The next regular season uses ${launch} games through ${escapeHtml(dateLabel(through))}.<br>
+        ${key === 'h2h' ? 'The previous model remains first choice.' : blend ? 'Average both models at the same line. The blend was chosen after this replay.' : ''}
+        Reference lines never count as prices. No reliable profit established.
+      </div>
+    </details>`;
+  }).join('');
+}
+
 function nhlModelReview(): string {
   const { markets, training, launch, through } = nhlFitReview;
   const labels = { spread: 'puck lines', h2h: 'moneylines', totals: 'game totals', team_total: 'team totals' };
@@ -1456,6 +1501,11 @@ function renderPriceReview(): void {
     sports.get(sport).push(m);
   }
   const sample = (count: number, net: number) => count ? `${count} · ${signedUnits(net)}` : '—';
+  const shortlist = (sport: string, markets: MarketReview[]) => {
+    const labels = markets.filter(m => m.passes).map(marketLabel);
+    if (sport === 'MLB' && mlbFitReview.markets.totals.blend.passes) labels.push('Blended game total');
+    return labels.map(escapeHtml).join(' · ') || 'Tracking only';
+  };
   const rows = (markets: MarketReview[]) => markets.map(m => `
     <details class="price-market">
       <summary><span>${escapeHtml(marketLabel(m))}</span>
@@ -1480,8 +1530,8 @@ function renderPriceReview(): void {
       Totals and props need at least 5% EV at -125 or better. The shortlist requires 30 results on 8 dates,
       profit in both halves by date, and profit after each stress test.</p>
     ${[...sports].map(([sport, markets]) => `<details class="price-sport">
-      <summary>${escapeHtml(sport)} <span>${markets.map(m => m.passes ? marketLabel(m) : '').filter(Boolean).map(escapeHtml).join(' · ') || 'Tracking only'}</span></summary>
-      ${sport === 'NBA' ? nbaModelReview() : sport === 'NFL' ? nflModelReview() : sport === 'NHL' ? nhlModelReview() : ''}
+      <summary>${escapeHtml(sport)} <span>${shortlist(sport, markets)}</span></summary>
+      ${sport === 'NBA' ? nbaModelReview() : sport === 'NFL' ? nflModelReview() : sport === 'NHL' ? nhlModelReview() : sport === 'MLB' ? mlbModelReview() : ''}
       ${rows(markets)}
     </details>`).join('')}
     <p>Historical results span model versions. The 95% ranges resample dates and do not account for testing multiple markets.
@@ -1501,18 +1551,18 @@ function renderHomeSportPrices(): void {
   }
   const now = Date.now();
   const cards = activePickMode === 'team' ? getTeamPicks().filter(p => p.date === selectedDate && isOpenPick(p))
-    .map(p => reviewedWinner(p, now)).filter(card => card != null).sort((a, b) => b.ev - a.ev) : [];
+    .map(p => reviewedWinner(p, now) ?? reviewedMlbTotal(p, now)).filter(card => card != null).sort((a, b) => b.ev - a.ev) : [];
   winners.innerHTML = cards.length ? `
     <div class="sim-strip-head">
       <div><div class="sim-strip-kicker">PREGAME · PRICE RESEARCH · 0U</div>
-        <h2>Moneylines above break-even</h2></div>
+        <h2>Pregame prices worth tracking</h2></div>
       <div class="sim-strip-record"><strong>${escapeHtml(dateLabel(selectedDate))}</strong><span>CFB &amp; MLB</span></div>
     </div>
     <div class="sim-strip-grid">${cards.map(({ pick, history, odds, probability, required, quote, limit, ev }) => {
       const day = centralDateKey(new Date(quote));
       const book = String(pick.market_odds_provider || pick.price_source || 'Odds').replace(/^espn_scoreboard:/, '');
       return `<article class="sim-card">
-        <div class="sim-card-top"><span class="sim-card-grade">${escapeHtml(pick.sport)} · Projected winner</span>
+        <div class="sim-card-top"><span class="sim-card-grade">${escapeHtml(pick.sport)} · ${pick.market === 'totals' ? 'Game total · 50/50 blend' : 'Projected winner'}</span>
           <span class="sim-card-status">${ev < .001 ? '&lt;0.1%' : formatEvValue(ev)} est. EV</span></div>
         <div class="sim-card-pick">${teamLogoHtml(pickedTeam(pick), pick.team, 'md')}
           <div class="sim-card-title">${escapeHtml(pickSelectionText(pick))} · ${formatAmericanOddsValue(odds)}</div>
@@ -1524,7 +1574,7 @@ function renderHomeSportPrices(): void {
         <div class="sim-card-meta">Historical screen · ${history.wins}–${history.losses} · ${signedUnits(history.net)} at 1u each</div>
       </article>`;
     }).join('')}</div>
-    <div class="sim-strip-more">Each projected winner cleared both the first and latest price. These estimates are unproven.</div>` : '';
+    <div class="sim-strip-more">Both the first and latest price qualified. MLB totals require 5% estimated EV at -125 or better. Win rates exclude pushes. These estimates are unproven.</div>` : '';
 }
 
 function renderHomeNflPrices(): void {

@@ -170,7 +170,12 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
   assert.match(report.innerHTML, /Brier score, lower is better/);
   assert.match(report.innerHTML, /Too few signals to establish an edge/);
   assert.match(report.innerHTML, /No verified sample/);
-  assert.match(report.innerHTML, /MLB/);
+  assert.match(report.innerHTML, /Retrained MLB run lines[\s\S]*204 paired pregame prices/);
+  assert.match(report.innerHTML, /Retrained MLB moneylines[\s\S]*19–21–0/);
+  assert.match(report.innerHTML, /Retrained MLB game totals[\s\S]*Blend 32–19–0/);
+  assert.match(report.innerHTML, /Retrained MLB team totals[\s\S]*13–11–0/);
+  assert.match(report.innerHTML, /Retrained MLB first five winners[\s\S]*12–10–4/);
+  assert.match(report.innerHTML, /Retrained MLB first five totals[\s\S]*10–11–0/);
   assert.match(report.innerHTML, /NFL/);
   assert.match(report.innerHTML, /Tennis/);
   assert.equal(section.hidden, false);
@@ -228,6 +233,7 @@ test('MLB price cards require a verified current price and the same initial winn
   };
   const pick = { ...row, pregame_snapshot: row };
   assert.equal(reviewedWinner(pick, now)?.limit, -177);
+  assert.equal(reviewedWinner({ ...pick, mlb_form: { mode: 'retrained' } }, now), null);
   const updated = '2026-08-01T15:59Z';
   const refreshed = { ...pick, market_updated_at: updated, market_odds_captured_at: updated,
     market_odds_provider: 'espn_scoreboard:DraftKings', price_source: 'espn_scoreboard:DraftKings',
@@ -245,4 +251,31 @@ test('MLB price cards require a verified current price and the same initial winn
   ]) assert.equal(reviewedWinner({ ...pick, ...change }, now), null);
   assert.equal(pick.decision, 'PASS');
   assert.equal(pick.units, 0);
+});
+
+test('MLB total cards require a matching blend, price pair and push-adjusted edge on both quotes', async () => {
+  const { reviewedMlbTotal } = await import('../src/sport-prices.ts');
+  const quote = '2027-05-01T15:30Z';
+  const now = Date.parse('2027-05-01T16:00Z');
+  const row = {
+    id: 'total', date: '2027-05-01', sport: 'MLB', source: 'MLB Total', market: 'totals',
+    pick: 'Over 8 (A @ B)', game_id: '123', result: 'pending' as const, season_type: 'regular',
+    start_time: '2027-05-01T20:30Z', decision: 'PASS', units: 0, pl: 0, direction: 'over',
+    probability: .56, push_probability: .12, mlb_form: { mode: 'blend' }, price_verified: true,
+    line: 8, market_line: 8, odds: -110, selected_odds: -110, opposite_odds: -110,
+    market_over_odds: -110, market_under_odds: -110, market_priced: true,
+    market_odds_provider: 'espn_scoreboard:DraftKings', price_source: 'espn_scoreboard:DraftKings',
+    line_source: 'posted_market', odds_source: 'posted_market', market_updated_at: quote,
+    market_odds_captured_at: quote, certification_timing: { trusted: true, published_at: quote },
+  };
+  const pick = { ...row, pregame_snapshot: row };
+  assert.equal(reviewedMlbTotal(pick, now)?.limit, -112);
+  for (const change of [
+    { mlb_form: { mode: 'retrained' } }, { line_source: 'reference' }, { market_line: 8.5 },
+    { opposite_odds: null }, { direction: 'under' }, { odds: -130 }, { market_priced: false },
+    { push_probability: .35 }, { probability: .51 }, { market_updated_at: row.start_time },
+  ]) {
+    assert.equal(reviewedMlbTotal({ ...pick, ...change }, now), null);
+    assert.equal(reviewedMlbTotal({ ...pick, pregame_snapshot: { ...row, ...change } }, now), null);
+  }
 });

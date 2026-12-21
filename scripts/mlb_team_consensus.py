@@ -996,7 +996,7 @@ def apply_mlb_team_consensus_to_payload(
         picks = bucket.get("picks") if isinstance(bucket.get("picks"), list) else []
         evaluated: list[tuple[dict[str, Any], dict[str, Any]]] = []
         for pick in picks:
-            if not isinstance(pick, dict):
+            if not isinstance(pick, dict) or pick.get("mlb_form"):
                 continue
             result = evaluate_mlb_team_pick(
                 pick,

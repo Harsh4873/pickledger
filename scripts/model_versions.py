@@ -21,6 +21,11 @@ def stamp_prediction_versions(payload, root=ROOT):
         paths = list(directory.rglob("*.py")) + list((directory / "artifacts").rglob("*"))
         paths += [root / "pickgrader_server.py", root / "scripts/pick_calibration.py", root / "scripts/mlb_team_consensus.py",
                   root / "data/calibration/active.json"]
+        if key in {"mlb_new", "mlb_team_total", "mlb_first_five"}:
+            mlb = root / "MLBPredictionModel"
+            paths.append(mlb / "regular_linescores.csv")
+            if key != "mlb_new":
+                paths.extend([mlb / "run_form.py", mlb / "run_publish.py", mlb / "artifacts/run_form.json"])
         if key == "nba":
             paths.append(root / "scripts/nba_linked_margin.py")
         digest = hashlib.sha256()

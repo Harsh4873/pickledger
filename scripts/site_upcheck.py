@@ -174,6 +174,8 @@ def _pick_text(pick: dict[str, Any]) -> str:
 
 
 def _team_pick_key(pick: dict[str, Any], fallback_source: str) -> tuple[str, ...]:
+    if pick.get("mlb_form") and pick.get("id"):
+        return ("@mlb", str(pick["id"]))
     event = str(pick.get("espn_event_id") or pick.get("event_id") or pick.get("game_id") or "").strip()
     market = str(pick.get("market") or pick.get("market_type") or "").strip().lower()
     market = {"moneyline": "h2h", "money_line": "h2h", "total": "totals"}.get(market, market)

@@ -27,7 +27,7 @@ END = "2026-12-18"
 MODELS = {
     "nba": ["h2h"], "nba_playoffs": ["h2h"], "nba_summer": ["h2h"],
     "nfl": ["h2h", "spread", "totals"], "cfb": ["h2h", "spread", "totals"],
-    "mlb_new": ["h2h", "totals"], "mlb_first_five": ["f5_side", "f5_total"],
+    "mlb_new": ["h2h", "spread", "totals"], "mlb_first_five": ["f5_side", "f5_total"],
     "mlb_team_total": ["team_total"], "mlb_inning": ["no_run_inning"],
     "wnba": ["h2h", "spread", "totals"], "mls": ["moneyline", "spread", "total"],
     "fifa_world_cup": ["moneyline", "spread", "total"], "tennis": ["tennis_moneyline"],
@@ -78,7 +78,7 @@ class Offer:
         return (self.result == "win") / american_implied_probability(odds) - 1
 
 
-def estimate(model, market, probability, odds, line=None, push=None):
+def estimate(model, market, probability, odds, line=None, push=None, *, conditional=False):
     """The MLS and NFL probabilities already exclude pushes. CFB and NHL publish raw wins."""
     p = score._number(probability)
     if p is None or not 0 < p < 1:
@@ -88,7 +88,7 @@ def estimate(model, market, probability, odds, line=None, push=None):
     q = score._number(0 if push is None else push)
     if q is None or not 0 <= q < 1 or (line is not None and line % 1 and q):
         return None
-    win = p * (1 - q) if model in {"mls", "nfl"} else p
+    win = p * (1 - q) if conditional or model in {"mls", "nfl"} else p
     if win + q > 1:
         return None
     return win / american_implied_probability(odds) + q - 1
@@ -139,7 +139,8 @@ def team_offer(row):
                             or any(d.get("market_line") is not None and score._number(d["market_line"]) != line
                                    for d in (price, pick))):
         return None
-    ev = estimate(model, market, row.get("displayed_probability"), odds, line, pick.get("push_probability"))
+    ev = estimate(model, market, row.get("displayed_probability"), odds, line, pick.get("push_probability"),
+                  conditional=bool(pick.get("mlb_form")))
     if market == "player_props":
         stat = re.search(r"\b(assists|points|goals|shots on goal) O/U$", pick["stat"], re.I)
         if not stat:

@@ -835,6 +835,7 @@ def apply_market_odds_to_payload(
     *,
     fetch_json: FetchJson | None = None,
     now: datetime | None = None,
+    preloaded_mlb: list[dict[str, Any]] | None = None,
 ) -> dict[str, int]:
     """Attach pregame market odds to every matching pick in the payload."""
 
@@ -850,8 +851,12 @@ def apply_market_odds_to_payload(
             for pick in bucket.get("picks") or []
             if isinstance(pick, Mapping)
         }
+        if preloaded_mlb is not None:
+            sports_present.discard("MLB")
         wanted = [sport for sport in SPORT_LEAGUES if sport in sports_present]
         book = fetch_market_odds_for_date(date_iso, wanted, fetch_json, now=now) if wanted else {}
+        if preloaded_mlb is not None:
+            book["MLB"] = preloaded_mlb
 
     captured_at = _now_iso(now)
     attached = replaced = seen = 0
@@ -860,6 +865,10 @@ def apply_market_odds_to_payload(
             continue
         for pick in bucket.get("picks") or []:
             if not isinstance(pick, dict):
+                continue
+            # Run forecasts already matched both clubs and exact start. A name-only
+            # overlay could price a reference line or the other doubleheader game.
+            if pick.get("mlb_form"):
                 continue
             pick_date = _text(pick.get("date") or payload.get("date"))
             if pick_date != date_iso:
