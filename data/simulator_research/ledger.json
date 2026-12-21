@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "Simulator",
-  "ledger_revision": "1d43d090a802bfab276b2c43d379fefb43675d01",
+  "ledger_revision": "845bc0a7f587a3ccfef4efac0bcb3d6208489f7c",
   "picks": [
     {
       "category": "spread",
@@ -5999,7 +5999,13 @@
       "first_seen_at": "2026-12-20T11:13:46Z",
       "ingestion": "pregame",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "loss",
+        "actual": -12,
+        "units": -1,
+        "settled_at": "2026-12-21T04:36:26Z"
+      },
+      "result_revision": "c693a6faea95f7c9c38360e43be5f4b50a9095ee"
     },
     {
       "category": "nhl_prop",
@@ -6069,7 +6075,13 @@
       "first_seen_at": "2026-12-20T16:11:59Z",
       "ingestion": "pregame",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "loss",
+        "actual": 1,
+        "units": -1,
+        "settled_at": "2026-12-21T04:40:24Z"
+      },
+      "result_revision": "c693a6faea95f7c9c38360e43be5f4b50a9095ee"
     },
     {
       "category": "prop",
@@ -6177,7 +6189,13 @@
       "first_seen_at": "2026-12-20T23:39:17Z",
       "ingestion": "pregame",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "win",
+        "actual": 1,
+        "units": 1.2,
+        "settled_at": "2026-12-21T04:36:26Z"
+      },
+      "result_revision": "c693a6faea95f7c9c38360e43be5f4b50a9095ee"
     },
     {
       "category": "spread",
@@ -6209,7 +6227,13 @@
       "first_seen_at": "2026-12-20T23:39:17Z",
       "ingestion": "pregame",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "win",
+        "actual": 3,
+        "units": 0.8696,
+        "settled_at": "2026-12-21T04:36:26Z"
+      },
+      "result_revision": "c693a6faea95f7c9c38360e43be5f4b50a9095ee"
     },
     {
       "category": "nhl_prop",
@@ -6241,8 +6265,142 @@
       "first_seen_at": "2026-12-21T02:43:29Z",
       "ingestion": "after_start",
       "pickledger_units": 0,
+      "result": {
+        "outcome": "win",
+        "actual": 0,
+        "units": 1.5,
+        "settled_at": "2026-12-21T04:40:24Z"
+      },
+      "result_revision": "c693a6faea95f7c9c38360e43be5f4b50a9095ee"
+    },
+    {
+      "category": "spread",
+      "date": "2026-12-21",
+      "eventId": "401910168",
+      "title": "LA Clippers +8.5",
+      "projectionLabel": "Model spread LAC +0.5",
+      "matchup": "DEN at LAC",
+      "tip": "2026-12-22T03:30:00Z",
+      "pricedAt": "2026-12-21T06:06:32Z",
+      "posted_at": "2026-12-21T06:10:01Z",
+      "book": "DraftKings",
+      "odds": -110,
+      "modelProbability": 0.5718937742558932,
+      "breakEven": 0.5238095238095238,
+      "expectedReturn": 0.09179720539761416,
+      "grade": "EDGE",
+      "settle": {
+        "kind": "spread",
+        "side": "home",
+        "home_spread": 8.5,
+        "home": "LAC",
+        "away": "DEN"
+      },
+      "evidence": "Not a qualified pick: spread leans are not graded against results yet, and the simulated margins have not passed their release checks. The simulation’s cover chance of 69.6% and the market’s 50.0% blend to 57.2%, 4.8 points over the 52.4% break-even.",
+      "source_first_revision": "845bc0a7f587a3ccfef4efac0bcb3d6208489f7c",
+      "source_first_committed_at": "2026-12-21T06:12:37Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-21T09:45:31Z",
+      "ingestion": "pregame",
+      "pickledger_units": 0,
+      "result": null
+    },
+    {
+      "category": "nfl_spread",
+      "date": "2026-12-21",
+      "eventId": "401873139",
+      "title": "New England Patriots +10.5",
+      "projectionLabel": "Model spread NE +5.5",
+      "matchup": "NE at KC",
+      "tip": "2026-12-22T01:15:00Z",
+      "pricedAt": "2026-12-21T06:10:01Z",
+      "posted_at": "2026-12-21T06:10:01Z",
+      "book": "DraftKings",
+      "odds": -109,
+      "modelProbability": 0.5400794485193772,
+      "breakEven": 0.5215311004784688,
+      "expectedReturn": 0.03556518110596174,
+      "grade": "THIN",
+      "settle": {
+        "kind": "spread",
+        "side": "away",
+        "home_spread": -10.5,
+        "home": "KC",
+        "away": "NE"
+      },
+      "evidence": "Below the edge bar: the simulation’s cover chance of 65.8% and the market’s 49.9% blend to 54.0%, 1.9 points over the 52.2% break-even, short of the 3.0 a lean needs.",
+      "source_first_revision": "845bc0a7f587a3ccfef4efac0bcb3d6208489f7c",
+      "source_first_committed_at": "2026-12-21T06:12:37Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-21T09:45:31Z",
+      "ingestion": "pregame",
+      "pickledger_units": 0,
+      "result": null
+    },
+    {
+      "category": "cbb_spread",
+      "date": "2026-12-21",
+      "eventId": "401909805",
+      "title": "Lindenwood Lions +17.5",
+      "projectionLabel": "Model spread LIN +8.5",
+      "matchup": "LIN at KSU",
+      "tip": "2026-12-22T01:00:00Z",
+      "pricedAt": "2026-12-21T06:07:07Z",
+      "posted_at": "2026-12-21T06:10:01Z",
+      "book": "DraftKings",
+      "odds": -110,
+      "modelProbability": 0.5532715683594682,
+      "breakEven": 0.5238095238095238,
+      "expectedReturn": 0.056245721413530236,
+      "grade": "THIN",
+      "settle": {
+        "kind": "spread",
+        "side": "away",
+        "home_spread": -17.5,
+        "home": "KSU",
+        "away": "LIN"
+      },
+      "evidence": "Below the edge bar: the simulation’s cover chance of 74.5% and the market’s 50.0% blend to 55.3%, 2.9 points over the 52.4% break-even, short of the 3.0 a lean needs.",
+      "source_first_revision": "845bc0a7f587a3ccfef4efac0bcb3d6208489f7c",
+      "source_first_committed_at": "2026-12-21T06:12:37Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-21T09:45:31Z",
+      "ingestion": "pregame",
+      "pickledger_units": 0,
+      "result": null
+    },
+    {
+      "category": "nhl_prop",
+      "date": "2026-12-21",
+      "eventId": "401892978",
+      "title": "Auston Matthews Under 0.5 assists",
+      "projectionLabel": "Model projection 0 assists",
+      "matchup": "WSH at TOR",
+      "tip": "2026-12-21T19:00:00Z",
+      "pricedAt": "2026-12-21T06:08:09.028Z",
+      "posted_at": "2026-12-21T06:10:01Z",
+      "book": "DraftKings",
+      "odds": -120,
+      "modelProbability": 0.5646316803403446,
+      "breakEven": 0.5454545454545454,
+      "expectedReturn": 0.03515808062396514,
+      "grade": "THIN",
+      "settle": {
+        "kind": "nhl_prop",
+        "athlete_id": "4024123",
+        "market": "assists",
+        "side": "under",
+        "line": 0.5
+      },
+      "evidence": "Below the edge bar: the simulation has it at 68.4% against the market’s 51.0%, which blend to 56.5%; that clears the 54.5% break-even by 1.9 points.",
+      "source_first_revision": "845bc0a7f587a3ccfef4efac0bcb3d6208489f7c",
+      "source_first_committed_at": "2026-12-21T06:12:37Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-21T09:45:31Z",
+      "ingestion": "pregame",
+      "pickledger_units": 0,
       "result": null
     }
   ],
-  "imported_at": "2026-12-21T02:43:29Z"
+  "imported_at": "2026-12-21T09:45:31Z"
 }
