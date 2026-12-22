@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "Simulator",
-  "ledger_revision": "6d6dd84f424f16dd3264526143a6f7490eff2bda",
+  "ledger_revision": "813f25e148a7e7673b2c93f08a38132eae4672ec",
   "picks": [
     {
       "category": "spread",
@@ -6399,7 +6399,13 @@
       "first_seen_at": "2026-12-21T09:45:31Z",
       "ingestion": "pregame",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "win",
+        "actual": 0,
+        "units": 0.8333,
+        "settled_at": "2026-12-21T22:06:03Z"
+      },
+      "result_revision": "813f25e148a7e7673b2c93f08a38132eae4672ec"
     },
     {
       "category": "prop",
@@ -6432,7 +6438,39 @@
       "ingestion": "pregame",
       "pickledger_units": 0,
       "result": null
+    },
+    {
+      "category": "nhl_prop",
+      "date": "2026-12-21",
+      "eventId": "401892981",
+      "title": "Dylan Guenther Under 0.5 assists",
+      "projectionLabel": "Model projection 0 assists",
+      "matchup": "UTA at VAN",
+      "tip": "2026-12-22T02:00:00Z",
+      "pricedAt": "2026-12-21T20:02:01.745Z",
+      "posted_at": "2026-12-21T20:04:57Z",
+      "book": "DraftKings",
+      "odds": -135,
+      "modelProbability": 0.5808079454415513,
+      "breakEven": 0.574468085106383,
+      "expectedReturn": 0.011036053176033789,
+      "grade": "THIN",
+      "settle": {
+        "kind": "nhl_prop",
+        "athlete_id": "4874723",
+        "market": "assists",
+        "side": "under",
+        "line": 0.5
+      },
+      "evidence": "Below the edge bar: the simulation has it at 68.2% against the market’s 53.5%, which blend to 58.1%; that clears the 57.4% break-even by 0.6 points.",
+      "source_first_revision": "633ce5ae75eb1c9e4b17dafed71568a5c09826ca",
+      "source_first_committed_at": "2026-12-21T20:09:29Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-22T01:47:45Z",
+      "ingestion": "pregame",
+      "pickledger_units": 0,
+      "result": null
     }
   ],
-  "imported_at": "2026-12-21T19:30:08Z"
+  "imported_at": "2026-12-22T01:47:45Z"
 }
