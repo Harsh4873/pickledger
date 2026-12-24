@@ -58,8 +58,8 @@ test('Best Bets shows the shortlist first and only publishes current records', a
   await loadAllData({ includeHistory: false });
 
   ui.switchTab('daily');
-  assert.match(board.innerHTML, /The Shortlist/);
-  assert.match(board.innerHTML, /Calculating filter records/);
+  assert.match(board.innerHTML, /<h1>Best bets<\/h1>/);
+  assert.match(board.innerHTML, /Working out how each list has done/);
   assert.equal(writes.length, 0);
   ui.switchTab('search');
   await nextTask(0);
@@ -71,7 +71,7 @@ test('Best Bets shows the shortlist first and only publishes current records', a
   assert.equal(writes.length, 1);
   assert.equal(writes[0].decision, 'BET');
   assert.equal(writes[0].rows.find(row => row.key === 'picks')?.wins, 1);
-  assert.match(records.innerHTML, /How each view has done/);
+  assert.match(records.innerHTML, /How each list has done/);
 
   // Filter changes reuse completed work. A grade change must discard an
   // in-flight replay even if the number of picks stays the same.

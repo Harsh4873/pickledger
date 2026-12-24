@@ -345,10 +345,7 @@ function addPickToRankingBuckets(buckets: Map<string, Pick[]>, pick: Pick): void
 function consensusModelPanelHtml(pick: Pick): string {
   const models = consensusModelLabels(pick);
   if (!models.length) return '';
-  return `<div class="home-player-model-stack">
-    <div class="home-player-model-stack-title">${models.length} ACTIVE MODELS</div>
-    <div class="home-player-model-list">${models.map(model => `<span title="${escapeHtml(model)}">${escapeHtml(consensusModelName(model))}</span>`).join('')}</div>
-  </div>`;
+  return `<p><strong>${countOf(models.length, 'models')} agree.</strong> ${escapeHtml(listWords(models.map(consensusModelName)))}.</p>`;
 }
 
 function formatPlayerMeasure(value: unknown, percent = false): string {
@@ -450,36 +447,32 @@ function pickExpandableDetails(pick: Pick): { reason: string; factors: string[] 
 }
 
 function researchDetailsHtml(pick: Pick, expanded: boolean): string {
-  const decision = String(pick.decision || 'PASS').trim().toUpperCase();
   const kellyUnits = pick.kelly_units ?? pick.recommended_units;
-  const kelly = kellyUnits ?? pick.kelly;
   const fullKelly = formatPlayerMeasure(pick.full_kelly, true);
   const quarterKelly = formatPlayerMeasure(pick.quarter_kelly, true);
   const kellyText = kellyUnits != null
     ? `${formatPlayerMeasure(kellyUnits)}u`
-    : formatPlayerMeasure(kelly, true);
+    : formatPlayerMeasure(pick.kelly, true);
   const confidence = formatPlayerMeasure(pick.confidence, true);
   const { reason, factors } = pickExpandableDetails(pick);
-  const modelPanel = activePickMode === 'player' ? consensusModelPanelHtml(pick) : '';
-  const modelCount = consensusModelLabels(pick).length;
-  const hasExtra = Boolean(reason || factors.length || modelPanel);
-  if (!hasExtra && activePickMode !== 'player') return '';
+  const isPlayer = activePickMode === 'player';
+  const modelPanel = isPlayer ? consensusModelPanelHtml(pick) : '';
+  if (!reason && !factors.length && !modelPanel) return '';
+  // Kelly is a stake-sizing formula; quarter Kelly is the cautious version.
+  const sizing = isPlayer ? [
+    quarterKelly ? `Quarter Kelly stake ${quarterKelly}` : '',
+    fullKelly ? `full Kelly ${fullKelly}` : '',
+    !quarterKelly && !fullKelly && kellyText ? `Kelly stake ${kellyText}` : '',
+    confidence ? `confidence ${confidence}` : '',
+  ].filter(Boolean).join(', ') : '';
   return `<div class="home-player-details">
-    ${activePickMode === 'player' ? `<div class="home-player-metrics">
-      <span class="home-player-decision decision-${escapeHtml(decision.toLowerCase())}">${escapeHtml(decision)}</span>
-      ${pick.research === true ? '<span class="home-player-decision decision-pass">RESEARCH</span>' : ''}
-      ${modelCount ? `<span><strong>Models</strong>${modelCount}</span>` : ''}
-      ${quarterKelly ? `<span><strong>Quarter Kelly</strong>${escapeHtml(quarterKelly)}</span>` : ''}
-      ${fullKelly ? `<span><strong>Full Kelly</strong>${escapeHtml(fullKelly)}</span>` : ''}
-      ${!quarterKelly && !fullKelly && kellyText ? `<span><strong>Kelly</strong>${escapeHtml(kellyText)}</span>` : ''}
-      ${confidence ? `<span><strong>Confidence</strong>${escapeHtml(confidence)}</span>` : ''}
-    </div>` : ''}
-    ${hasExtra ? `<div class="home-player-expand-control"><span data-player-expand-label>${expanded ? 'Hide research details' : 'Show research details'}</span><span class="home-player-expand-icon" aria-hidden="true">&#9662;</span></div>` : ''}
-    ${hasExtra ? `<div class="home-player-extra">
+    <div class="home-player-expand-control"><span data-player-expand-label>${expanded ? 'Hide details' : 'Details'}</span></div>
+    <div class="home-player-extra">
+      ${reason ? `<p class="home-player-reason">${escapeHtml(reason)}</p>` : ''}
       ${modelPanel}
-      ${reason ? `<div class="home-player-reason"><strong>Reason</strong><span>${escapeHtml(reason)}</span></div>` : ''}
-      ${factors.length ? `<div class="home-player-factors"><strong>Key factors</strong><div>${factors.map(factor => `<span>${escapeHtml(factor)}</span>`).join('')}</div></div>` : ''}
-    </div>` : ''}
+      ${factors.length ? `<ul class="home-player-factors">${factors.map(factor => `<li>${escapeHtml(factor)}</li>`).join('')}</ul>` : ''}
+      ${sizing ? `<p>${escapeHtml(sizing)}.</p>` : ''}
+    </div>
   </div>`;
 }
 
@@ -518,21 +511,6 @@ function uniquePlayerRankingPicks(picks: Pick[]): Pick[] {
     }
   });
   return [...byMarket.values()];
-}
-
-function activePlayerRankingEpochs(): Map<string, string> {
-  const latest = new Map<string, { date: string; epoch: string; updatedAt: string }>();
-  getAllPicks().forEach(pick => {
-    const epoch = playerRankingEpoch(pick);
-    if (!epoch) return;
-    const date = pickDateKey(pick);
-    const updatedAt = String(pick.ranking_updated_at || '').trim();
-    const current = latest.get(pick.sport);
-    if (!current || date > current.date || (date === current.date && updatedAt >= current.updatedAt)) {
-      latest.set(pick.sport, { date, epoch, updatedAt });
-    }
-  });
-  return new Map([...latest.entries()].map(([sport, value]) => [sport, value.epoch]));
 }
 
 function isSettledPick(pick: Pick): boolean {
@@ -661,13 +639,13 @@ function dailyDecisionFilterCounts(pool: Pick[]): Record<DailyDecisionFilter, nu
 
 function dailyDecisionFilterLabel(filter: DailyDecisionFilter): string {
   if (filter === 'ALL') return 'All';
-  if (filter === 'STAKED') return 'BET+LEAN';
-  return filter;
+  if (filter === 'STAKED') return 'Bets and leans';
+  return callWord(filter);
 }
 
 function dailyDecisionFilterEmptySub(viewLabel: string, fallback: string): string {
   if (dailyDecisionFilter === 'ALL') return fallback;
-  return `No ${viewLabel} pick matches ${dailyDecisionFilterLabel(dailyDecisionFilter)}. Try All.`;
+  return `Nothing under ${viewLabel} is marked “${dailyDecisionFilterLabel(dailyDecisionFilter)}”.`;
 }
 
 function filterDailyGroups(groups: DailyPickGroup[]): DailyPickGroup[] {
@@ -732,11 +710,6 @@ function toggleRankingSource(value: string): void {
   else rankingSourceFilters.add(value);
 }
 
-function rankingSourceNoun(plural = false): string {
-  if (activePickMode === 'player') return plural ? 'models' : 'model';
-  return plural ? 'sources' : 'source';
-}
-
 function latestAvailableDateKey(picks = getAllPicks()): string {
   return [...new Set(picks.map(pickDateKey).filter(Boolean))].sort().at(-1) || centralDateKey();
 }
@@ -754,16 +727,10 @@ function rankingWindowLabel(): string {
 
 function rankingBucketScopeLabel(bucketName: string): string {
   if (activePickMode === 'player') return rankingWindowLabel();
-  if (bucketName === 'MLB Inning') {
-    return `SINCE ${dateLabel(MLB_INNING_RANKING_START_DATE).toUpperCase()}`;
-  }
-  if (LEGACY_RECORD_SOURCES.has(bucketName)) {
-    return 'ALL TIME | MLB TEAM CONSENSUS V1';
-  }
-  if (MLB_TEAM_CONSENSUS_SOURCES.has(bucketName) || WNBA_RESET_SOURCES.has(bucketName)) {
-    return `SINCE ${dateLabel(TEAM_RANKING_START_DATE).toUpperCase()}`;
-  }
-  return 'ALL TIME';
+  if (bucketName === 'MLB Inning') return `Since ${dateLabel(MLB_INNING_RANKING_START_DATE)}`;
+  if (LEGACY_RECORD_SOURCES.has(bucketName)) return 'All time, first version of the model';
+  if (MLB_TEAM_CONSENSUS_SOURCES.has(bucketName) || WNBA_RESET_SOURCES.has(bucketName)) return `Since ${dateLabel(TEAM_RANKING_START_DATE)}`;
+  return 'All time';
 }
 
 function gameName(pick: Pick): string {
@@ -832,13 +799,12 @@ function shiftedDateKey(key: string, days: number): string {
 
 function sourceRecordText(picks: Pick[]): string {
   const stats = statsFor(picks);
-  const record = `${stats.wins}-${stats.losses}${stats.pushes ? `-${stats.pushes}` : ''}`;
   return [
-    record,
-    stats.priced ? signedUnits(stats.net) : '',
+    `${stats.wins}\u2013${stats.losses}${stats.pushes ? `\u2013${stats.pushes}` : ''}`,
     stats.winRate == null ? '' : `${(stats.winRate * 100).toFixed(1)}%`,
+    stats.priced ? signedUnits(stats.net) : '',
     stats.pending ? `${stats.pending} open` : '',
-  ].filter(Boolean).join(' | ');
+  ].filter(Boolean).join(', ');
 }
 
 function sourceRecordLines(picks: Pick[], anchorDate = centralDateKey()): Array<{ label: string; text: string }> {
@@ -847,27 +813,30 @@ function sourceRecordLines(picks: Pick[], anchorDate = centralDateKey()): Array<
   const lastSevenStart = shiftedDateKey(today, -6);
   const forDate = (key: string): Pick[] => picks.filter(pick => pickDateKey(pick) === key);
   return [
-    { label: 'TODAY', text: sourceRecordText(forDate(today)) },
-    { label: 'YESTERDAY', text: sourceRecordText(forDate(yesterday)) },
+    { label: 'Today', text: sourceRecordText(forDate(today)) },
+    { label: 'Yesterday', text: sourceRecordText(forDate(yesterday)) },
     {
-      label: 'LAST 7 DAYS',
+      label: 'Last 7 days',
       text: sourceRecordText(picks.filter(pick => {
         const key = pickDateKey(pick);
         return key >= lastSevenStart && key <= today;
       })),
     },
-    { label: 'ALL TIME', text: sourceRecordText(picks) },
+    { label: 'All time', text: sourceRecordText(picks) },
   ];
 }
 
-function resultBadge(result: PickResult): string {
-  return `<span class="badge badge-${result}">${result === 'pending' ? 'OPEN' : result.toUpperCase()}</span>`;
+const RESULT_WORDS: Record<string, string> = { pending: 'Open', win: 'Won', loss: 'Lost', push: 'Push', void: 'Void' };
+// The feeds publish BET, LEAN and PASS. Visitors read these.
+const CALL_WORDS: Record<string, string> = { BET: 'Bet', LEAN: 'Lean', PASS: 'No bet', WATCH: 'Watching' };
+
+function callWord(decision: string): string {
+  return CALL_WORDS[decision] ?? decision;
 }
 
-function pickResultBadge(pick: Pick): string {
-  if (isUnsupportedPendingPick(pick)) return '<span class="badge badge-pending">UNTRACKED</span>';
-  if (pick.result === 'pending' && dailyDecision(pick) === 'PASS') return '<span class="badge badge-pending">PASS</span>';
-  return resultBadge(pick.result);
+/** "a", "a and b", "a, b and c" */
+function listWords(items: string[]): string {
+  return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 }
 
 function statusClass(picks: Pick[]): string {
@@ -944,8 +913,18 @@ function compareHomePickRows(left: Pick, right: Pick): number {
 }
 
 function filterLabel(filter: string): string {
-  if (filter === 'NBA SUMMER') return 'SUMMER';
-  return filter === 'FIFA WC' ? 'FIFA' : filter;
+  if (filter === 'ALL') return 'All';
+  if (filter === 'TENNIS') return 'Tennis';
+  if (filter === 'NBA SUMMER') return 'Summer League';
+  if (filter === 'FIFA WC') return 'World Cup';
+  return sourceLabel(filter);
+}
+
+/** "SportsGamblerMLB" reads, and wraps, as "SportsGambler MLB". */
+function sourceLabel(source: string): string {
+  const props = source.match(/^(NBA|WNBA|MLB|NFL|NHL|CFB)(PlayerProps|Walks|3PM)$/);
+  if (props) return `${props[1]} ${{ PlayerProps: 'player props', Walks: 'walks', '3PM': 'threes' }[props[2]]}`;
+  return source.replace(/([a-z0-9])(NBA|WNBA|NFL|NHL|MLB|MLS|CFB|CBB|Tennis)$/, '$1 $2');
 }
 
 function filterActive(filter: string): boolean {
@@ -1072,8 +1051,11 @@ function renderDecisionFilters(datedPicks: Pick[]): void {
   const container = document.getElementById('decision-filter-bar');
   if (!container) return;
   const counts = homeDecisionCounts(datedPicks);
+  // With one kind of call there is nothing to choose between.
+  const kinds = HOME_DECISION_FILTERS.filter(filter => filter !== 'ALL' && counts[filter] > 0).length;
+  container.hidden = kinds < 2 && homeDecisionFilter === 'ALL';
   container.innerHTML = HOME_DECISION_FILTERS.map(filter => (
-    `<button type="button" class="filter-btn ${homeDecisionFilter === filter ? 'active' : ''}" data-home-decision="${escapeHtml(filter)}" aria-pressed="${homeDecisionFilter === filter}" onclick="setHomeDecisionFilter('${filter}')">${filter}<span class="board-filter-count">${counts[filter]}</span></button>`
+    `<button type="button" class="filter-btn ${homeDecisionFilter === filter ? 'active' : ''}" data-home-decision="${escapeHtml(filter)}" aria-pressed="${homeDecisionFilter === filter}" onclick="setHomeDecisionFilter('${filter}')">${filter === 'ALL' ? 'All calls' : callWord(filter)}<span class="board-filter-count">${counts[filter]}</span></button>`
   )).join('');
 }
 
@@ -1086,26 +1068,32 @@ function groupBoardGames(picks: Pick[]): Array<[string, Pick[]]> {
 function renderSportFeedHtml(picks: Pick[], itemLabel: string): string {
   const bySport = new Map<string, Array<[string, Pick[]]>>();
   groupBoardGames(picks).forEach(entry => {
-    const sport = entry[1][0]?.sport || 'OTHER';
+    const sport = entry[1][0]?.sport || 'Other';
     bySport.set(sport, [...(bySport.get(sport) || []), entry]);
   });
   return [...bySport.entries()]
     .sort((left, right) => compareGameStartAsc(left[1][0]?.[1] || [], right[1][0]?.[1] || []))
     .map(([sport, games]) => `
     <section class="home-feed-section">
-      <div class="home-feed-section-head"><div><div class="home-feed-section-title">${escapeHtml(sport)}</div><div class="home-feed-section-meta">${countOf(games.reduce((sum, game) => sum + game[1].length, 0), itemLabel)} in ${countOf(games.length, 'matchups')}</div></div></div>
+      <h3 class="home-feed-section-title">${escapeHtml(sportName(sport))}<span>${countOf(games.reduce((sum, game) => sum + game[1].length, 0), itemLabel)}</span></h3>
       <div class="home-feed-grid">${games.map(([, gamePicks]) => renderGameCard(gamePicks)).join('')}</div>
     </section>`).join('');
 }
 
+const SPORT_NAMES: Record<string, string> = { CFB: 'College football', CBB: 'College basketball', TENNIS: 'Tennis', 'NBA SUMMER': 'NBA Summer League' };
+
+function sportName(sport: string): string {
+  return SPORT_NAMES[sport] ?? sport;
+}
+
 function countOf(count: number, word: string): string {
   if (count === 1) return `1 ${word.replace(/s$/, '')}`;
-  return `${count} ${word}`;
+  return `${count.toLocaleString('en-US')} ${word}`;
 }
 
 function homeDecisionSectionMeta(decision: string, count: number, itemLabel: string): string {
-  if (decision === 'PASS') return `${countOf(count, itemLabel)}, no money on these`;
-  return countOf(count, itemLabel);
+  if (decision === 'PASS') return `${countOf(count, itemLabel)}. No money on these.`;
+  return `${countOf(count, itemLabel)}.${decision === 'LEAN' ? ' No money on these.' : ''}`;
 }
 
 let passBoardOpen = true;
@@ -1116,33 +1104,20 @@ function renderDecisionBoardHtml(picks: Pick[], itemLabel: string): string {
     : homeDecisionFilter === 'BET' || homeDecisionFilter === 'LEAN' || homeDecisionFilter === 'PASS'
       ? [homeDecisionFilter]
       : [];
+  const titles = { BET: 'Bets', LEAN: 'Leans', PASS: 'Model predictions' };
   return tiers.map(decision => {
     const sectionPicks = picks.filter(pick => dailyDecision(pick) === decision);
     if (!sectionPicks.length) return '';
+    const meta = escapeHtml(homeDecisionSectionMeta(decision, sectionPicks.length, itemLabel));
     // Keep research forecasts visible even on a mixed slate.
     if (decision === 'PASS' && tiers.length > 1) {
-      const held = sectionPicks.filter(pick => originalCallDecision(pick)).length;
       return `<details class="home-decision-board home-decision-pass home-pass-fold" data-home-decision="PASS"${passBoardOpen ? ' open' : ''}>
-      <summary class="home-decision-head">
-        <div>
-          <div class="home-decision-kicker">Forecast only, no stake</div>
-          <div class="home-decision-title">${countOf(sectionPicks.length, 'model predictions')}</div>
-          <div class="home-decision-meta">${held ? `${held} were bets at their source. ` : ''}Tap to ${passBoardOpen ? 'hide' : 'show'}</div>
-        </div>
-        <div class="home-decision-count">${sectionPicks.length}</div>
-      </summary>
+      <summary class="home-decision-head"><h2 class="home-decision-title">${titles.PASS}</h2><p class="home-decision-meta">${meta}</p></summary>
       ${renderSportFeedHtml(sectionPicks, itemLabel)}
     </details>`;
     }
     return `<section class="home-decision-board home-decision-${decision.toLowerCase()}" data-home-decision="${decision}">
-      <div class="home-decision-head">
-        <div>
-          <div class="home-decision-kicker">${decision === 'BET' ? 'Staked pick' : decision === 'LEAN' ? 'Lean, no stake' : 'Forecast only, no stake'}</div>
-          <div class="home-decision-title">${decision === 'BET' ? 'Bets' : decision === 'LEAN' ? 'Leans' : 'Model predictions'}</div>
-          <div class="home-decision-meta">${escapeHtml(homeDecisionSectionMeta(decision, sectionPicks.length, itemLabel))}</div>
-        </div>
-        <div class="home-decision-count">${sectionPicks.length}</div>
-      </div>
+      <div class="home-decision-head"><h2 class="home-decision-title">${titles[decision]}</h2><p class="home-decision-meta">${meta}</p></div>
       ${renderSportFeedHtml(sectionPicks, itemLabel)}
     </section>`;
   }).join('');
@@ -1169,18 +1144,23 @@ function renderFilters(): void {
     ...picks.map(sourceName),
   ])];
   const extraFilters = available.filter(filter => !PRIMARY_FILTERS.includes(filter)).sort((a, b) => a.localeCompare(b));
+  const countFor = (filter: string): number => (
+    picks.filter(pick => pickDateKey(pick) === selectedDate && (filter === 'ALL' || pick.sport === filter || sourceName(pick) === filter)).length
+    + simulator.filter(pick => pick.date === selectedDate && (filter === 'ALL' || filter === 'Simulator' || simulatorSport(pick) === filter)).length
+  );
   const filterButton = (filter: string): string => (
-    `<button type="button" class="filter-btn ${filterActive(filter) ? 'active' : ''}" data-filter="${escapeHtml(filter)}" aria-pressed="${filterActive(filter)}"${filter === 'CFB' ? ' title="College football"' : ''}>${escapeHtml(filterLabel(filter))}<span class="board-filter-count">${picks.filter(pick => pickDateKey(pick) === selectedDate && (filter === 'ALL' || pick.sport === filter || sourceName(pick) === filter)).length + simulator.filter(pick => pick.date === selectedDate && (filter === 'ALL' || filter === 'Simulator' || simulatorSport(pick) === filter)).length}</span></button>`
+    `<button type="button" class="filter-btn ${filterActive(filter) ? 'active' : ''}" data-filter="${escapeHtml(filter)}" aria-pressed="${filterActive(filter)}"${filter === 'CFB' ? ' title="College football"' : ''}>${escapeHtml(filterLabel(filter))}<span class="board-filter-count">${countFor(filter)}</span></button>`
   );
   const extraSelected = extraFilters.some(filterActive);
-  const primaryFilters = getHideTennisPicks()
-    ? PRIMARY_FILTERS.filter(filter => filter !== 'TENNIS')
-    : PRIMARY_FILTERS;
+  // A sport with nothing on this day only gets a button while it is selected.
+  const primaryFilters = PRIMARY_FILTERS.filter(filter => (
+    filter === 'ALL' || filterActive(filter) || (countFor(filter) > 0 && !(filter === 'TENNIS' && getHideTennisPicks()))
+  ));
   container.innerHTML = `${primaryFilters.map(filterButton).join('')}
     <div class="filter-more-wrap" id="filter-more-wrap">
-      <button type="button" class="filter-more-btn ${extraSelected ? 'has-selection' : ''}" id="filter-more-btn" aria-label="Show more sports and sources" aria-expanded="${filterMoreOpen}">Sources +</button>
+      <button type="button" class="filter-more-btn ${extraSelected ? 'has-selection' : ''}" id="filter-more-btn" aria-expanded="${filterMoreOpen}">More</button>
       <div class="filter-dropdown ${filterMoreOpen ? 'open' : ''}" id="filter-dropdown">
-        ${extraFilters.length ? extraFilters.map(filterButton).join('') : '<div class="filter-dropdown-empty">No other sources in this view</div>'}
+        ${extraFilters.length ? extraFilters.map(filterButton).join('') : '<div class="filter-dropdown-empty">Nothing else to filter by today</div>'}
       </div>
     </div>`;
   container.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(button => {
@@ -1212,7 +1192,7 @@ function calendarHtml(): string {
     </button>`;
   }).join('');
   return `<div class="home-date-popover-top">
-    <div><div class="home-date-popover-label">Calendar View</div><div class="home-date-popover-month">${monthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</div></div>
+    <div><div class="home-date-popover-month">${monthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</div></div>
     <div class="home-date-nav-wrap"><button class="home-date-nav" data-month-shift="-1" aria-label="Previous month">&#8249;</button><button class="home-date-nav" data-month-shift="1" aria-label="Next month">&#8250;</button></div>
   </div>
   <div class="home-date-weekdays">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => `<div class="home-date-weekday">${day}</div>`).join('')}</div>
@@ -1244,9 +1224,6 @@ function bindCalendar(): void {
 
 function inlineDatePickerHtml(prefix: 'daily' | 'parlay' | 'profit', open: boolean, label: string): string {
   const toggle = prefix === 'daily' ? 'toggleDailyDatePicker' : prefix === 'profit' ? 'toggleProfitDatePicker' : 'toggleParlayDatePicker';
-  const dateMeta = selectedDate === centralDateKey()
-    ? 'Today | CT'
-    : `${filteredPicks().filter(pick => pickDateKey(pick) === selectedDate).length} picks`;
   return `<div class="home-date-wrap inline-date-wrap" id="${prefix}-date-wrap">
     <button
       id="${prefix}-date-trigger"
@@ -1255,15 +1232,9 @@ function inlineDatePickerHtml(prefix: 'daily' | 'parlay' | 'profit', open: boole
       onclick="${toggle}(event)"
       aria-haspopup="dialog"
       aria-expanded="${open}"
-    >
-      <span class="home-date-trigger-copy">
-        <span class="home-date-trigger-label">${escapeHtml(label)}</span>
-        <span class="home-date-trigger-value">${escapeHtml(dateLabel(selectedDate, true))}</span>
-      </span>
-      <span class="home-date-trigger-meta">${dateMeta}</span>
-      <span class="home-date-trigger-caret">&#9662;</span>
-    </button>
-    <div id="${prefix}-date-popover" class="home-date-popover ${open ? 'open' : ''}" role="dialog" aria-label="Select board date">${open ? calendarHtml() : ''}</div>
+      aria-label="${escapeHtml(label)}: ${escapeHtml(dateLabel(selectedDate, true))}. Change day"
+    >Change day</button>
+    <div id="${prefix}-date-popover" class="home-date-popover ${open ? 'open' : ''}" role="dialog" aria-label="Pick a day">${open ? calendarHtml() : ''}</div>
   </div>`;
 }
 
@@ -1313,35 +1284,31 @@ function renderHome(): void {
   picks.forEach(pick => groups.set(gameKey(pick), [...(groups.get(gameKey(pick)) || []), pick]));
 
   const title = document.getElementById('home-title');
-  const eyebrow = document.getElementById('home-eyebrow');
   const sub = document.getElementById('home-sub');
-  const triggerValue = document.getElementById('home-date-trigger-value');
-  const triggerMeta = document.getElementById('home-date-trigger-meta');
   const itemLabel = activePickMode === 'player' ? 'props' : 'picks';
-  const itemTitle = activePickMode === 'player' ? 'Props' : 'Picks';
-  if (eyebrow) eyebrow.textContent = activePickMode === 'player' ? 'Player props' : 'Team picks';
-  if (title) title.textContent = activePickMode === 'player'
-    ? `${dateLabel(selectedDate, true)} Player Props`
-    : `${dateLabel(selectedDate, true)} Picks`;
+  if (title) title.textContent = dateLabel(selectedDate, true);
   const researchCount = filteredResearchPicks().filter(pick => pickDateKey(pick) === selectedDate).length;
   if (sub) {
-    const decisionSummary = `${decisionCounts.BET} BET · ${decisionCounts.LEAN} LEAN · ${decisionCounts.PASS} PASS`;
-    sub.textContent = `${selectedAll.length} ${activePickMode === 'player' ? 'props' : 'picks'} from ${new Set(selectedAll.map(sourceName)).size} sources · ${decisionSummary}`;
+    const sources = new Set(selectedAll.map(sourceName)).size;
+    const calls = [
+      decisionCounts.BET ? countOf(decisionCounts.BET, 'bets') : '',
+      decisionCounts.LEAN ? countOf(decisionCounts.LEAN, 'leans') : '',
+      decisionCounts.PASS ? `${decisionCounts.PASS} with no bet` : '',
+    ].filter(Boolean);
+    sub.textContent = !selectedAll.length ? ''
+      : `${countOf(selectedAll.length, itemLabel)} from ${countOf(sources, 'sources')}. ${decisionCounts.BET || decisionCounts.LEAN ? `${listWords(calls)}.` : homeMode === 'settled' ? '' : 'Nothing worth betting so far, so these are predictions only.'}`.trim();
   }
-  if (triggerValue) triggerValue.textContent = dateLabel(selectedDate, true);
-  if (triggerMeta) triggerMeta.textContent = selectedDate === centralDateKey() ? 'Today | CT' : `${selectedAll.length} picks`;
   document.querySelectorAll<HTMLElement>('[data-home-mode]').forEach(button => {
     button.classList.toggle('active', button.dataset.homeMode === homeMode);
     button.setAttribute('aria-pressed', String(button.dataset.homeMode === homeMode));
   });
 
   const summary = document.getElementById('home-summary-grid');
-  if (summary) summary.innerHTML = [
-    [stats.total, homeMode === 'pending' ? `Open ${itemTitle.toLowerCase()}` : itemTitle],
-    [groups.size, 'Matchups'],
-    [new Set(picks.map(sourceName)).size, 'Sources'],
-    [trackedUnits(stats), 'Net units'],
-  ].map(([value, label]) => `<div class="home-summary-card"><div class="home-summary-value">${escapeHtml(value)}</div><div class="home-summary-label">${label}</div></div>`).join('');
+  if (summary) {
+    const decided = stats.wins + stats.losses + stats.pushes;
+    summary.textContent = homeMode === 'pending' || !decided ? ''
+      : `${stats.wins}\u2013${stats.losses}${stats.pushes ? `\u2013${stats.pushes}` : ''}${stats.priced && picks.some(pick => Number(pick.units) > 0) ? `, ${trackedUnits(stats)}` : ''}`;
+  }
 
   const popover = document.getElementById('home-date-popover');
   if (popover) {
@@ -1355,23 +1322,22 @@ function renderHome(): void {
   const feed = document.getElementById('pick-feed');
   if (!feed) return;
   if (!picks.length) {
-    const modeLabel = homeMode === 'pending' ? 'open' : homeMode === 'settled' ? 'finished' : 'available';
-    const explanation = researchCount
-      ? `${researchCount} published forecasts are available in Research below. These sources have not qualified for the tracked picks board.`
-      : selectedAll.length && homeMode === 'pending'
-        ? 'The tracked picks for this date have finished. Open Results to see how they did.'
-        : homeDecisionFilter !== 'ALL' && datedPicks.length
-          ? `No ${homeDecisionFilter} ${itemLabel} in this view. Choose ALL, BET, LEAN, or PASS above.`
-          : 'No tracked picks match this selection. Check source status for missing updates, or choose another sport or date.';
-    feed.innerHTML = `<div class="pick-feed-empty"><div class="home-empty-kicker">${homeMode === 'pending' ? `Open ${itemLabel}` : homeMode === 'settled' ? 'Results' : `All ${itemLabel}`} for ${escapeHtml(dateLabel(selectedDate))}</div><div class="home-empty-title">No ${modeLabel} ${itemLabel} in this view</div><div class="home-empty-sub">${escapeHtml(explanation)}</div><div class="board-empty-actions">${selectedAll.length && homeMode === 'pending' ? '<button type="button" onclick="setHomeResultMode(\'settled\')">View results</button>' : ''}${homeDecisionFilter !== 'ALL' ? '<button type="button" onclick="setHomeDecisionFilter(\'ALL\')">Show all decisions</button>' : ''}${activeFilters.size ? '<button type="button" onclick="clearBoardFilters()">Clear filters</button>' : ''}${researchCount ? '<a href="#research-board">View research</a>' : ''}</div></div>`;
+    const finished = selectedAll.length > 0 && homeMode === 'pending';
+    const heading = homeMode === 'settled' ? 'No results yet' : finished ? 'Every game has finished' : `No ${itemLabel} here`;
+    const explanation = finished
+      ? 'Open Results to see how they did.'
+      : homeDecisionFilter !== 'ALL' && datedPicks.length
+        ? `Nothing for this day is marked “${callWord(homeDecisionFilter)}”.`
+        : researchCount
+          ? 'Other sites have tips for this day. They are further down the page.'
+          : homeMode === 'settled' ? 'Results appear here once games finish and are graded.' : 'Try another sport or another day.';
+    feed.innerHTML = `<div class="pick-feed-empty"><h2>${heading}</h2><p>${escapeHtml(explanation)}</p><div class="board-empty-actions">${finished ? '<button type="button" onclick="setHomeResultMode(\'settled\')">Results</button>' : ''}${homeDecisionFilter !== 'ALL' ? '<button type="button" onclick="setHomeDecisionFilter(\'ALL\')">Show all calls</button>' : ''}${activeFilters.size ? '<button type="button" onclick="clearBoardFilters()">Clear filters</button>' : ''}${researchCount ? '<a href="#research-board">Tips from other sites</a>' : ''}</div></div>`;
     return;
   }
   feed.innerHTML = renderDecisionBoardHtml(picks, itemLabel);
   feed.querySelector<HTMLDetailsElement>('.home-pass-fold')?.addEventListener('toggle', event => {
     const fold = event.currentTarget as HTMLDetailsElement;
     passBoardOpen = fold.open;
-    const meta = fold.querySelector('.home-decision-meta');
-    if (meta) meta.textContent = meta.textContent?.replace(/tap to (show|hide)$/, `tap to ${fold.open ? 'hide' : 'show'}`) ?? '';
   });
   bindPickCards(feed);
 }
@@ -1391,13 +1357,12 @@ function renderSourceStatus(): void {
   ));
   const issues = statuses.filter(source => ['error', 'stale', 'missing'].includes(source.state));
   const published = statuses.filter(source => source.pickCount + source.researchCount > 0 && source.date === selectedDate);
-  const stateLabels = { ready: 'Published', empty: 'No picks', stale: 'Stale', error: 'Refresh failed', missing: 'Awaiting update' };
+  const stateLabels = { ready: 'In', empty: 'Nothing posted', stale: 'Old', error: 'Failed to load', missing: 'Not in yet' };
   const hidden = activePickMode === 'team' && getHideScrapedPicks();
-  container.innerHTML = `${hidden ? '<div class="board-feed-notice"><span>External feed picks are hidden by your saved filter.</span><button type="button" onclick="toggleScrapedPicks()">Show feeds</button></div>' : ''}
+  container.innerHTML = `${hidden ? '<div class="board-feed-notice"><span>Tips from other sites are turned off.</span><button type="button" onclick="toggleScrapedPicks()">Show them</button></div>' : ''}
     <details class="source-health" ${sourceStatusOpen ? 'open' : ''}>
-      <summary><span><strong>Source status</strong><span class="source-health-summary">${published.length} publishing · ${issues.length ? `${issues.length} need attention` : 'no reported feed issues'}</span></span><span class="source-health-indicator ${issues.length ? 'needs-attention' : ''}">${issues.length ? 'Check updates' : 'Details'} <span aria-hidden="true">↗</span></span></summary>
-      <p class="source-health-intro">Last published updates for ${escapeHtml(dateLabel(selectedDate, true))}. ${activePickMode === 'player' ? 'A completed refresh may publish no props when none meet the quality rules.' : 'A research forecast is visible below even when a source has not qualified for tracked betting.'}</p>
-      <div class="source-health-grid">${statuses.map(source => `<article class="source-health-card state-${source.state}"><div class="source-health-card-top"><strong>${escapeHtml(source.label)}</strong><span>${stateLabels[source.state]}</span></div><p>${escapeHtml(source.detail)}</p><div class="source-health-meta">${escapeHtml(source.sport)} · ${source.pickCount} tracked · ${source.researchCount} research${source.updatedAt ? ` · Updated ${escapeHtml(updatedAgoLabel(source.updatedAt))}` : ''}${source.date && source.date !== selectedDate ? ` · Slate ${escapeHtml(source.date)}` : ''}</div></article>`).join('') || '<p class="source-health-intro">No source update is available for this selection yet.</p>'}</div>
+      <summary>Which sources are in: ${published.length}${issues.length ? `, ${issues.length} still missing` : ''}</summary>
+      <table class="source-health-table"><tbody>${statuses.map(source => `<tr class="state-${source.state}"><th scope="row">${escapeHtml(source.label)}<span>${escapeHtml(source.detail)}</span></th><td>${stateLabels[source.state]}<span>${source.pickCount + source.researchCount ? countOf(source.pickCount + source.researchCount, 'picks') : ''}${source.updatedAt ? `${source.pickCount + source.researchCount ? ', ' : ''}${escapeHtml(updatedAgoLabel(source.updatedAt))}` : ''}${source.date && source.date !== selectedDate ? ` for ${escapeHtml(dateLabel(source.date))}` : ''}</span></td></tr>`).join('') || '<tr><td>No source has posted for this day.</td></tr>'}</tbody></table>
     </details>`;
   container.querySelector('details')?.addEventListener('toggle', event => {
     sourceStatusOpen = (event.currentTarget as HTMLDetailsElement).open;
@@ -1648,43 +1613,58 @@ function renderPriceReview(): void {
       NFL and NHL have separate price cards. Retrained results are historical simulations.</p>`;
 }
 
+/** One line in a list of picks: who, when, the price, and what happened. */
+function stripRow(row: { visual?: string; title: string; meta: string; note?: string; price: string; status?: string; tone?: string; more?: string }): string {
+  return `<article class="sim-card">
+    ${row.visual ?? ''}
+    <div class="sim-card-copy">
+      <h3 class="sim-card-title">${escapeHtml(row.title)}</h3>
+      <p class="sim-card-meta">${escapeHtml(row.meta)}</p>
+      ${row.note ? `<p class="sim-card-note">${escapeHtml(row.note)}</p>` : ''}
+      ${row.more ? `<details class="research-reason"><summary>Details</summary>${row.more}</details>` : ''}
+    </div>
+    <div class="sim-card-side"><strong>${escapeHtml(row.price)}</strong>${row.status ? `<span class="tone-${row.tone ?? 'open'}">${escapeHtml(row.status)}</span>` : ''}</div>
+  </article>`;
+}
+
+function stripHead(title: string, note: string, id = ''): string {
+  return `<div class="sim-strip-head"><h2${id ? ` id="${id}"` : ''}>${escapeHtml(title)}</h2><p>${escapeHtml(note)}</p></div>`;
+}
+
+function gameAndTime(matchup: unknown, start: unknown): string {
+  return [String(matchup || '').replace(' @ ', ' at '), start ? formatStart(start) : ''].filter(Boolean).join(', ');
+}
+
+const pct = (value: number): string => `${(100 * value).toFixed(1)}%`;
+
 function renderHomeSportPrices(): void {
-  const section = document.getElementById('home-sport-prices');
-  const winners = document.getElementById('home-reviewed-winners');
-  if (!section || !winners) return;
-  section.hidden = homeMode === 'settled';
-  if (section.hidden) return;
   const audit = document.getElementById('home-price-audit');
   if (audit && !audit.dataset.bound) {
     audit.dataset.bound = 'true';
     audit.addEventListener('toggle', renderPriceReview, { once: true });
   }
+  const section = document.getElementById('home-sport-prices');
+  const winners = document.getElementById('home-reviewed-winners');
+  if (!section || !winners) return;
   const now = Date.now();
-  const cards = activePickMode === 'team' ? getTeamPicks().filter(p => p.date === selectedDate && isOpenPick(p))
+  const cards = activePickMode === 'team' && homeMode !== 'settled' ? getTeamPicks().filter(p => p.date === selectedDate && isOpenPick(p))
     .map(p => reviewedWinner(p, now) ?? reviewedMlbTotal(p, now) ?? reviewedWnbaSpread(p, now)).filter(card => card != null).sort((a, b) => b.ev - a.ev) : [];
-  winners.innerHTML = cards.length ? `
-    <div class="sim-strip-head">
-      <div><div class="sim-strip-kicker">Checked against the price before tip-off, no stake</div>
-        <h2>Pregame prices worth tracking</h2></div>
-      <div class="sim-strip-record"><strong>${escapeHtml(dateLabel(selectedDate))}</strong><span>CFB · MLB · WNBA</span></div>
-    </div>
+  section.hidden = !cards.length;
+  winners.innerHTML = cards.length ? `${stripHead('Prices our models like', 'College football, MLB and WNBA picks where the model gives a better chance than the price needs. No money on these.')}
     <div class="sim-strip-grid">${cards.map(({ pick, history, odds, probability, required, quote, limit, ev }) => {
       const day = centralDateKey(new Date(quote));
-      const book = String(pick.market_odds_provider || pick.price_source || 'Odds').replace(/^espn_scoreboard:/, '');
-      return `<article class="sim-card">
-        <div class="sim-card-top"><span class="sim-card-grade">${escapeHtml(pick.sport)} · ${pick.market === 'spread' ? 'Spread' : pick.market === 'totals' ? 'Game total · 50/50 blend' : 'Projected winner'}</span>
-          <span class="sim-card-status">${ev < .001 ? '&lt;0.1%' : formatEvValue(ev)} est. EV</span></div>
-        <div class="sim-card-pick">${teamLogoHtml(pickedTeam(pick), pick.team, 'md')}
-          <div class="sim-card-title">${escapeHtml(pickSelectionText(pick))} · ${formatAmericanOddsValue(odds)}</div>
-        </div>
-        <div class="sim-card-meta">${escapeHtml(pick.matchup || '')} · ${formatStart(pick.start_time)}</div>
-        <div class="sim-card-price">Win <strong>${(100 * probability).toFixed(2)}%</strong> · Break-even ${(100 * required).toFixed(2)}%</div>
-        <div class="sim-card-price">Price needed <strong>${formatAmericanOddsValue(limit)}</strong> or better</div>
-        <div class="sim-card-meta">${escapeHtml(book)} as of ${day === selectedDate ? '' : escapeHtml(dateLabel(day)) + ' · '}${formatStart(quote)}</div>
-        <div class="sim-card-meta">Historical screen · ${history.wins}–${history.losses} · ${signedUnits(history.net)} at 1u each</div>
-      </article>`;
-    }).join('')}</div>
-    <div class="sim-strip-more">Both the first and latest price qualified. MLB totals require 5% estimated EV at -125 or better. Win rates exclude pushes. These estimates are unproven.</div>` : '';
+      const book = bookLabel(String(pick.market_odds_provider || pick.price_source || 'Odds').replace(/^espn_scoreboard:/, ''));
+      return stripRow({
+        visual: teamLogoHtml(pickedTeam(pick), pick.team, 'md'),
+        title: pickSelectionText(pick),
+        meta: `${sportName(pick.sport)}, ${gameAndTime(pick.matchup, pick.start_time)}`,
+        note: `${pct(probability)} to win. Good down to ${formatAmericanOddsValue(limit)}.`,
+        price: formatAmericanOddsValue(odds),
+        more: `<p>At ${formatAmericanOddsValue(odds)} this needs to win ${pct(required)} of the time to break even, so the model expects ${ev < .001 ? 'under 0.1%' : formatEvValue(ev)} on the bet.</p>
+          <p>${escapeHtml(book)} price from ${day === selectedDate ? '' : `${escapeHtml(dateLabel(day))}, `}${escapeHtml(formatStart(quote))}. It was also good when the price first came out.</p>
+          <p>Run over past prices, picks like this went ${history.wins}\u2013${history.losses}, ${signedUnits(history.net)} at one unit each. That doesn’t prove it will keep working.</p>`,
+      });
+    }).join('')}</div>` : '';
 }
 
 function renderHomeNflPrices(): void {
@@ -1712,37 +1692,24 @@ function renderHomeNflPrices(): void {
     const required = odds > 0 ? 100 / (100 + odds) : -odds / (100 - odds);
     if (probability <= required || required !== pick.market_break_even_probability) return [];
     const book = String(pick.market_odds_provider || '').replace(/^espn_scoreboard:/, '');
-    const provider = book && book !== 'unknown' ? book : pick.odds_source === 'nflverse_posted_lines' ? 'nflverse' : 'Odds';
+    const provider = book && book !== 'unknown' ? bookLabel(book) : pick.odds_source === 'nflverse_posted_lines' ? 'nflverse' : 'Odds';
     const quoteDate = centralDateKey(new Date(quote));
-    const stamp = (quoteDate === selectedDate ? '' : dateLabel(quoteDate) + ' · ') + formatStart(quote);
+    const stamp = (quoteDate === selectedDate ? '' : `${dateLabel(quoteDate)}, `) + formatStart(quote);
     return [{ pick, odds, probability, required, provider, stamp, gap: 100 * (probability - required) }];
   }).sort((a, b) => b.gap - a.gap);
-  section.innerHTML = `
-    <div class="sim-strip-head">
-      <div>
-        <div class="sim-strip-kicker">NFL model, before kickoff, no stake</div>
-        <h2 id="home-nfl-title">NFL picks above break-even</h2>
-      </div>
-      <div class="sim-strip-record"><strong>${cards.length} of ${sides.length} forecasts</strong>
-        <span>Spreads &amp; moneylines · ${escapeHtml(dateLabel(selectedDate))}</span></div>
-    </div>
-    ${cards.length ? `<div class="sim-strip-grid">${cards.map(({ pick, odds, probability, required, provider, stamp, gap }) => {
+  section.innerHTML = cards.length ? `${stripHead('NFL sides our model likes', 'The model gives these a better chance than the price needs. No money on these.', 'home-nfl-title')}
+    <div class="sim-strip-grid">${cards.map(({ pick, odds, probability, required, provider, stamp }) => {
       const team = pickedTeam(pick);
-      return `<article class="sim-card">
-        <div class="sim-card-top">
-          <span class="sim-card-grade">${pick.source === 'NFL ML' ? 'Moneyline' : 'Spread'} · LEAN</span>
-          <span class="sim-card-status tone-win">${gap < 0.01 ? '&lt;0.01' : '+' + gap.toFixed(2)} pp</span>
-        </div>
-        <div class="sim-card-pick">${teamLogoHtml(team, team?.name || pick.pick, 'md')}
-          <div class="sim-card-title">${escapeHtml(pickSelectionText(pick))} · ${formatAmericanOddsValue(odds)}</div>
-        </div>
-        <div class="sim-card-meta">${escapeHtml(pick.matchup || '')} · ${formatStart(pick.start_time)}</div>
-        <div class="sim-card-price">Model <strong>${(100 * probability).toFixed(2)}%</strong> · Break-even ${(100 * required).toFixed(2)}%</div>
-        <div class="sim-card-meta">${escapeHtml(provider)} as of ${escapeHtml(stamp)}</div>
-      </article>`;
-    }).join('')}</div>
-    <div class="sim-strip-more">Ranked by percentage points above break-even. The retrained sides gained at archived pregame prices and lost at historical closing prices. Both are tracking only.</div>`
-      : '<div class="sim-card-meta">No upcoming NFL sides beat a verified price. All forecasts remain on the board.</div>'}`;
+      return stripRow({
+        visual: teamLogoHtml(team, team?.name || pick.pick, 'md'),
+        title: pickSelectionText(pick),
+        meta: gameAndTime(pick.matchup, pick.start_time),
+        note: `${pct(probability)} to ${pick.source === 'NFL ML' ? 'win' : 'cover'}. The price needs ${pct(required)}.`,
+        price: formatAmericanOddsValue(odds),
+        more: `<p>${escapeHtml(provider)} price from ${escapeHtml(stamp)}.</p><p>In past seasons this model made money at pregame prices and lost at closing prices, so we only track it.</p>`,
+      });
+    }).join('')}</div>`
+    : `<p class="strip-none" id="home-nfl-title"><strong>NFL</strong> No side today has a better chance than its price needs.</p>`;
 }
 
 function nhlQuoteStamp(pick: Pick, now: number): string | null {
@@ -1751,7 +1718,7 @@ function nhlQuoteStamp(pick: Pick, now: number): string | null {
   if (!Number.isFinite(age) || age < -300_000 || age > 86_400_000 ||
       quote !== pick.market_odds_captured_at || Date.parse(quote) >= Date.parse(pick.start_time || '')) return null;
   const quoteDate = centralDateKey(new Date(quote));
-  return (quoteDate === selectedDate ? '' : dateLabel(quoteDate) + ' · ') + formatStart(quote);
+  return (quoteDate === selectedDate ? '' : `${dateLabel(quoteDate)}, `) + formatStart(quote);
 }
 
 function nhlTotalOffer(pick: Pick) {
@@ -1781,8 +1748,7 @@ function renderHomeNhlTotals(upcoming: Pick[], now: number): void {
   const section = document.getElementById('home-nhl-totals-prices');
   if (!section) return;
   const games = upcoming.filter(p => p.source === 'NHL Total');
-  const teams = upcoming.filter(p => p.source === 'NHL Team Total');
-  section.hidden = !games.length && !teams.length;
+  section.hidden = !games.length;
   if (section.hidden) {
     section.innerHTML = '';
     return;
@@ -1792,29 +1758,15 @@ function renderHomeNhlTotals(upcoming: Pick[], now: number): void {
     const stamp = nhlQuoteStamp(pick, now);
     return offer?.shortlisted && stamp ? [{ pick, stamp, ...offer }] : [];
   }).sort((a, b) => b.ev - a.ev);
-  section.innerHTML = `
-    <div class="sim-strip-head">
-      <div>
-        <div class="sim-strip-kicker">NHL, checked against the price, no stake</div>
-        <h2 id="home-nhl-totals-title">NHL totals above break-even</h2>
-      </div>
-      <div class="sim-strip-record"><strong>${cards.length} of ${games.length} games</strong>
-        <span>Game totals · ${escapeHtml(dateLabel(selectedDate))}</span></div>
-    </div>
-    ${cards.length ? `<div class="sim-strip-grid">${cards.map(({ pick, stamp, ev, probability, required, push, limit }) => `
-      <article class="sim-card">
-        <div class="sim-card-top"><span class="sim-card-grade">Game total</span>
-          <span class="sim-card-status">${formatEvValue(ev)} est. EV</span></div>
-        <div class="sim-card-title">${pick.direction === 'over' ? 'Over' : 'Under'} ${pick.line} · ${formatOdds(pick)}</div>
-        <div class="sim-card-meta">${escapeHtml(pick.matchup || '')} · ${formatStart(pick.start_time)}</div>
-        <div class="sim-card-price">Win${push ? ' excluding pushes' : ''} <strong>${(100 * probability).toFixed(2)}%</strong> · Break-even ${(100 * required).toFixed(2)}%</div>
-        <div class="sim-card-price">Price needed <strong>${formatAmericanOddsValue(limit)}</strong> or better</div>
-        <div class="sim-card-meta">DraftKings as of ${escapeHtml(stamp)}</div>
-      </article>`).join('')}</div>`
-      : '<div class="sim-card-meta">No upcoming game total clears the price filter.</div>'}
-    <div class="sim-strip-more">At least 5% estimated EV at -125 or better. The historical edge is uncertain.
-      ${teams.length ? `Team totals · ${teams.length} tracking only. This filter lost money on team totals in the historical test.` : ''}
-      All predictions stay on the board.</div>`;
+  section.innerHTML = cards.length ? `${stripHead('NHL totals our model likes', 'At least 5% expected return at -125 or better. No money on these.', 'home-nhl-totals-title')}
+    <div class="sim-strip-grid">${cards.map(({ pick, stamp, ev, probability, required, push, limit }) => stripRow({
+      title: `${pick.direction === 'over' ? 'Over' : 'Under'} ${pick.line}`,
+      meta: gameAndTime(pick.matchup, pick.start_time),
+      note: `${pct(probability)} to win${push ? ', pushes left out' : ''}. Good down to ${formatAmericanOddsValue(limit)}.`,
+      price: formatOdds(pick),
+      more: `<p>At this price it needs ${pct(required)} to break even, so the model expects ${formatEvValue(ev)} on the bet.</p><p>DraftKings price from ${escapeHtml(stamp)}.</p>`,
+    })).join('')}</div>`
+    : '<p class="strip-none" id="home-nhl-totals-title"><strong>NHL totals</strong> None today clears the price check.</p>';
 }
 
 function nhlPriceCard(pick: Pick, now: number) {
@@ -1865,31 +1817,17 @@ function renderNhlMarket(id: 'home-nhl' | 'home-nhl-ml', picks: Pick[], now: num
   }
   const cards = picks.map(pick => nhlPriceCard(pick, now))
     .filter(card => card != null).sort((a, b) => b.ev - a.ev);
-  section.innerHTML = `
-    <div class="sim-strip-head">
-      <div>
-        <div class="sim-strip-kicker">NHL, checked against the price, no stake</div>
-        <h2 id="${id}-title">${moneyline ? 'NHL moneylines' : 'Puck lines'} above break-even</h2>
-      </div>
-      <div class="sim-strip-record"><strong>${cards.length} of ${picks.length} games</strong>
-        <span>${moneyline ? 'Projected winners' : 'Both sides checked'} · ${escapeHtml(dateLabel(selectedDate))}</span></div>
-    </div>
-    ${cards.length ? `<div class="sim-strip-grid">${cards.map(({pick, team, label, limit, odds, probability, required, stamp, opposite, ev}) => `
-      <article class="sim-card">
-        <div class="sim-card-top"><span class="sim-card-grade">${moneyline ? 'Projected winner' : opposite ? 'Opposite the forecast' : 'Matches forecast'}</span>
-          <span class="sim-card-status">${ev < 0.001 ? '&lt;0.1%' : formatEvValue(ev)} est. EV</span></div>
-        <div class="sim-card-pick">${teamLogoHtml(findTeam('NHL', team), team, 'md')}
-          <div class="sim-card-title">${escapeHtml(team)} ${label} · ${formatAmericanOddsValue(odds)}</div>
-        </div>
-        <div class="sim-card-meta">${escapeHtml(pick.matchup || '')} · ${formatStart(pick.start_time)}</div>
-        <div class="sim-card-price">${moneyline ? 'Win' : 'Cover'} <strong>${(100 * probability).toFixed(2)}%</strong> · Break-even ${(100 * required).toFixed(2)}%</div>
-        ${limit == null ? '' : `<div class="sim-card-price">Price needed <strong>${formatAmericanOddsValue(limit)}</strong> or better</div>`}
-        <div class="sim-card-meta">${pick.odds_source === 'draftkings' ? 'DraftKings' : 'Odds'} as of ${escapeHtml(stamp)}</div>
-      </article>`).join('')}</div>
-    <div class="sim-strip-more">${moneyline
-      ? 'Only the predicted winner qualifies. The price limit uses the displayed forecast. The historical sample is small.'
-      : 'The board predicts the likelier cover. A higher payout can favor the other side. These price estimates are unproven.'}</div>`
-      : '<div class="sim-card-meta">No verified price clears break-even. Every forecast stays on the board.</div>'}`;
+  const name = moneyline ? 'NHL moneylines' : 'NHL puck lines';
+  section.innerHTML = cards.length ? `${stripHead(`${name} our model likes`, 'The model gives these a better chance than the price needs. No money on these.', `${id}-title`)}
+    <div class="sim-strip-grid">${cards.map(({pick, team, label, limit, odds, probability, required, stamp, opposite, ev}) => stripRow({
+      visual: teamLogoHtml(findTeam('NHL', team), team, 'md'),
+      title: `${team} ${label}`,
+      meta: gameAndTime(pick.matchup, pick.start_time),
+      note: `${pct(probability)} to ${moneyline ? 'win' : 'cover'}. ${limit == null ? `The price needs ${pct(required)}.` : `Good down to ${formatAmericanOddsValue(limit)}.`}`,
+      price: formatAmericanOddsValue(odds),
+      more: `<p>${opposite ? 'The model thinks the other side is likelier, but this price pays enough to make up for it. ' : ''}At this price it needs ${pct(required)} to break even, so the model expects ${ev < 0.001 ? 'under 0.1%' : formatEvValue(ev)} on the bet.</p><p>${pick.odds_source === 'draftkings' ? 'DraftKings' : 'Odds'} price from ${escapeHtml(stamp)}. This model has a short track record.</p>`,
+    })).join('')}</div>`
+    : `<p class="strip-none" id="${id}-title"><strong>${name}</strong> None today has a better chance than its price needs.</p>`;
 }
 
 let simulatorLedger: SimulatorLedger | null = null;
@@ -1926,8 +1864,8 @@ function simulatorStatus(pick: SimulatorPick): { label: string; tone: string } {
   if (outcome === 'void') return { label: 'Void', tone: 'push' };
   const tip = new Date(pick.tip).getTime();
   return Number.isFinite(tip) && tip <= Date.now()
-    ? { label: 'Awaiting final', tone: 'live' }
-    : { label: 'Pregame', tone: 'open' };
+    ? { label: 'Waiting on the final', tone: 'live' }
+    : { label: '', tone: 'open' };
 }
 
 function renderSimulatorResearch(): void {
@@ -1945,35 +1883,32 @@ function renderSimulatorResearch(): void {
   const dated = filtered.filter(pick => pick.date === cardDate)
     .sort((left, right) => left.tip.localeCompare(right.tip) || left.title.localeCompare(right.title));
   const records = [
-    ['Published pregame by Simulator', filtered.filter(pick => pick.source_origin === 'pregame')],
-    ['Also captured pregame by PickLedger', filtered.filter(pick => pick.ingestion === 'pregame')],
-    ['Retrospective source history', filtered.filter(pick => pick.source_origin === 'retrospective')],
+    ['Posted before the game', filtered.filter(pick => pick.source_origin === 'pregame')],
+    ['Saved here before the game', filtered.filter(pick => pick.ingestion === 'pregame')],
+    ['Added afterwards from Simulator’s history', filtered.filter(pick => pick.source_origin === 'retrospective')],
   ] as const;
   const heading = activePickMode === 'player' ? 'Simulator props of the day' : 'Simulator bets of the day';
-  const message = simulatorFetchFailed ? 'Couldn’t refresh Simulator picks.' : '';
-  const empty = !simulatorLedger && !simulatorFetchFailed ? 'Loading Simulator picks…' : 'No Simulator picks yet.';
-  const dateNote = !cardDate ? ''
-    : cardDate === selectedDate ? dateLabel(cardDate)
-      : `Latest card · ${dateLabel(cardDate)}`;
-  section.innerHTML = `<div class="sim-strip-head">
-      <div><div class="sim-strip-kicker">Simulator${dateNote ? `, ${escapeHtml(dateNote)}` : ''}</div><h2>${heading}</h2></div>
-      ${simulatorLedger ? `<div class="sim-strip-record"><span>Record</span><strong>${escapeHtml(simulatorRecord(filtered))}</strong></div>` : ''}
-    </div>
+  const message = simulatorFetchFailed ? 'Couldn’t load the Simulator picks.' : '';
+  const empty = !simulatorLedger && !simulatorFetchFailed ? 'Loading Simulator picks…' : message ? '' : 'No Simulator picks yet.';
+  const dateNote = !cardDate || cardDate === selectedDate ? '' : `From ${dateLabel(cardDate)}, the latest it has posted. `;
+  section.innerHTML = `${stripHead(heading, `${dateNote}${simulatorLedger ? `Record: ${simulatorRecord(filtered)}.` : ''}`)}
     ${message ? `<p class="research-board-note">${message}</p>` : ''}
     <div class="sim-strip-grid">${dated.length ? dated.map(pick => {
       const status = simulatorStatus(pick);
-      const odds = pick.odds > 0 ? `+${pick.odds}` : String(pick.odds);
-      const origin = pick.source_origin === 'retrospective' ? 'Retrospective source history'
-        : pick.ingestion === 'pregame' ? 'Captured pregame by PickLedger' : 'Imported after game start';
-      return `<article class="sim-card tone-${status.tone}">
-        <div class="sim-card-top"><span class="sim-card-grade">${escapeHtml(simulatorSport(pick))} · ${escapeHtml(simulatorGradeLabel(pick.grade))}</span><span class="sim-card-status tone-${status.tone}">${escapeHtml(status.label)}</span></div>
-        <div class="sim-card-pick">${simulatorPickVisual(pick)}<div><div class="sim-card-title">${escapeHtml(pick.title)}</div><div class="sim-card-price"><strong>${escapeHtml(odds)}</strong> at ${escapeHtml(pick.book)}</div></div></div>
-        <div class="sim-card-meta">${escapeHtml(pick.matchup)} · ${escapeHtml(formatStart(pick.tip))}</div>
-        <details class="research-reason"><summary>Why</summary><p>${escapeHtml(pick.projectionLabel)} · ${(pick.modelProbability * 100).toFixed(1)}% model chance</p>${pick.evidence ? `<p>${escapeHtml(pick.evidence)}</p>` : ''}<p>${origin} · Posted ${escapeHtml(formatStart(pick.posted_at))}</p></details>
-      </article>`;
+      const saved = pick.source_origin === 'retrospective' ? 'Added afterwards from Simulator’s history.'
+        : pick.ingestion === 'pregame' ? '' : 'Saved here after the game had started.';
+      return stripRow({
+        visual: simulatorPickVisual(pick),
+        title: pick.title,
+        meta: `${sportName(simulatorSport(pick))}, ${gameAndTime(pick.matchup, pick.tip)}`,
+        price: pick.odds > 0 ? `+${pick.odds}` : String(pick.odds),
+        status: status.label,
+        tone: status.tone,
+        more: `<p>${escapeHtml(pick.projectionLabel)}. ${(pick.modelProbability * 100).toFixed(1)}% to hit. ${escapeHtml(simulatorGradeLabel(pick.grade))}.</p>${pick.evidence ? `<p>${escapeHtml(pick.evidence)}</p>` : ''}<p>${escapeHtml(bookLabel(pick.book))} price, posted ${escapeHtml(formatStart(pick.posted_at))}. ${saved}</p>`,
+      });
     }).join('') : `<p class="research-empty">${empty}</p>`}</div>
-    ${simulatorLedger ? `<details class="research-reason sim-strip-more"><summary>How these are graded</summary><p>Each pick counts as 1 unit at the posted price. PickLedger only tracks them, it doesn't bet them.</p><div class="source-record-list research-period-records">${records.map(([label, picks]) =>
-      `<div class="source-record-item"><div class="source-record-label">${label}</div><div class="source-record-value">${simulatorRecord(picks)}</div></div>`).join('')}</div></details>` : ''}`;
+    ${simulatorLedger ? `<details class="research-reason sim-strip-more"><summary>How these are graded</summary><p>Each pick counts as one unit at the price it was posted with. PickLedger tracks them; it doesn’t bet them.</p><dl class="record-list">${records.map(([label, picks]) =>
+      `<div><dt>${label}</dt><dd>${simulatorRecord(picks)}</dd></div>`).join('')}</dl></details>` : ''}`;
 }
 
 function renderResearchBoard(): void {
@@ -1992,30 +1927,25 @@ function renderResearchBoard(): void {
   const stats = statsFor(settled);
   const record = stats.total
     ? `${stats.wins}–${stats.losses}${stats.pushes ? `–${stats.pushes}` : ''}`
-    : history.some(isOpenPick) ? 'Awaiting results' : 'No settled tips';
-  const decisionLabel = researchDecisionFilter === 'STAKED' ? 'Record' : `${researchDecisionFilter} record`;
+    : history.some(isOpenPick) ? 'None of these have finished yet' : 'No finished tips yet';
   const records = sourceRecordLines(history, selectedDate || centralDateKey());
   const groups = new Map<string, Pick[]>();
   picks.forEach(pick => groups.set(gameKey(pick), [...(groups.get(gameKey(pick)) || []), pick]));
-  container.innerHTML = `<div class="research-board-head"><div><div class="home-eyebrow">Other sites</div><h2>Tips from outside sites</h2></div><span class="research-count">${picks.length} today · ${escapeHtml(record)} all-time</span></div>
-    <p class="research-board-note">Picks from Scores24, Forebet and other tip sites. We track how they do, but they never go into Best Bets or profit. The record covers every graded tip, not just today.</p>
-    <div class="research-filter-row" role="group" aria-label="Research decision filter">
+  const kinds = RESEARCH_DECISION_FILTERS.filter(filter => filter !== 'STAKED' && decisionCounts[filter] > 0).length;
+  container.innerHTML = `${stripHead('Tips from other sites', 'Scores24, Forebet and others. We grade every tip, but none of them count as our bets.')}
+    ${kinds > 1 || researchDecisionFilter !== 'STAKED' ? `<div class="research-filter-row" role="group" aria-label="Which tips to show">
       ${RESEARCH_DECISION_FILTERS.map(filter => (
-        `<button type="button" class="rank-filter-btn ${researchDecisionFilter === filter ? 'active' : ''}" data-research-decision="${escapeHtml(filter)}" aria-pressed="${researchDecisionFilter === filter}"><span class="rank-filter-label">${escapeHtml(filter === 'STAKED' ? 'BET+LEAN' : filter)}</span><span class="rank-filter-count">${decisionCounts[filter]}</span></button>`
+        `<button type="button" class="rank-filter-btn ${researchDecisionFilter === filter ? 'active' : ''}" data-research-decision="${escapeHtml(filter)}" aria-pressed="${researchDecisionFilter === filter}"><span class="rank-filter-label">${escapeHtml(filter === 'STAKED' ? 'Bets and leans' : callWord(filter))}</span><span class="rank-filter-count">${decisionCounts[filter]}</span></button>`
       )).join('')}
-    </div>
-    <div class="research-stats" aria-label="Research overall stats">
-      <span><strong>${escapeHtml(decisionLabel)}</strong></span>
-      <span>${stats.wins}–${stats.losses}${stats.pushes ? `–${stats.pushes}` : ''} settled</span>
-      <span>${picks.filter(isOpenPick).length} open today</span>
-      <span>${stats.priced ? trackedUnits(stats) : 'No prices, so no profit shown'}</span>
-    </div>
-    <div class="source-record-list research-period-records">${records.map(item => `<div class="source-record-item"><div class="source-record-label">${item.label}</div><div class="source-record-value">${escapeHtml(item.text)}</div></div>`).join('')}</div>
-    <div class="research-grid">${[...groups.values()].sort(compareGameStartAsc).map(gamePicks => `<article class="research-game"><div class="research-game-head"><span class="home-sport-pill">${escapeHtml(gamePicks[0].sport)}</span>${homeScoreChipHtml(homeScores.get(gameKey(gamePicks[0])), gamePicks[0].start_time, gameName(gamePicks[0]))}</div><h3>${escapeHtml(gameName(gamePicks[0]))}</h3>${gamePicks.map(pick => {
+    </div>` : ''}
+    ${stats.total ? `<dl class="record-list">${records.map(item => `<div><dt>${item.label}</dt><dd>${escapeHtml(item.text)}</dd></div>`).join('')}</dl>` : `<p class="research-board-note">${escapeHtml(record)}.</p>`}
+    <div class="research-grid">${[...groups.values()].sort(compareGameStartAsc).map(gamePicks => `<article class="home-game-card"><header class="home-game-top">${gameMatchupHtml(gamePicks[0])}<div class="home-game-side">${homeScoreChipHtml(homeScores.get(gameKey(gamePicks[0])), gamePicks[0].start_time, gameName(gamePicks[0]))}</div></header>${gamePicks.map(pick => {
       const decision = dailyDecision(pick);
-      const resultLabel = pick.result === 'pending' ? (decision === 'PASS' ? 'Pass' : 'Open') : pick.result;
-      return `<div class="research-forecast decision-${escapeHtml(decision.toLowerCase())} result-${escapeHtml(pick.result)}"><div class="research-forecast-source">${escapeHtml(sourceName(pick))}<span>${escapeHtml(decision)}</span></div><div class="research-forecast-pick">${escapeHtml(pickSelectionText(pick))}</div><div class="research-forecast-meta">${escapeHtml([formatOdds(pick), pick.price_verified === true && decision !== 'PASS' ? `${pick.units}u` : '', resultLabel].filter(Boolean).join(' | '))}</div>${pick.reason || pick.rationale ? `<details class="research-reason"><summary>Why</summary><p>${escapeHtml(pick.reason || pick.rationale)}</p></details>` : ''}</div>`;
-    }).join('')}</article>`).join('') || `<div class="research-empty">${getHideScrapedPicks() ? 'Feeds are hidden. Use Show feeds above to include external forecasts.' : researchDecisionFilter !== 'STAKED' || pool.length ? `No ${escapeHtml(decisionLabel)} research forecasts for this selection.` : 'No research forecasts published for this selection. Source status above shows whether feeds are awaiting an update or have no picks.'}</div>`}</div>`;
+      const settled = pick.result !== 'pending';
+      const tone = pick.result === 'win' ? 'positive' : pick.result === 'loss' ? 'negative' : 'neutral';
+      const why = pick.reason || pick.rationale;
+      return `<div class="home-feed-row result-${escapeHtml(pick.result)}"><div class="home-feed-row-body"><div class="home-feed-row-pick">${escapeHtml(pickSelectionText(pick))}</div><div class="home-feed-row-meta">${escapeHtml(sourceLabel(sourceName(pick)))}</div>${why ? `<details class="research-reason"><summary>Details</summary><p>${escapeHtml(why)}</p></details>` : ''}</div><div class="home-feed-row-side"><span class="home-feed-row-price">${escapeHtml(pick.odds == null ? '' : formatOdds(pick))}</span>${settled || decision !== 'BET' ? `<span class="home-feed-row-pl ${tone}">${escapeHtml(settled ? RESULT_WORDS[pick.result] ?? pick.result : callWord(decision))}</span>` : ''}</div></div>`;
+    }).join('')}</article>`).join('') || `<p class="research-empty">${getHideScrapedPicks() ? 'Tips from other sites are turned off in Options.' : researchDecisionFilter !== 'STAKED' || pool.length ? 'None match this filter.' : 'None for this day yet.'}</p>`}</div>`;
   container.querySelectorAll<HTMLButtonElement>('[data-research-decision]').forEach(button => {
     button.addEventListener('click', () => {
       setResearchDecisionFilter(button.dataset.researchDecision || 'STAKED');
@@ -2090,13 +2020,13 @@ interface MarketSlot {
 const MARKET_FAMILIES: Record<string, MarketFamily> = {
   moneyline: { key: 'moneyline', label: 'Moneyline', order: 1, exclusive: true },
   spread: { key: 'spread', label: 'Spread', order: 2, exclusive: true },
-  total: { key: 'total', label: 'Game Total', order: 3, exclusive: true },
-  team_total: { key: 'team_total', label: 'Team Total', order: 4, exclusive: true },
-  f5_side: { key: 'f5_side', label: 'First 5 Side', order: 5, exclusive: true },
-  f5_total: { key: 'f5_total', label: 'First 5 Total', order: 6, exclusive: true },
+  total: { key: 'total', label: 'Total', order: 3, exclusive: true },
+  team_total: { key: 'team_total', label: 'Team total', order: 4, exclusive: true },
+  f5_side: { key: 'f5_side', label: 'First 5 winner', order: 5, exclusive: true },
+  f5_total: { key: 'f5_total', label: 'First 5 total', order: 6, exclusive: true },
   inning: { key: 'inning', label: 'Innings', order: 7, exclusive: false },
-  prop: { key: 'prop', label: 'Props & Specials', order: 8, exclusive: false },
-  other: { key: 'other', label: 'Other Markets', order: 9, exclusive: false },
+  prop: { key: 'prop', label: 'Props', order: 8, exclusive: false },
+  other: { key: 'other', label: 'Other', order: 9, exclusive: false },
 };
 
 const MARKET_TYPE_FAMILIES: Record<string, string> = {
@@ -2141,8 +2071,17 @@ function truncateLabel(value: string, max: number): string {
 
 // The matchup is already the card's title, so it only adds noise inside a lane.
 function pickSelectionText(pick: Pick): string {
-  const text = String(pick.pick || '').trim();
-  const stripped = text.replace(/\s*\([^()]*(?:\bvs\.?\b|@)[^()]*\)\s*$/i, '').trim() || text;
+  return rawSelectionText(pick).replace(/\(([+-]?\d+)[.,](\d+)\)/g, '$1.$2'); // some feeds write "(49,5)"
+}
+
+/** Drops a trailing "(Away @ Home)"; the game is always shown next to the pick. */
+function withoutMatchup(value: string): string {
+  const text = value.trim();
+  return text.replace(/\s*\([^()]*(?:\([^()]*\)[^()]*)*(?:\bvs\.?\b|@)[^()]*(?:\([^()]*\)[^()]*)*\)\s*$/i, '').trim() || text;
+}
+
+function rawSelectionText(pick: Pick): string {
+  const stripped = withoutMatchup(String(pick.pick || ''));
   const player = String(pick.player || pick.player_name || '').trim();
   if (!player) return stripped;
   const escaped = player.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -2272,20 +2211,19 @@ function distinctSources(picks: Pick[]): number {
 function marketGroupTone(sides: MarketSide[], exclusive: boolean, picks: Pick[]): { tone: LaneTone; badge: string } {
   const sources = distinctSources(picks);
   if (sides.length <= 1) {
-    if (sources > 1) return { tone: 'consensus', badge: `${sources} AGREE` };
-    // One source quoting the same side at several lines is a ladder, not a
-    // consensus — say so rather than implying corroboration.
-    return { tone: 'solo', badge: picks.length > 1 ? `${picks.length} LINES` : '1 SOURCE' };
+    if (sources > 1) return { tone: 'consensus', badge: `${sources} sources agree` };
+    // One source quoting the same side at several lines is a ladder, not agreement.
+    return { tone: 'solo', badge: '' };
   }
   // Two no-run-inning bets are two bets, never two "sides", so non-exclusive
   // lanes are settled before any talk of splits.
-  if (!exclusive) return { tone: 'stack', badge: `${sides.length} SELECTIONS` };
+  if (!exclusive) return { tone: 'stack', badge: '' };
   // A model that grades both sides of a market (mlb_new publishes an
   // evaluation for each moneyline) is showing its board, not disagreeing with
-  // anyone — a split needs two sources actually taking opposite sides.
-  if (sources < 2) return { tone: 'solo', badge: `1 SOURCE | ${sides.length} SIDES` };
+  // anyone. A split needs two sources actually taking opposite sides.
+  if (sources < 2) return { tone: 'solo', badge: '' };
   const counts = sides.map(side => distinctSources(side.picks)).sort((left, right) => right - left);
-  return { tone: 'split', badge: `SPLIT ${counts.join('–')}` };
+  return { tone: 'split', badge: `Split ${counts.join('\u2013')}` };
 }
 
 function rollupTone(tones: LaneTone[]): LaneTone {
@@ -2350,7 +2288,7 @@ function buildMarketLanes(picks: Pick[]): MarketLane[] {
     // player — the roll-up counts them rather than repeating a side badge.
     const badge = groups.length === 1
       ? groups[0].badge
-      : splitGroups ? `${splitGroups} SPLIT` : `${groups.length} ${activePickMode === 'player' ? 'PLAYERS' : 'LINES'}`;
+      : splitGroups ? `${splitGroups} split` : '';
     // Tallied by label, not by side, so a player lane reads "5 Under / 1 Over"
     // instead of listing each player's Under as its own entry.
     const mixCounts = new Map<string, number>();
@@ -2377,53 +2315,19 @@ function buildMarketLanes(picks: Pick[]): MarketLane[] {
 }
 
 function marketSideHtml(side: MarketSide, showHead: boolean): string {
-  return `<div class="home-lane-side">
-    ${showHead ? `<div class="home-lane-side-head"><span class="home-lane-side-label">${escapeHtml(side.label)}</span><span class="home-lane-side-count">${side.picks.length}</span></div>` : ''}
-    <div class="home-lane-side-rows">${side.picks.map(renderPickRow).join('')}</div>
-  </div>`;
+  return `${showHead ? `<div class="home-lane-side-head">${escapeHtml(side.label)}</div>` : ''}${side.picks.map(renderPickRow).join('')}`;
 }
 
 function marketGroupHtml(group: MarketGroup, showHead: boolean): string {
-  // Exactly two rival sides face each other across a divider; anything else
-  // flows into as many equal columns as the lane width allows.
-  const versus = group.showSides && group.exclusive && group.sides.length === 2;
-  const sides = group.sides.map(side => marketSideHtml(side, group.showSides));
-  const columns = versus
-    ? [sides[0], '<div class="home-lane-vs" aria-hidden="true"><span>VS</span></div>', sides[1]]
-    : sides;
-  return `<div class="home-lane-group">
-    ${showHead ? `<div class="home-lane-group-head"><span class="home-lane-group-title">${escapeHtml(group.label)}</span><span class="home-lane-badge tone-${group.tone} is-small">${escapeHtml(group.badge)}</span></div>` : ''}
-    <div class="home-lane-sides count-${group.showSides ? Math.min(group.sides.length, 3) : 1}${versus ? ' is-versus' : ''}">${columns.join('')}</div>
-  </div>`;
+  return `${showHead ? `<div class="home-lane-group-title">${escapeHtml(group.label)}${group.badge ? `<span class="home-lane-badge tone-${group.tone}">${escapeHtml(group.badge)}</span>` : ''}</div>` : ''}${group.sides.map(side => marketSideHtml(side, group.showSides && group.sides.length > 1 && group.exclusive)).join('')}`;
 }
 
 function marketLaneHtml(lane: MarketLane): string {
   const showGroupHeads = lane.groups.length > 1;
-  // A one-pick lane says everything in its badge already; repeating
-  // "1 pick | 1 source" underneath is the clutter this view exists to remove.
-  const meta = lane.pickCount === 1 ? '' : [
-    `${lane.pickCount} picks`,
-    `${lane.sourceCount} ${lane.sourceCount === 1 ? 'source' : 'sources'}`,
-    lane.mix,
-  ].filter(Boolean).join(' | ');
-  return `<section class="home-market-lane tone-${lane.tone}${lane.wide ? ' is-wide' : ''}">
-    <div class="home-lane-head">
-      <div class="home-lane-heading">
-        <span class="home-lane-title">${escapeHtml(lane.label)}</span>
-        ${meta ? `<span class="home-lane-meta">${escapeHtml(meta)}</span>` : ''}
-      </div>
-      <span class="home-lane-badge tone-${lane.tone}">${escapeHtml(lane.badge)}</span>
-    </div>
-    ${lane.groups.map(group => marketGroupHtml(group, showGroupHeads)).join('')}
+  return `<section class="home-market-lane tone-${lane.tone}">
+    <h5 class="home-lane-title">${escapeHtml(lane.label)}${lane.badge ? `<span class="home-lane-badge tone-${lane.tone}">${escapeHtml(lane.badge)}</span>` : ''}</h5>
+    <div class="home-lane-rows">${lane.groups.map(group => marketGroupHtml(group, showGroupHeads)).join('')}</div>
   </section>`;
-}
-
-function laneConsensusPill(lanes: MarketLane[]): string {
-  const splits = lanes.filter(lane => lane.tone === 'split').length;
-  const agrees = lanes.filter(lane => lane.tone === 'consensus').length;
-  if (!splits && !agrees) return '';
-  const label = [agrees ? `${agrees} AGREE` : '', splits ? `${splits} SPLIT` : ''].filter(Boolean).join(' | ');
-  return `<span class="home-consensus-pill tone-${splits ? 'split' : 'consensus'}">${escapeHtml(label)}</span>`;
 }
 
 function teamLogoHtml(team: TeamInfo | null, label: string, size: 'xs' | 'sm' | 'md' | 'lg' = 'md'): string {
@@ -2445,14 +2349,10 @@ const HEADSHOT_SPORTS = new Set(['NBA', 'WNBA', 'NBA SUMMER']);
 function pickWhoHtml(pick: Pick): string {
   const sport = String(pick.sport || '');
   const player = String(pick.player || pick.player_name || '').trim();
-  if (player) {
-    const team = findTeam(sport, pick.team);
-    const url = HEADSHOT_SPORTS.has(sport) ? headshotUrl(sport, pick.player_id ?? pick.market_athlete_id) : null;
-    return `<div class="pick-who">${playerFaceHtml(url, player)}<span class="pick-who-name">${escapeHtml(player)}</span>${team ? `<span class="pick-who-sub">${teamLogoHtml(team, team.abbr, 'xs')}${escapeHtml(team.abbr)}</span>` : ''}</div>`;
-  }
-  const team = pickedTeam(pick);
-  if (!team) return '';
-  return `<div class="pick-who">${teamLogoHtml(team, team.name, 'sm')}<span class="pick-who-name">${escapeHtml(team.name)}</span></div>`;
+  if (!player) return '';
+  const team = findTeam(sport, pick.team);
+  const url = HEADSHOT_SPORTS.has(sport) ? headshotUrl(sport, pick.player_id ?? pick.market_athlete_id) : null;
+  return `<div class="pick-who">${playerFaceHtml(url, player)}<span class="pick-who-name">${escapeHtml(player)}</span>${team ? `<span class="pick-who-sub">${escapeHtml(team.abbr)}</span>` : ''}</div>`;
 }
 
 function simulatorGradeLabel(grade: unknown): string {
@@ -2468,30 +2368,20 @@ function heldCallHtml(pick: Pick): string {
   const units = Number(pick.units) || 0;
   if ((posted === 'BET' || posted === 'LEAN') && units > 0) return '';
   const call = originalCallDecision(pick);
-  if (!call) return '';
+  if (!call || posted === call) return '';
   const why = String(pick.staking_policy || '') === 'awaiting_approved_holdout'
-    ? 'No money on it until this model has a track record'
+    ? 'No money on it until this model has a track record.'
     : pick.scraped === true || pick.scraped_tip_demoted === true
-      ? 'Outside tip, tracked for its record only'
-      : 'No money on it under the betting rules';
-  const label = posted === call ? `${call}, no stake` : `Source said ${call}`;
-  return `<div class="held-call"><span class="held-call-badge tone-${call.toLowerCase()}">${label}</span><span class="held-call-why">${escapeHtml(why)}</span></div>`;
+      ? 'A tip from another site. We only track how it does.'
+      : 'No money on it under our betting rules.';
+  return `<div class="held-call">The source called it a ${callWord(call).toLowerCase()}. ${escapeHtml(why)}</div>`;
 }
 
 function gameMatchupHtml(pick: Pick): string {
   const game = gameTeams(pick);
-  if (!game || (!game.away && !game.home)) return '';
-  const side = (team: TeamInfo | null, label: string, tag: string): string => `<div class="game-side${tag === 'HOME' ? ' is-home' : ''}">
-      ${teamLogoHtml(team, label, 'lg')}
-      <div class="game-side-copy"><div class="game-side-tag">${tag}</div><div class="game-side-abbr">${escapeHtml(team?.abbr || teamInitials(label))}</div><div class="game-side-name">${escapeHtml(team?.name || label)}</div></div>
-    </div>`;
-  return `<div class="game-matchup">${side(game.away, game.awayLabel, 'AWAY')}<span class="game-at" aria-hidden="true">@</span>${side(game.home, game.homeLabel, 'HOME')}</div>`;
-}
-
-function gamePaletteStyle(pick: Pick): string {
-  const game = gameTeams(pick);
-  if (!game || (!game.away && !game.home)) return '';
-  return ` style="--away:${accentColor(game.away)};--home:${accentColor(game.home)}"`;
+  if (!game || (!game.away && !game.home)) return `<h4 class="home-game-title">${escapeHtml(gameName(pick).replace(' @ ', ' at '))}</h4>`;
+  const side = (team: TeamInfo | null, label: string): string => `<span class="game-side">${teamLogoHtml(team, label, 'sm')}${escapeHtml(team?.name || label)}</span>`;
+  return `<h4 class="home-game-title game-matchup">${side(game.away, game.awayLabel)}<span class="game-at">at</span>${side(game.home, game.homeLabel)}</h4>`;
 }
 
 function installImageFallbacks(): void {
@@ -2510,20 +2400,17 @@ function renderGameCard(picks: Pick[]): string {
   const lanes = buildMarketLanes(sortedPicks);
   const stats = statsFor(picks);
   const pending = stats.pending > 0;
+  const staked = picks.some(pick => Number(pick.units) > 0);
   const start = picks.map(pick => pick.start_time).filter(Boolean).sort()[0];
   const scoreInfo = homeScores.get(gameKey(picks[0]));
   const scoreChip = homeScoreChipHtml(scoreInfo, start, gameName(picks[0]));
-  // Final on the scoreboard but not yet graded here: say so instead of OPEN.
+  // Final on the scoreboard but not yet graded here.
   const grading = pending && scoreInfo?.tone === 'final';
-  const itemLabel = activePickMode === 'player' ? 'props' : 'picks';
-  const matchup = gameMatchupHtml(picks[0]);
-  return `<article class="home-game-card status-${statusClass(picks)}${matchup ? ' has-teams' : ''}"${gamePaletteStyle(picks[0])}>
-    <div class="home-game-top">
-      <div class="home-game-kicker"><span class="home-sport-pill">${escapeHtml(picks[0]?.sport)}</span><span class="home-status-pill ${statusClass(picks)}">${pending ? grading ? 'FINAL · GRADING' : 'OPEN' : `${stats.wins}-${stats.losses}${stats.pushes ? `-${stats.pushes}` : ''}`}</span>${laneConsensusPill(lanes)}</div>
-      <div class="home-game-right-stack">${scoreChip}${pending ? '' : `<div class="home-game-pl ${trackedUnitsClass(stats)}">${trackedUnits(stats)}</div>`}</div>
-    </div>
-    <div>${matchup || `<div class="home-game-title">${escapeHtml(gameName(picks[0]))}</div>`}<div class="home-game-meta">${picks.length} ${picks.length === 1 ? itemLabel.replace(/s$/, '') : itemLabel} · ${new Set(picks.map(sourceName)).size} ${new Set(picks.map(sourceName)).size === 1 ? 'source' : 'sources'} · ${escapeHtml(formatStart(start))}</div></div>
-    <div class="home-game-picks home-market-lanes">${lanes.length ? lanes.map(marketLaneHtml).join('') : sortedPicks.map(renderPickRow).join('')}</div>
+  const outcome = pending ? grading ? '<span class="home-game-record">Waiting to be graded</span>' : ''
+    : `<span class="home-game-record ${trackedUnitsClass(stats)}">${stats.wins}\u2013${stats.losses}${stats.pushes ? `\u2013${stats.pushes}` : ''}${stats.priced && staked ? `, ${trackedUnits(stats)}` : ''}</span>`;
+  return `<article class="home-game-card status-${statusClass(picks)}">
+    <header class="home-game-top">${gameMatchupHtml(picks[0])}<div class="home-game-side">${scoreChip}${outcome}</div></header>
+    <div class="home-market-lanes">${lanes.length ? lanes.map(marketLaneHtml).join('') : sortedPicks.map(renderPickRow).join('')}</div>
   </article>`;
 }
 
@@ -2535,53 +2422,32 @@ function quarterKellyLabel(pick: Pick): string {
   if (decision !== 'BET' && decision !== 'LEAN') return '';
   const recommended = Number(pick.recommended_units ?? (pick.quarter_kelly != null ? Number(pick.quarter_kelly) * 100 : NaN));
   if (!Number.isFinite(recommended) || recommended <= 0) return '';
-  return `suggested ${Number(recommended.toFixed(1))}u`;
+  return `${Number(recommended.toFixed(1))}u suggested`;
 }
 
 function renderPickRow(pick: Pick): string {
   const decision = String(pick.decision || '').trim().toUpperCase();
   const isPlayer = activePickMode === 'player';
   const probability = pickProbability(pick);
-  const forecast = isPlayer || probability == null ? '' :
-    `${formatProbabilityValue(probability)} ${pick.market === 'spread' ? 'to cover' : 'forecast'}`;
+  const forecast = probability == null ? '' :
+    `${formatProbabilityValue(probability)} ${pick.market === 'spread' ? 'to cover' : 'to hit'}`;
   const details = pickExpandableDetails(pick);
   const hasResearch = Boolean(details.reason || details.factors.length);
   const expanded = hasResearch && expandedResearchPickKeys.has(pick.id);
   const researchAttrs = hasResearch
     ? ` data-research-pick-card="${escapeHtml(pick.id)}" role="button" tabindex="0" aria-expanded="${expanded}"`
     : '';
-  const pickTextAttrs = isPlayer
-    ? ''
-    : hasResearch
-      ? ' data-home-pick-text'
-      : ' data-home-pick-text role="button" tabindex="0" aria-expanded="false"';
+  const staked = decision !== 'PASS' && Number(pick.units) > 0;
+  const settled = pick.result !== 'pending';
+  const outcome = isUnsupportedPendingPick(pick) ? 'Not graded'
+    : settled ? `${RESULT_WORDS[pick.result] ?? pick.result}${pick.price_verified === true && pick.pl ? ` ${signedUnits(pick.pl)}` : ''}`
+      : staked ? `${pick.units}u bet` : decision === 'LEAN' ? 'Lean' : '';
+  const tone = !settled ? staked ? 'is-staked' : 'neutral' : pick.result === 'win' ? 'positive' : pick.result === 'loss' ? 'negative' : 'neutral';
+  const price = pick.odds != null || pick.line_source === 'reference' ? formatOdds(pick) : '';
   return `<div class="home-feed-row result-${pick.result}${isPlayer ? ' player-row' : ''}${hasResearch ? ' is-expandable' : ''}${expanded ? ' expanded' : ''}"${researchAttrs}>
-    ${isPlayer ? '' : `<span class="home-feed-row-sport">${escapeHtml(pick.sport)}</span>`}
-    <div class="home-feed-row-body">${pickWhoHtml(pick)}<div class="home-feed-row-source">${escapeHtml(sourceName(pick))}</div><div class="home-feed-row-pick"${pickTextAttrs} title="${escapeHtml(pick.pick)}">${escapeHtml(pickSelectionText(pick))}</div><div class="home-feed-row-meta">${escapeHtml([forecast, formatOdds(pick), decision === 'PASS' || !(Number(pick.units) > 0) ? '' : `${pick.units}u`, quarterKellyLabel(pick), formatStart(pick.start_time)].filter(Boolean).join(' · '))}</div>${heldCallHtml(pick)}${researchDetailsHtml(pick, expanded)}</div>
-    <div class="home-feed-row-pl ${pick.pl > 0 ? 'positive' : pick.pl < 0 ? 'negative' : 'neutral'}">${isUnsupportedPendingPick(pick) || (pick.result !== 'pending' && pick.price_verified !== true) ? 'No price' : pick.result === 'pending' ? decision === 'PASS' || !(Number(pick.units) > 0) ? 'No stake' : `${pick.units}u` : signedUnits(pick.pl)}</div>
-    <div class="home-feed-row-control">${pickResultBadge(pick)}</div>
+    <div class="home-feed-row-body">${pickWhoHtml(pick)}<div class="home-feed-row-pick">${escapeHtml(pickSelectionText(pick))}</div><div class="home-feed-row-meta">${escapeHtml([sourceLabel(sourceName(pick)), forecast, quarterKellyLabel(pick)].filter(Boolean).join(', '))}</div>${heldCallHtml(pick)}${researchDetailsHtml(pick, expanded)}</div>
+    <div class="home-feed-row-side"><span class="home-feed-row-price">${escapeHtml(price)}</span>${outcome ? `<span class="home-feed-row-pl ${tone}">${escapeHtml(outcome)}</span>` : ''}</div>
   </div>`;
-}
-
-function bindHomePickTextExpansion(container: HTMLElement): void {
-  container.querySelectorAll<HTMLElement>('[data-home-pick-text]').forEach(pickText => {
-    const toggle = (): void => {
-      const row = pickText.closest<HTMLElement>('.home-feed-row');
-      if (!row) return;
-      const expanded = row.classList.toggle('pick-text-expanded');
-      pickText.setAttribute('aria-expanded', String(expanded));
-    };
-    pickText.addEventListener('click', event => {
-      event.stopPropagation();
-      toggle();
-    });
-    pickText.addEventListener('keydown', event => {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      event.stopPropagation();
-      toggle();
-    });
-  });
 }
 
 function bindResearchDetailCards(container: HTMLElement): void {
@@ -2595,7 +2461,7 @@ function bindResearchDetailCards(container: HTMLElement): void {
       card.classList.toggle('expanded', expanded);
       card.setAttribute('aria-expanded', String(expanded));
       const label = card.querySelector<HTMLElement>('[data-player-expand-label]');
-      if (label) label.textContent = expanded ? 'Hide research details' : 'Show research details';
+      if (label) label.textContent = expanded ? 'Hide details' : 'Details';
     };
     card.addEventListener('click', event => {
       if ((event.target as HTMLElement).closest('a, button, input, select, textarea, label')) return;
@@ -2610,25 +2476,23 @@ function bindResearchDetailCards(container: HTMLElement): void {
 }
 
 function bindPickCards(container: HTMLElement): void {
-  bindHomePickTextExpansion(container);
   bindResearchDetailCards(container);
 }
 
 function updateOverallStats(): void {
   const stats = statsFor(rankingScopedPicks(rankingViewPicks(getAllPicks())));
-  const values: Record<string, string | number> = {
-    'stat-picks': stats.total,
-    'stat-wins': stats.wins,
-    'stat-losses': stats.losses,
-    'stat-pushes': stats.pushes,
-    'stat-pending': stats.pending,
-    'stat-acc': stats.winRate == null ? '—' : `${(stats.winRate * 100).toFixed(1)}%`,
-    'stat-units': trackedUnits(stats),
-    'stat-roi': stats.roi == null ? '—' : `${(stats.roi * 100).toFixed(1)}%`,
+  const values: Record<string, string> = {
+    'stat-wins': stats.wins.toLocaleString('en-US'),
+    'stat-losses': stats.losses.toLocaleString('en-US'),
+    'stat-pushes': stats.pushes.toLocaleString('en-US'),
+    'stat-pending': stats.pending.toLocaleString('en-US'),
+    'stat-acc': stats.winRate == null ? '\u2013' : `${(stats.winRate * 100).toFixed(1)}%`,
+    'stat-units': stats.priced ? trackedUnits(stats) : 'No prices',
+    'stat-roi': stats.roi == null ? '\u2013' : `${(stats.roi * 100).toFixed(1)}%`,
   };
   Object.entries(values).forEach(([id, value]) => {
     const element = document.getElementById(id);
-    if (element) element.textContent = String(value);
+    if (element) element.textContent = value;
   });
 }
 
@@ -2642,6 +2506,8 @@ function rankingFilterButton(
   const title = count == null ? '' : ` title="${count} ranked pick${count === 1 ? '' : 's'}"`;
   return `<button type="button" class="rank-filter-btn ${active ? 'active' : ''}" data-rank-${kind}="${escapeHtml(value)}" aria-pressed="${active}"${title}><span class="rank-filter-label">${escapeHtml(label)}</span>${count == null ? '' : `<span class="rank-filter-count">${count}</span>`}</button>`;
 }
+
+let rankMoreOpen = false;
 
 function renderRankingFilters(comparablePicks: Pick[], scopedPicks: Pick[]): void {
   const container = document.getElementById('rank-filter-groups');
@@ -2667,46 +2533,40 @@ function renderRankingFilters(comparablePicks: Pick[], scopedPicks: Pick[]): voi
   ));
   const decisionCounts = rankingDecisionCounts(decisionPool);
 
-  const sub = document.getElementById('rank-filter-sub');
-  if (sub) {
-    sub.textContent = `Pick a sport, then one or more ${rankingSourceNoun(true)}. Overall Stats and the boards below all follow sport, source, and BET / LEAN / PASS.`;
-  }
-
+  const sourceWord = isPlayer ? 'model' : 'source';
   container.innerHTML = `<div class="rank-filter-row">
-      <div class="rank-filter-row-label">Record</div>
-      <div class="rank-filter-pills">
-        <button type="button" class="rank-filter-btn ${rankingCallsView ? 'active' : ''}" data-rank-view="calls" aria-pressed="${rankingCallsView}" title="Every pick a source said to bet, counted as 1 unit each"><span class="rank-filter-label">Every pick</span></button>
-        <button type="button" class="rank-filter-btn ${rankingCallsView ? '' : 'active'}" data-rank-view="posted" aria-pressed="${!rankingCallsView}" title="Only what PickLedger actually put money on"><span class="rank-filter-label">Our bets</span></button>
+      <div class="rank-filter-pills" role="group" aria-label="Which picks count">
+        <button type="button" class="rank-filter-btn ${rankingCallsView ? 'active' : ''}" data-rank-view="calls" aria-pressed="${rankingCallsView}"><span class="rank-filter-label">Every pick a ${sourceWord} made</span></button>
+        <button type="button" class="rank-filter-btn ${rankingCallsView ? '' : 'active'}" data-rank-view="posted" aria-pressed="${!rankingCallsView}"><span class="rank-filter-label">Only our bets</span></button>
       </div>
     </div>
     <div class="rank-filter-row">
-      <div class="rank-filter-row-label">Decision</div>
-      <div class="rank-filter-pills">
-        ${RANKING_DECISION_FILTERS.map(filter => rankingFilterButton(
-          'decision',
-          filter,
-          filter === 'STAKED' ? 'BET+LEAN' : filter,
-          decisionCounts[filter],
-          rankingDecisionFilter === filter,
-        )).join('')}
-      </div>
-    </div>
-    <div class="rank-filter-row">
-      <div class="rank-filter-row-label">Sport</div>
-      <div class="rank-filter-pills">
-        ${rankingFilterButton('sport', 'ALL', 'All Sports', null, rankingSportFilters.size === 0)}
+      <div class="rank-filter-pills" role="group" aria-label="Sport">
+        ${rankingFilterButton('sport', 'ALL', 'All sports', null, rankingSportFilters.size === 0)}
         ${sportNames.map(sport => rankingFilterButton('sport', sport, filterLabel(sport), sports.get(sport) ?? 0, rankingSportFilters.has(sport))).join('')}
       </div>
     </div>
-    <div class="rank-filter-row">
-      <div class="rank-filter-row-label">${isPlayer ? 'Model' : 'Source'}</div>
-      <div class="rank-filter-pills">
-        ${rankingFilterButton('source', 'ALL', isPlayer ? 'All Models' : 'All Sources', null, rankingSourceFilters.size === 0)}
-        ${sourceNames.length
-          ? sourceNames.map(source => rankingFilterButton('source', source, source, sources.get(source) ?? 0, rankingSourceFilters.has(source))).join('')
-          : `<span class="rank-filter-empty">No ${rankingSourceNoun(true)} in this scope yet</span>`}
-      </div>
-    </div>`;
+    <details class="rank-more"${rankMoreOpen ? ' open' : ''}>
+      <summary>More filters</summary>
+      <div class="rank-filter-row"><div class="rank-filter-row-label">Kind of call</div>
+        <div class="rank-filter-pills" role="group" aria-label="Kind of call">${RANKING_DECISION_FILTERS.map(filter => rankingFilterButton(
+          'decision',
+          filter,
+          filter === 'STAKED' ? 'Bets and leans' : callWord(filter),
+          decisionCounts[filter],
+          rankingDecisionFilter === filter,
+        )).join('')}</div></div>
+      <div class="rank-filter-row"><div class="rank-filter-row-label">${isPlayer ? 'Model' : 'Source'}</div>
+        <div class="rank-filter-pills" role="group" aria-label="${isPlayer ? 'Model' : 'Source'}">
+          ${rankingFilterButton('source', 'ALL', `All ${sourceWord}s`, null, rankingSourceFilters.size === 0)}
+          ${sourceNames.length
+            ? sourceNames.map(source => rankingFilterButton('source', source, sourceLabel(source), sources.get(source) ?? 0, rankingSourceFilters.has(source))).join('')
+            : `<span class="rank-filter-empty">None yet</span>`}
+        </div></div>
+    </details>`;
+  container.querySelector<HTMLDetailsElement>('.rank-more')?.addEventListener('toggle', event => {
+    rankMoreOpen = (event.currentTarget as HTMLDetailsElement).open;
+  });
 
   container.querySelectorAll<HTMLButtonElement>('[data-rank-sport]').forEach(button => {
     button.addEventListener('click', () => {
@@ -2734,18 +2594,9 @@ function renderRankingFilters(comparablePicks: Pick[], scopedPicks: Pick[]): voi
   const scopedPool = rankingPoolPicks(scopedPicks);
   const scopedSources = new Set<string>();
   scopedPool.forEach(pick => rankingBucketNames(pick).forEach(name => scopedSources.add(name)));
-  const decisionLabel = rankingCallsView
-    ? `Every ${rankingDecisionFilter === 'STAKED' ? 'bet or lean' : rankingDecisionFilter.toLowerCase()} a source called, 1 unit each`
-    : rankingDecisionFilter === 'STAKED' ? 'What we posted' : rankingDecisionFilter;
-  const tags = [
-    decisionLabel,
-    ...[...rankingSportFilters].sort().map(filterLabel),
-    ...[...rankingSourceFilters].sort(),
-  ];
-  const scopeText = tags.join(' · ');
-  summary.innerHTML = `<span class="rank-scope-eyebrow">Showing</span>
-    <span class="rank-scope-value">${escapeHtml(scopeText)}</span>
-    <span class="rank-scope-meta">${scopedPool.length} ranked pick${scopedPool.length === 1 ? '' : 's'} · ${scopedSources.size} ${rankingSourceNoun(scopedSources.size !== 1)}</span>`;
+  const chosen = [...[...rankingSportFilters].sort().map(filterLabel), ...[...rankingSourceFilters].sort()];
+  const calls = rankingDecisionFilter === 'STAKED' ? 'bet or lean' : callWord(rankingDecisionFilter).toLowerCase();
+  summary.textContent = `${countOf(scopedPool.length, 'picks')} from ${countOf(scopedSources.size, `${sourceWord}s`)}${chosen.length ? `: ${listWords(chosen)}` : ''}. ${rankingCallsView ? `Every ${calls}, counted as one unit each.` : 'Only picks we put money on.'} Units and return only count picks that had a real sportsbook price.`;
 }
 
 function renderRankings(): void {
@@ -2757,19 +2608,6 @@ function renderRankings(): void {
   renderRankingFilters(comparablePicks, scopedPicks);
   const rankingPicks = scopedPicks.filter(isSettledPick);
   const rankingTitle = document.getElementById('source-rankings-title');
-  const rankingSubtitle = document.getElementById('source-rankings-subtitle');
-  const dowSubtitle = document.getElementById('dow-subtitle');
-  if (rankingTitle) rankingTitle.textContent = activePickMode === 'player' ? 'Model Rankings' : 'Source Rankings';
-  if (rankingSubtitle) {
-    rankingSubtitle.textContent = activePickMode === 'player'
-      ? 'See how each active player-prop model performed on the latest decided slate.'
-      : 'See how every source has performed across the picks and results collected here. Select a source for today, yesterday, last 7 days, and all-time records.';
-  }
-  if (dowSubtitle) {
-    dowSubtitle.textContent = activePickMode === 'player'
-      ? 'Player-prop model win rates by weekday. A cell stays gray under 30 priced results. Green needs those 30, a positive priced ROI, and a 55%+ win rate.'
-      : 'Source win rates by weekday. A cell stays gray under 30 priced results. Green needs those 30, a positive priced ROI, and a 55%+ win rate.';
-  }
   const bySource = new Map<string, Pick[]>();
   // Every source in scope gets a card, decided or not; stats below stay
   // settled-only so an open slate can never move a record.
@@ -2794,42 +2632,30 @@ function renderRankings(): void {
     });
   const leaderboard = document.getElementById('leaderboard');
   if (leaderboard) {
-    leaderboard.innerHTML = ranked.length ? ranked.map((item, index) => {
+    leaderboard.innerHTML = ranked.length ? `<div class="source-card source-head" aria-hidden="true"><span>${activePickMode === 'player' ? 'Model' : 'Source'}</span><span>Record</span><span>Won</span><span>Units</span><span>Return</span></div>${ranked.map(item => {
       const expanded = expandedSourceKeys.has(item.source);
       const records = sourceRecordLines(picksForRankingBucket(scopedPicks, item.source), centralDateKey());
-      // A card with nothing decided reads as broken unless it says why, so
-      // name the state instead of showing a bare 0-0 line.
+      const { stats } = item;
       const openPicks = item.picks.filter(isOpenPick).length;
-      const decidedLabel = item.stats.total
-        ? 'DECIDED PICKS'
-        : `AWAITING FIRST RESULT${openPicks ? ` · ${openPicks} OPEN` : ''}`;
-      const crowned = item.stats.priced >= 30 && index < 3;
-      return `<article class="source-card ${crowned ? `rank-${index + 1}` : ''} ${expanded ? 'expanded' : ''}" data-source-card="${escapeHtml(item.source)}" role="button" tabindex="0" aria-expanded="${expanded}">
-        <div class="card-rank">${index + 1}</div><div class="card-name">${escapeHtml(item.source)}</div>
-        <div class="score-bar-wrap"><div class="score-label"><span>ACCURACY</span><span class="score-val">${item.stats.winRate == null ? '—' : `${(item.stats.winRate * 100).toFixed(1)}%`} (${item.stats.wins}-${item.stats.losses})</span></div><div class="bar-bg"><div class="bar-fill bar-acc" style="width:${(item.stats.winRate || 0) * 100}%"></div></div></div>
-        <div class="score-bar-wrap"><div class="score-label"><span>ROI</span><span class="score-val">${item.stats.priced ? `${item.stats.roi == null ? '—' : `${(item.stats.roi * 100).toFixed(1)}%`} (${signedUnits(item.stats.net)})` : '— (no priced picks)'}</span></div><div class="bar-bg"><div class="bar-fill bar-roi" style="width:${Math.max(0, Math.min(100, 50 + (item.stats.roi || 0) * 100))}%"></div></div></div>
-        <div class="algo-score"><div class="algo-score-val">${item.stats.total}</div><div class="algo-score-info">${decidedLabel}<br>${escapeHtml(rankingBucketScopeLabel(item.source))}</div></div>
-        <div class="source-expand-control"><span data-source-expand-label>${expanded ? 'Hide period records' : 'View period records'}</span><span class="source-expand-icon" aria-hidden="true">&#9662;</span></div>
-        <div class="source-deep-dive">
-          <div class="trend-deep-title">PERIOD RECORDS</div>
-          <div class="source-record-list">${records.map(record => `<div class="source-record-item"><div class="source-record-label">${record.label}</div><div class="source-record-value">${record.text}</div></div>`).join('')}</div>
-        </div>
+      const tone = trackedUnitsClass(stats);
+      return `<article class="source-card ${expanded ? 'expanded' : ''}" data-source-card="${escapeHtml(item.source)}" role="button" tabindex="0" aria-expanded="${expanded}">
+        <h3 class="card-name">${escapeHtml(sourceLabel(item.source))}</h3>
+        ${stats.total ? `<span>${stats.wins.toLocaleString('en-US')}\u2013${stats.losses.toLocaleString('en-US')}</span><span>${stats.winRate == null ? '' : `${(stats.winRate * 100).toFixed(1)}%`}</span><span class="${tone}">${stats.priced ? signedUnits(stats.net) : ''}</span><span class="${tone}">${stats.roi == null ? '' : `${(stats.roi * 100).toFixed(1)}%`}</span>` : `<span class="source-waiting">${openPicks ? `${openPicks} open, none finished` : 'None finished'}</span>`}
+        <div class="source-deep-dive"><dl class="record-list">${records.map(record => `<div><dt>${record.label}</dt><dd>${escapeHtml(record.text)}</dd></div>`).join('')}</dl><p>${escapeHtml(rankingBucketScopeLabel(item.source))}.${stats.total && stats.priced < 30 ? ' Fewer than 30 priced picks, so this can still swing a lot.' : ''}${stats.total && !stats.priced ? ' None had a real sportsbook price, so there are no units.' : ''}</p></div>
       </article>`;
-    }).join('') : `<div class="empty-state">${scoped ? 'No ranked picks match this filter yet. Try PASS above to see forecasts that did not qualify for a stake.' : 'Source records will appear here as games finish and scores come in.'}</div>`;
+    }).join('')}` : `<p class="research-empty">${scoped ? 'Nothing matches these filters.' : 'Records appear here once games finish.'}</p>`;
     bindSourceCards(leaderboard);
   }
 
   const bySport = groupPicksBy(rankingPicks, pick => pick.sport);
   const sportBoard = document.getElementById('sport-board');
-  if (sportBoard) sportBoard.innerHTML = bySport.size ? [...bySport.entries()]
+  if (sportBoard) sportBoard.innerHTML = bySport.size ? `<table class="plain-table"><thead><tr><th scope="col">Sport</th><th scope="col">Record</th><th scope="col">Won</th><th scope="col">Units</th><th scope="col">Return</th></tr></thead><tbody>${[...bySport.entries()]
     .sort((left, right) => right[1].length - left[1].length || left[0].localeCompare(right[0]))
     .map(([sport, picks]) => {
       const stats = statsFor(picks);
-      const profitLine = stats.priced
-        ? `ROI ${stats.roi == null ? '—' : `${(stats.roi * 100).toFixed(1)}%`} • ${stats.priced} priced pick${stats.priced === 1 ? '' : 's'}`
-        : 'No profit shown yet: none of these had a real sportsbook price';
-      return `<div class="sport-card"><div class="sport-name">${escapeHtml(sport)}</div><div class="sport-meta">${stats.wins}-${stats.losses}${stats.pushes ? `-${stats.pushes}` : ''} record<br>${stats.total} decided picks</div><div class="sport-units ${trackedUnitsClass(stats)}">${trackedUnits(stats)}</div><div class="sport-meta">${profitLine}</div></div>`;
-    }).join('') : `<div class="empty-state" style="grid-column:1/-1">${scoped ? 'No decided picks match this filter yet' : 'No decided picks yet'}</div>`;
+      const tone = trackedUnitsClass(stats);
+      return `<tr><th scope="row">${escapeHtml(sportName(sport))}</th><td>${stats.wins.toLocaleString('en-US')}\u2013${stats.losses.toLocaleString('en-US')}${stats.pushes ? `\u2013${stats.pushes}` : ''}</td><td>${stats.winRate == null ? '' : `${(stats.winRate * 100).toFixed(1)}%`}</td><td class="${tone}">${stats.priced ? trackedUnits(stats) : ''}</td><td class="${tone}">${stats.roi == null ? '' : `${(stats.roi * 100).toFixed(1)}%`}</td></tr>`;
+    }).join('')}</tbody></table>` : `<p class="research-empty">${scoped ? 'Nothing matches these filters.' : 'Records appear here once games finish.'}</p>`;
 
   renderDayOfWeekTable(scopedPicks);
 }
@@ -2844,8 +2670,6 @@ function bindSourceCards(leaderboard: HTMLElement): void {
       else expandedSourceKeys.delete(source);
       card.classList.toggle('expanded', expanded);
       card.setAttribute('aria-expanded', String(expanded));
-      const label = card.querySelector<HTMLElement>('[data-source-expand-label]');
-      if (label) label.textContent = expanded ? 'Hide period records' : 'View period records';
     };
     card.addEventListener('click', toggle);
     card.addEventListener('keydown', event => {
@@ -2876,13 +2700,13 @@ function renderDayOfWeekTable(comparablePicks: Pick[]): void {
   const sources = [...bySource.keys()].sort((a, b) => a.localeCompare(b));
   if (!sources.length) {
     const scoped = rankingSportFilters.size > 0 || rankingSourceFilters.size > 0 || rankingDecisionFilter !== 'STAKED';
-    container.innerHTML = `<div class="empty-state">${scoped ? 'No decided picks match this filter yet' : 'No decided picks yet'}</div>`;
+    container.innerHTML = `<p class="research-empty">${scoped ? 'Nothing matches these filters.' : 'Records appear here once games finish.'}</p>`;
     return;
   }
 
   container.innerHTML = `<table class="dow-table">
     <thead><tr><th>${activePickMode === 'player' ? 'Model' : 'Source'}</th>${dayLabels.map(day => `<th>${day}</th>`).join('')}</tr></thead>
-    <tbody>${sources.map(source => `<tr><td class="dow-model-name">${escapeHtml(source)}</td>${dayOrder.map(day => {
+    <tbody>${sources.map(source => `<tr><td class="dow-model-name">${escapeHtml(sourceLabel(source))}</td>${dayOrder.map(day => {
       const stats = statsFor(bySource.get(source)?.[day] || []);
       const decided = stats.wins + stats.losses;
       const rate = stats.winRate == null ? null : stats.winRate * 100;
@@ -2893,8 +2717,8 @@ function renderDayOfWeekTable(comparablePicks: Pick[]): void {
           : stats.roi != null && stats.roi > 0
             ? 'dow-cell-yellow'
             : 'dow-cell-red';
-      const text = rate == null ? '—' : `${rate.toFixed(0)}% (${stats.wins}-${stats.losses})`;
-      return `<td class="${tone}" title="${stats.priced} priced, ${decided} decided">${text}</td>`;
+      const text = rate == null ? '' : `${rate.toFixed(0)}%<span>${stats.wins}\u2013${stats.losses}</span>`;
+      return `<td class="${tone}" title="${stats.priced} of ${decided} had a price">${text}</td>`;
     }).join('')}</tr>`).join('')}</tbody>
   </table>`;
 }
@@ -2908,11 +2732,9 @@ function renderSearch(): void {
   const query = input.value.trim().toLowerCase();
   const pending = getAllPicks().filter(pick => isOpenPick(pick) && pickDateKey(pick) === selectedDate);
   const itemLabel = activePickMode === 'player' ? 'props' : 'picks';
-  const subjects = activePickMode === 'player' ? 'player, prop, matchup, or source' : 'team, matchup, or source';
-  const scope = `${dateLabel(selectedDate, true)} open ${itemLabel} (Central time)`;
   if (!query) {
-    meta.textContent = `${pending.length} ${scope.toLowerCase()}`;
-    results.innerHTML = `<div class="empty-state">Search for a ${subjects} in the selected date’s open ${itemLabel}</div>`;
+    meta.textContent = `${countOf(pending.length, `open ${itemLabel}`)} for ${dateLabel(selectedDate, true)}.`;
+    results.innerHTML = '';
     return;
   }
   const picks = pending.filter(pick => [
@@ -2928,17 +2750,18 @@ function renderSearch(): void {
     gameName(pick),
   ].some(value => detailValues(value).some(detail => detail.toLowerCase().includes(query))))
     .sort(comparePickActionableStart);
-  meta.textContent = `${picks.length} open ${picks.length === 1 ? itemLabel.slice(0, -1) : itemLabel} for "${input.value.trim()}" | ${scope}`;
-  results.innerHTML = picks.length ? picks.map(pick => {
-    const details = pickExpandableDetails(pick);
-    const hasResearch = Boolean(details.reason || details.factors.length);
-    const expanded = hasResearch && expandedResearchPickKeys.has(pick.id);
-    return `<article class="search-card ${hasResearch ? 'is-expandable' : ''} ${expanded ? 'expanded' : ''}" ${hasResearch ? `data-research-pick-card="${escapeHtml(pick.id)}" role="button" tabindex="0" aria-expanded="${expanded}"` : ''}>
-      <div class="search-card-top">${pickResultBadge(pick)}<span class="badge badge-source">${escapeHtml(sourceName(pick))}</span><div class="search-card-pick">${escapeHtml(pick.pick)}</div><div class="search-card-odds">${escapeHtml(formatOdds(pick))}</div></div>
-      <div class="search-card-row"><div class="search-card-field"><span class="search-card-field-label">GAME</span><span class="search-card-field-val">${escapeHtml(gameName(pick))}</span></div><div class="search-card-field"><span class="search-card-field-label">DATE</span><span class="search-card-field-val">${escapeHtml(pick.date)}</span></div><div class="search-card-field"><span class="search-card-field-label">P/L</span><span class="search-card-field-val">${signedUnits(pick.pl)}</span></div></div>
-      ${researchDetailsHtml(pick, expanded)}
+  meta.textContent = picks.length ? `${countOf(picks.length, `open ${itemLabel}`)} for ${dateLabel(selectedDate, true)}.` : '';
+  results.innerHTML = picks.length
+    ? `<div class="daily-bet-grid">${picks.map(pick => {
+      const details = pickExpandableDetails(pick);
+      const hasResearch = Boolean(details.reason || details.factors.length);
+      const expanded = hasResearch && expandedResearchPickKeys.has(pick.id);
+      return `<article class="home-feed-row search-card ${hasResearch ? 'is-expandable' : ''} ${expanded ? 'expanded' : ''}" ${hasResearch ? `data-research-pick-card="${escapeHtml(pick.id)}" role="button" tabindex="0" aria-expanded="${expanded}"` : ''}>
+      <div class="home-feed-row-body"><h3 class="home-feed-row-pick">${escapeHtml(pickSelectionText(pick))}</h3><div class="home-feed-row-meta">${escapeHtml(`${sportName(pick.sport)}, ${gameAndTime(gameName(pick), pick.start_time)}`)}</div><div class="home-feed-row-meta">${escapeHtml(sourceLabel(sourceName(pick)))}</div>${researchDetailsHtml(pick, expanded)}</div>
+      <div class="home-feed-row-side"><span class="home-feed-row-price">${escapeHtml(pick.odds == null ? '' : formatOdds(pick))}</span><span class="home-feed-row-pl neutral">${escapeHtml(callWord(dailyDecision(pick)))}</span></div>
     </article>`;
-  }).join('') : `<div class="empty-state">No open ${itemLabel} match that search for the selected date</div>`;
+    }).join('')}</div>`
+    : emptyNote(`No open ${itemLabel} for “${input.value.trim()}”`, `This only searches ${dateLabel(selectedDate, true)}. Change the day on Home to look at another one.`);
   bindPickCards(results);
 }
 
@@ -3045,12 +2868,6 @@ function dailyDecision(pick: Pick): string {
   return String(pick.decision || 'WATCH').trim().toUpperCase();
 }
 
-function stakingPolicyNote(pick: Pick): string {
-  const policy = String(pick.staking_policy || '').trim();
-  if (policy === 'awaiting_approved_holdout') return 'awaiting holdout';
-  return '';
-}
-
 function isPostedDecision(pick: Pick): boolean {
   const decision = dailyDecision(pick);
   return decision === 'BET' || decision === 'LEAN' || decision === 'PASS';
@@ -3059,18 +2876,13 @@ function isPostedDecision(pick: Pick): boolean {
 // Every Best Bets card carries its graded result so the record can be
 // checked card by card.
 function pickResultLabel(pick: Pick): string {
-  if (pick.result === 'win') return 'WIN';
-  if (pick.result === 'loss') return 'LOSS';
-  if (pick.result === 'push') return 'PUSH';
-  return isUnsupportedPendingPick(pick) ? 'UNGRADED' : 'OPEN';
+  if (pick.result !== 'pending') return RESULT_WORDS[pick.result] ?? pick.result;
+  return isUnsupportedPendingPick(pick) ? 'Not graded' : 'Open';
 }
 
 function pickResultChip(pick: Pick): string {
-  return `<span class="daily-bet-result result-${escapeHtml(pick.result)}">${pickResultLabel(pick)}</span>`;
-}
-
-function settledResultText(pick: Pick): string {
-  return pick.result === 'pending' ? '' : pickResultLabel(pick);
+  if (pick.result === 'pending') return '';
+  return `<span class="home-feed-row-pl ${pick.result === 'win' ? 'positive' : pick.result === 'loss' ? 'negative' : 'neutral'}">${escapeHtml(pickResultLabel(pick))}</span>`;
 }
 
 function isPublishedDailyPick(pick: Pick): boolean {
@@ -3315,95 +3127,77 @@ function dailyPickGroups(
 
 function dailyPickGroupCard(group: DailyPickGroup): string {
   const pick = group.primary;
-  const probability = pickProbability(pick);
-  const edge = pickEdgePercent(pick);
-  const decision = dailyDecision(pick);
-  const pricey = group.picks.some(item => item.odds != null && item.odds <= -300);
-  const metric = probability != null
-    ? `${(probability * 100).toFixed(1)}%`
-    : edge != null ? `${edge >= 0 ? '+' : ''}${edge.toFixed(1)}%` : formatOdds(pick) || 'TRACK';
-  const metricLabel = probability != null ? 'MODEL CHANCE' : edge != null ? 'EDGE OVER BOOK' : 'BOOK PRICE';
-  const sources = [...new Set(group.picks.map(sourceName))];
+  const heavy = group.picks.some(item => item.odds != null && item.odds <= -300);
   const details = pickExpandableDetails(pick);
   const hasResearch = Boolean(details.reason || details.factors.length);
   const expanded = hasResearch && expandedResearchPickKeys.has(pick.id);
-  return `<article class="daily-bet-card decision-${decision.toLowerCase()} ${pricey ? 'is-pricey' : ''} ${hasResearch ? 'is-expandable' : ''} ${expanded ? 'expanded' : ''}" ${hasResearch ? `data-research-pick-card="${escapeHtml(pick.id)}" role="button" tabindex="0" aria-expanded="${expanded}"` : ''}>
-    <div class="daily-bet-top"><div><div class="daily-bet-source">${sources.length} ${sources.length === 1 ? 'SOURCE' : 'SOURCES'} | ${escapeHtml(pick.sport)} ${pickResultChip(pick)}</div><div class="daily-bet-pick">${escapeHtml(pick.pick)}</div></div><div class="daily-bet-score"><strong>${escapeHtml(metric)}</strong><span>${metricLabel}</span></div></div>
-    <div class="daily-bet-game">${escapeHtml(gameName(pick))} | ${escapeHtml(formatStart(pick.start_time))}</div>
-    <div class="daily-bet-tags">${group.tags.map(tag => `<span class="${tag === 'PRICEY FAVORITE' ? 'pricey' : 'daily-qualifier-tag'}">${escapeHtml(tag)}</span>`).join('')}${pricey && !group.tags.includes('PRICEY FAVORITE') ? '<span class="pricey">PRICEY FAVORITE</span>' : ''}</div>
-    <div class="daily-pick-source-list">${group.picks.map(sourcePick => {
-      const sourceProbability = pickProbability(sourcePick);
-      const sourceEdge = pickEdgePercent(sourcePick);
-      const sourceMeta = [
-        dailyDecision(sourcePick),
-        formatOdds(sourcePick),
-        sourceProbability == null ? '' : `${(sourceProbability * 100).toFixed(1)}%`,
-        sourceEdge == null ? '' : `${sourceEdge >= 0 ? '+' : ''}${sourceEdge.toFixed(1)}% edge`,
-        stakingPolicyNote(sourcePick),
-        settledResultText(sourcePick),
-      ].filter(Boolean).join(' | ');
-      return `<div class="daily-pick-source-row"><strong>${escapeHtml(sourceName(sourcePick))}</strong><span>${escapeHtml(sourceMeta)}</span></div>`;
-    }).join('')}</div>
-    ${researchDetailsHtml(pick, expanded)}
+  const decision = dailyDecision(pick);
+  const lines = group.picks.map(item => {
+    const probability = pickProbability(item);
+    const edge = pickEdgePercent(item);
+    return [
+      sourceLabel(sourceName(item)),
+      probability == null ? '' : `${(probability * 100).toFixed(1)}% to ${item.market === 'spread' ? 'cover' : 'hit'}`,
+      edge == null ? '' : `${Math.abs(edge).toFixed(1)}% ${edge >= 0 ? 'over' : 'under'} the price`,
+      group.picks.length > 1 ? formatOdds(item) : '',
+    ].filter(Boolean).join(', ');
+  });
+  return `<article class="home-feed-row daily-bet-card decision-${decision.toLowerCase()} ${hasResearch ? 'is-expandable' : ''} ${expanded ? 'expanded' : ''}" ${hasResearch ? `data-research-pick-card="${escapeHtml(pick.id)}" role="button" tabindex="0" aria-expanded="${expanded}"` : ''}>
+    <div class="home-feed-row-body"><h3 class="home-feed-row-pick">${escapeHtml(pickSelectionText(pick))}</h3>
+      <div class="home-feed-row-meta">${escapeHtml(`${sportName(pick.sport)}, ${gameAndTime(gameName(pick), pick.start_time)}`)}</div>
+      ${lines.map(line => `<div class="home-feed-row-meta">${escapeHtml(line)}</div>`).join('')}
+      ${heavy ? '<div class="home-feed-row-meta">Heavy favorite: a loss costs more than three wins make back.</div>' : ''}
+      ${researchDetailsHtml(pick, expanded)}</div>
+    <div class="home-feed-row-side"><span class="home-feed-row-price">${escapeHtml(pick.odds == null ? '' : formatOdds(pick))}</span>${pickResultChip(pick) || `<span class="home-feed-row-pl neutral">${escapeHtml(callWord(decision))}</span>`}</div>
   </article>`;
 }
 
-function dailySection(title: string, subtitle: string, body: string, meta = ''): string {
-  return `<section class="daily-zone"><div class="daily-section-head"><div><div class="daily-section-title">${escapeHtml(title)}</div><div class="daily-section-sub">${escapeHtml(subtitle)}</div></div>${meta ? `<div class="daily-section-meta">${escapeHtml(meta)}</div>` : ''}</div>${body}</section>`;
+function emptyNote(title: string, note = ''): string {
+  return `<div class="pick-feed-empty"><h2>${escapeHtml(title)}</h2>${note ? `<p>${escapeHtml(note)}</p>` : ''}</div>`;
 }
 
 function dailyPickGrid(
   groups: DailyPickGroup[],
-  emptyTitle = 'Nothing qualifies yet',
-  emptySub = 'This view fills in when today’s picks meet its rules.',
+  emptyTitle = 'Nothing here today',
+  emptySub = '',
 ): string {
-  if (!groups.length) {
-    return `<div class="daily-empty"><div class="daily-empty-title">${escapeHtml(emptyTitle)}</div><div class="daily-empty-sub">${escapeHtml(emptySub)}</div></div>`;
-  }
+  if (!groups.length) return emptyNote(emptyTitle, emptySub);
   return `<div class="daily-bet-grid">${groups.map(dailyPickGroupCard).join('')}</div>`;
 }
 
-function dailyHotModelCard(form: DailySourceForm): string {
-  const recentDecided = form.recentStats.wins + form.recentStats.losses;
-  const lastDecided = form.lastStats.wins + form.lastStats.losses;
-  const todays = form.todayCalls.slice(0, 3);
-  return `<article class="daily-model-card">
-    <div class="daily-model-head"><div><div class="daily-model-kicker">HOT SOURCE</div><div class="daily-model-name">${escapeHtml(form.source)}</div></div><div class="daily-model-rate">${form.recentStats.winRate == null ? '—' : `${(form.recentStats.winRate * 100).toFixed(0)}%`}</div></div>
-    <div class="daily-model-records"><span>Last ${form.recentDates.length} slates: ${form.recentStats.wins}-${form.recentStats.losses}${form.recentStats.pushes ? `-${form.recentStats.pushes}` : ''}</span><span>Last slate: ${lastDecided ? `${form.lastStats.wins}-${form.lastStats.losses}${form.lastStats.pushes ? `-${form.lastStats.pushes}` : ''}` : 'No decisions'}</span></div>
-    <div class="daily-model-picks">${todays.length ? todays.map(pick => `<div><strong>${escapeHtml(pick.pick)}</strong><span>${escapeHtml([dailyDecision(pick), formatOdds(pick), pickProbability(pick) == null ? '' : `${(pickProbability(pick)! * 100).toFixed(1)}%`, settledResultText(pick)].filter(Boolean).join(' | '))}</span></div>`).join('') : '<div><strong>No open call right now</strong><span>Recent form is hot, but every call for this slate is finished or the model is sitting out.</span></div>'}</div>
-    <div class="daily-model-foot">${recentDecided} recent decisions${form.recentStats.priced ? ` | ${signedUnits(form.recentStats.net)}` : ''}</div>
+/** A source, its record, and up to three of its picks for the day. */
+function sourceFormCard(name: string, record: string, calls: Pick[], note = ''): string {
+  // Totals and innings mean nothing without the game they belong to.
+  return `<article class="source-form">
+    <header><h3>${escapeHtml(sourceLabel(name))}</h3><p>${escapeHtml(record)}</p></header>
+    ${calls.length ? `<ul>${calls.map(pick => `<li><span>${escapeHtml(pickSelectionText(pick))}<small>${escapeHtml(gameAndTime(gameName(pick), pick.start_time))}</small></span><span class="home-feed-row-price">${escapeHtml(pick.odds == null ? '' : formatOdds(pick))}</span>${pickResultChip(pick)}</li>`).join('')}</ul>` : '<p class="source-form-none">No pick today, or its games have finished.</p>'}
+    ${note ? `<p class="source-form-none">${escapeHtml(note)}</p>` : ''}
   </article>`;
+}
+
+function recordWords(stats: { wins: number; losses: number; pushes: number; winRate: number | null }): string {
+  return `${stats.wins}\u2013${stats.losses}${stats.pushes ? `\u2013${stats.pushes}` : ''}${stats.winRate == null ? '' : ` (${(stats.winRate * 100).toFixed(0)}%)`}`;
+}
+
+function dailyHotModelCard(form: DailySourceForm): string {
+  const record = `${recordWords(form.recentStats)} over its last ${countOf(form.recentDates.length, 'days')} of games${form.recentStats.priced && form.recentStats.net ? `, ${signedUnits(form.recentStats.net)}` : ''}`;
+  return sourceFormCard(form.source, record, form.todayCalls.slice(0, 3));
 }
 
 function weekdayRecordText(form: WeekdaySourceForm): string {
-  return `${form.stats.wins}-${form.stats.losses}${form.stats.pushes ? `-${form.stats.pushes}` : ''}`;
+  return `${form.stats.wins}\u2013${form.stats.losses}${form.stats.pushes ? `\u2013${form.stats.pushes}` : ''}`;
 }
 
 function dailyDayFormCard(form: WeekdaySourceForm, dayName: string): string {
-  const rate = form.stats.winRate == null ? null : form.stats.winRate * 100;
-  const tone = rate == null ? 'unproven' : rate >= 55 ? 'hot' : rate >= 50 ? 'steady' : 'cold';
-  const dayUpper = dayName.toUpperCase();
-  const kicker = rate == null
-    ? `NO ${dayUpper} DECISIONS YET`
-    : tone === 'hot' ? `HOT ON ${dayUpper}S` : tone === 'steady' ? `STEADY ON ${dayUpper}S` : `COLD ON ${dayUpper}S`;
-  const todays = form.todayCalls.slice(0, 3);
-  const foot = tone === 'cold' && form.todayCalls.length
-    ? `Careful: this source loses more than it wins on ${dayName}s.`
-    : `${form.decided} decided ${dayName} pick${form.decided === 1 ? '' : 's'} before this slate`;
-  return `<article class="daily-model-card daily-dayform-card is-${tone}">
-    <div class="daily-model-head"><div><div class="daily-model-kicker">${escapeHtml(kicker)}</div><div class="daily-model-name">${escapeHtml(form.source)}</div></div><div class="daily-model-rate">${rate == null ? '—' : `${rate.toFixed(0)}%`}</div></div>
-    <div class="daily-model-records"><span>${escapeHtml(dayName)}s: ${escapeHtml(weekdayRecordText(form))}</span><span>${form.stats.priced ? `${escapeHtml(dayName)} net: ${escapeHtml(signedUnits(form.stats.net))}` : 'No priced results'}</span></div>
-    <div class="daily-model-picks">${todays.length ? todays.map(pick => `<div><strong>${escapeHtml(pick.pick)}</strong><span>${escapeHtml([dailyDecision(pick), formatOdds(pick), pickProbability(pick) == null ? '' : `${(pickProbability(pick)! * 100).toFixed(1)}%`, settledResultText(pick)].filter(Boolean).join(' | '))}</span></div>`).join('') : `<div><strong>No open call right now</strong><span>${tone === 'cold' ? 'Sitting out may be for the best on this day.' : 'Every call for this slate is finished, or the source is sitting out.'}</span></div>`}</div>
-    <div class="daily-model-foot">${escapeHtml(foot)}</div>
-  </article>`;
+  const record = `${recordWords(form.stats)} on past ${dayName}s${form.stats.priced && form.stats.net ? `, ${signedUnits(form.stats.net)}` : ''}`;
+  const losing = (form.stats.winRate ?? 1) < 0.5 && form.todayCalls.length > 0;
+  return sourceFormCard(form.source, record, form.todayCalls.slice(0, 3), losing ? `It loses more than it wins on ${dayName}s.` : '');
 }
 
 function dailyDayFormBody(date: string, dayForms: WeekdaySourceForm[], formsBySource: Map<string, DailySourceForm>): string {
   const dayName = weekdayLabel(date);
   const qualified = dayForms.filter(form => form.decided >= 3);
-  if (!qualified.length) {
-    return `<div class="daily-empty"><div class="daily-empty-title">Not enough ${escapeHtml(dayName)} history yet</div><div class="daily-empty-sub">A source needs at least three decided picks on past ${escapeHtml(dayName)}s before it can be ranked here.</div></div>`;
-  }
+  if (!qualified.length) return emptyNote(`Not enough ${dayName}s yet`, `A source needs three finished picks on past ${dayName}s to be ranked here.`);
   const actionable = qualified.filter(form => form.todayCalls.length).sort(compareWeekdaySourceForms);
   const benched = qualified.filter(form => !form.todayCalls.length);
   const unproven = dayForms.filter(form => form.decided < 3 && form.todayCalls.length);
@@ -3411,23 +3205,14 @@ function dailyDayFormBody(date: string, dayForms: WeekdaySourceForm[], formsBySo
   let spotlightHtml: string;
   if (spotlightForm) {
     const pick = [...spotlightForm.todayCalls].sort((a, b) => dailyPickScore(b, formsBySource) - dailyPickScore(a, formsBySource))[0];
-    const rate = (spotlightForm.stats.winRate || 0) * 100;
-    const meta = [dailyDecision(pick), formatOdds(pick), pickProbability(pick) == null ? '' : `${(pickProbability(pick)! * 100).toFixed(1)}%`, settledResultText(pick)].filter(Boolean).join(' | ');
-    spotlightHtml = `<article class="daily-dayform-spotlight">
-      <div class="daily-dayform-spotlight-kicker">BEST BET FOR ${escapeHtml(dayName.toUpperCase())}</div>
-      <div class="daily-dayform-spotlight-pick">${escapeHtml(pick.pick)}</div>
-      <div class="daily-dayform-spotlight-game">${escapeHtml(gameName(pick))} | ${escapeHtml(formatStart(pick.start_time))}</div>
-      <div class="daily-dayform-spotlight-meta"><span>${escapeHtml(spotlightForm.source)} is ${escapeHtml(weekdayRecordText(spotlightForm))} (${rate.toFixed(0)}%) on ${escapeHtml(dayName)}s</span><span>${escapeHtml(meta)}</span></div>
-    </article>`;
-  } else if (actionable.length) {
-    spotlightHtml = `<div class="daily-dayform-warning"><strong>${escapeHtml(dayName)}s have been rough.</strong> No source with a winning ${escapeHtml(dayName)} record has a published call today, so there is no ${escapeHtml(dayName)} best bet. Treat this slate with extra caution.</div>`;
+    spotlightHtml = `<p class="source-form-lead"><strong>${escapeHtml(pickSelectionText(pick))}</strong>${pick.odds == null ? '' : ` at ${escapeHtml(formatOdds(pick))}`}, ${escapeHtml(gameAndTime(gameName(pick), pick.start_time))}. It comes from ${escapeHtml(sourceLabel(spotlightForm.source))}, the best ${escapeHtml(dayName)} source with a pick today.</p>`;
   } else {
-    spotlightHtml = `<div class="daily-dayform-warning"><strong>No ranked source has a call today.</strong> Every source with enough ${escapeHtml(dayName)} history is sitting this slate out.</div>`;
+    spotlightHtml = `<p class="source-form-lead">No source with a winning ${escapeHtml(dayName)} record has a pick today.</p>`;
   }
   const unprovenHtml = unproven.length
-    ? `<div class="daily-dayform-unproven">Not enough ${escapeHtml(dayName)} history to rank: ${unproven.map(form => `${escapeHtml(form.source)} (${form.decided} decided)`).join(', ')}. Their calls still appear in Top Picks.</div>`
+    ? `<p class="source-form-none">Too few ${escapeHtml(dayName)}s to rank: ${escapeHtml(listWords(unproven.map(form => sourceLabel(form.source))))}.</p>`
     : '';
-  return `${spotlightHtml}<div class="daily-model-grid">${[...actionable, ...benched].map(form => dailyDayFormCard(form, dayName)).join('')}</div>${unprovenHtml}`;
+  return `${spotlightHtml}<div class="source-form-grid">${[...actionable, ...benched].map(form => dailyDayFormCard(form, dayName)).join('')}</div>${unprovenHtml}`;
 }
 
 // --- Fade board: the inverse of Day Form -----------------------------------
@@ -3517,64 +3302,57 @@ function fadeOppositeText(pick: Pick): string {
   const direction = text.match(/\b(over|under)\b/i);
   if (direction) {
     const line = pick.line ?? pick.market_line;
-    return `take ${direction[1].toLowerCase() === 'over' ? 'Under' : 'Over'}${line != null ? ` ${line}` : ''}`;
+    return `Take ${direction[1].toLowerCase() === 'over' ? 'Under' : 'Over'}${line != null ? ` ${line}` : ''}`;
   }
   const team = String(pick.team || '').trim();
   if (team && pick.home_team && pick.away_team) {
     const opponent = team === pick.home_team ? pick.away_team : team === pick.away_team ? pick.home_team : '';
     if (opponent) {
-      return /\bml\b|moneyline|to win/i.test(text) ? `take ${opponent} ML` : `take ${opponent} (other side)`;
+      return /\bml\b|moneyline|to win/i.test(text) ? `Take ${opponent} to win` : `Take ${opponent}`;
     }
   }
-  return 'take the other side';
-}
-
-function fadeRetroText(form: WeekdaySourceForm, dayName: string): string {
-  // Fading inverts the record: their losses are the fader's wins.
-  return `fading ${form.source} on ${dayName}s would be ${form.stats.losses}-${form.stats.wins}`;
+  return 'Take the other side';
 }
 
 function dailyFadeCard(candidate: FadeCandidate, dayName: string): string {
   const pick = candidate.pick;
-  const fadeResult = pick.result === 'pending' ? '' : `Fade ${pickResultLabel(invertFadePick(pick))}`;
-  const meta = [dailyDecision(pick), formatOdds(pick), pickProbability(pick) == null ? '' : `${(pickProbability(pick)! * 100).toFixed(1)}%`, fadeResult].filter(Boolean).join(' | ');
-  const sourcesHtml = candidate.coldForms.map(form => `<div><strong>${escapeHtml(form.source)}</strong><span>${escapeHtml(`${dayName}s: ${weekdayRecordText(form)} | ${fadeRetroText(form, dayName)}`)}</span></div>`).join('');
-  return `<article class="daily-model-card daily-fade-card">
-    <div class="daily-model-head"><div><div class="daily-model-kicker">FADE SIGNAL${candidate.coldForms.length > 1 ? ` × ${candidate.coldForms.length} COLD SOURCES` : ''}</div><div class="daily-model-name">${escapeHtml(pick.pick)}</div></div><div class="daily-model-rate daily-fade-rate">FADE</div></div>
-    <div class="daily-model-records"><span>${escapeHtml(gameName(pick))}</span><span>${escapeHtml(formatStart(pick.start_time))}</span></div>
-    <div class="daily-model-picks">${sourcesHtml}</div>
-    <div class="daily-model-foot">Cold call | ${escapeHtml(meta)} | Fade = ${escapeHtml(fadeOppositeText(pick))}</div>
+  const against = invertFadePick(pick);
+  return `<article class="home-feed-row daily-fade-card">
+    <div class="home-feed-row-body"><h3 class="home-feed-row-pick">${escapeHtml(fadeOppositeText(pick))}</h3>
+      <div class="home-feed-row-meta">${escapeHtml(gameAndTime(gameName(pick), pick.start_time))}</div>
+      <div class="home-feed-row-meta">${escapeHtml(`${listWords(candidate.coldForms.map(form => `${sourceLabel(form.source)} (${weekdayRecordText(form)} on ${dayName}s)`))} picked ${pickSelectionText(pick)}.`)}</div></div>
+    <div class="home-feed-row-side">${pickResultChip(against)}</div>
   </article>`;
 }
 
 function dailyFadeBody(date: string, board: FadeBoard): string {
   const dayName = weekdayLabel(date);
   const suppressedNote = board.suppressed
-    ? `<div class="daily-dayform-unproven">${board.suppressed} cold-source pick${board.suppressed === 1 ? '' : 's'} hidden: an in-form source is on the same selection, so the signal is mixed and there is no clean fade.</div>`
+    ? `<p class="source-form-none">${countOf(board.suppressed, 'picks')} left out because a source that has been winning is on the same side.</p>`
     : '';
   if (!board.coldSources.length) {
-    return `<div class="daily-empty"><div class="daily-empty-title">No qualifying cold source today</div><div class="daily-empty-sub">A source only enters the fade pool when it is under ${(FADE_DAY_MAX_RATE * 100).toFixed(0)}% on past ${escapeHtml(dayName)}s (${FADE_DAY_MIN_DECIDED}+ decided) AND losing over the last ${FADE_RECENT_DAYS} days.</div></div>`;
+    return emptyNote('Nothing to fade today', `A source shows up here when it wins under ${(FADE_DAY_MAX_RATE * 100).toFixed(0)}% on ${dayName}s and has been losing over the last ${FADE_RECENT_DAYS} days.`);
   }
   if (!board.candidates.length) {
-    return `${suppressedNote || ''}<div class="daily-empty"><div class="daily-empty-title">No clean fade on this slate</div><div class="daily-empty-sub">Cold sources are publishing, but every one of their picks is either shared by an in-form source or already started.</div></div>`;
+    return `${suppressedNote}${emptyNote('Nothing clean to fade today', 'Every pick from a losing source is shared with a winning one, or its game has started.')}`;
   }
-  return `<div class="daily-dayform-warning daily-fade-intro"><strong>Fading is betting the other side.</strong> These picks come only from sources that are bad on ${escapeHtml(dayName)}s and bad recently, with no in-form source agreeing. A losing signal can be as useful as a winning one.</div>
-    <div class="daily-model-grid">${board.candidates.map(candidate => dailyFadeCard(candidate, dayName)).join('')}</div>${suppressedNote}`;
+  return `<div class="daily-bet-grid">${board.candidates.map(candidate => dailyFadeCard(candidate, dayName)).join('')}</div>${suppressedNote}`;
 }
 
-function dailyConsensusCards(picks: Pick[], emptySub = 'Two independent sources must make the same market selection.'): string {
+function dailyConsensusCards(picks: Pick[], emptySub = 'Two sources have to pick the same side.'): string {
   const games = new Map<string, Pick[]>();
   picks.forEach(pick => games.set(gameKey(pick), [...(games.get(gameKey(pick)) || []), pick]));
   const matching = [...games.values()].flatMap(gamePicks => trendSignalGroups(gamePicks)
     .filter(signal => signal.matching)
     .map(signal => ({ signal, game: gamePicks[0] })))
     .sort(compareDailyConsensusSignal);
-  if (!matching.length) return `<div class="daily-empty"><div class="daily-empty-title">No true consensus yet</div><div class="daily-empty-sub">${escapeHtml(emptySub)}</div></div>`;
-  return `<div class="daily-consensus-grid">${matching.map(({ signal, game }) => {
+  if (!matching.length) return emptyNote('No two sources agree yet', emptySub);
+  return `<div class="daily-bet-grid">${matching.map(({ signal, game }) => {
     const details = pickExpandableDetails(game);
     const hasResearch = Boolean(details.reason || details.factors.length);
     const expanded = hasResearch && expandedResearchPickKeys.has(game.id);
-    return `<article class="daily-consensus-card ${hasResearch ? 'is-expandable' : ''} ${expanded ? 'expanded' : ''}" ${hasResearch ? `data-research-pick-card="${escapeHtml(game.id)}" role="button" tabindex="0" aria-expanded="${expanded}"` : ''}><div class="daily-consensus-count">${new Set(signal.picks.map(sourceName)).size} SOURCES ${pickResultChip(signal.picks[0])}</div><div class="daily-consensus-pick">${escapeHtml(signal.label)}</div><div class="daily-consensus-game">${escapeHtml(gameName(game))}</div><div class="trend-source-row">${[...new Set(signal.picks.map(sourceName))].map(source => `<span class="trend-source-pill">${escapeHtml(source)}</span>`).join('')}</div>${researchDetailsHtml(game, expanded)}</article>`;
+    const sources = [...new Set(signal.picks.map(sourceName))];
+    return `<article class="home-feed-row daily-consensus-card ${hasResearch ? 'is-expandable' : ''} ${expanded ? 'expanded' : ''}" ${hasResearch ? `data-research-pick-card="${escapeHtml(game.id)}" role="button" tabindex="0" aria-expanded="${expanded}"` : ''}><div class="home-feed-row-body"><h3 class="home-feed-row-pick">${escapeHtml(signal.label)}</h3><div class="home-feed-row-meta">${escapeHtml(gameAndTime(gameName(game), game.start_time))}</div><div class="home-feed-row-meta">${escapeHtml(listWords(sources.map(sourceLabel)))}</div>${researchDetailsHtml(game, expanded)}</div><div class="home-feed-row-side"><span class="home-feed-row-price">${sources.length} sources</span>${pickResultChip(signal.picks[0])}</div></article>`;
   }).join('')}</div>`;
 }
 
@@ -3592,18 +3370,6 @@ function formatEvValue(value: number | null | undefined): string {
   if (value == null || !Number.isFinite(Number(value))) return '--';
   const percent = Number(value) * 100;
   return `${percent >= 0 ? '+' : ''}${percent.toFixed(1)}%`;
-}
-
-function parlayRecordText(record: { wins?: number; losses?: number; pushes?: number } | null | undefined): string {
-  if (!record || typeof record !== 'object') return '0-0';
-  const wins = Number((record as { wins?: number }).wins || 0);
-  const losses = Number((record as { losses?: number }).losses || 0);
-  const pushes = Number((record as { pushes?: number }).pushes || 0);
-  return `${wins}-${losses}${pushes ? `-${pushes}` : ''}`;
-}
-
-function parlayResultBadge(result: PickResult): string {
-  return `<span class="daily-slate-result ${escapeHtml(result)}">${result === 'pending' ? 'OPEN' : result.toUpperCase()}</span>`;
 }
 
 function parlayCardPickMode(card: ParlayCard): PickMode | 'mixed' {
@@ -3677,10 +3443,6 @@ function parlayAverageOdds(cards: ParlayCard[]): number | null {
   return odds.length ? odds.reduce((sum, value) => sum + value, 0) / odds.length : null;
 }
 
-function parlayUniqueLegCount(cards: ParlayCard[]): number {
-  return new Set(cards.flatMap(card => card.legs.map(leg => leg.legId))).size;
-}
-
 function parlayCategoryLabel(category: string): string {
   return category.split('_').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
 }
@@ -3724,70 +3486,40 @@ function parlayFilterOptions(cards: ParlayCard[], payload?: ParlayCardsPayload |
 }
 
 function parlayLegHtml(leg: ParlayCard['legs'][number]): string {
-  const sourceMeta = [
-    leg.source,
-    leg.decision,
-    formatAmericanOddsValue(leg.oddsAmerican),
-    formatProbabilityValue(leg.estimatedProbability),
-  ].filter(Boolean).join(' | ');
-  const gameLine = [
-    leg.game || leg.player || leg.market || 'Market',
-    leg.startTime ? formatStart(leg.startTime) : '',
-  ].filter(Boolean).join(' | ');
-  return `<div class="parlay-leg result-${escapeHtml(leg.result)}">
-    <div class="parlay-leg-main">${escapeHtml(leg.pick)}</div>
-    <div class="parlay-leg-meta">${escapeHtml(sourceMeta)}</div>
-    <div class="parlay-leg-sub">${escapeHtml(gameLine)}</div>
-    ${parlayResultBadge(leg.result)}
-  </div>`;
+  return stripRow({
+    title: withoutMatchup(leg.pick),
+    meta: gameAndTime(leg.game || leg.player || leg.market, leg.startTime),
+    note: [leg.source, leg.estimatedProbability == null ? '' : `${formatProbabilityValue(leg.estimatedProbability)} to hit`].filter(Boolean).join(', '),
+    price: formatAmericanOddsValue(leg.oddsAmerican),
+    status: leg.result === 'pending' ? '' : RESULT_WORDS[leg.result] ?? leg.result,
+    tone: leg.result,
+  });
 }
 
 function parlayCardHtml(card: ParlayCard): string {
-  const projectedPayout = card.oddsAmerican == null
-    ? '--'
-    : signedUnits(card.oddsAmerican > 0 ? card.oddsAmerican / 100 : 100 / Math.abs(card.oddsAmerican));
   const result = card.result || 'pending';
-  const resultClass = result === 'win' ? 'win' : result === 'loss' ? 'loss' : result === 'push' ? 'push' : 'pending';
-  return `<article class="parlay-card result-${resultClass}">
-    <div class="parlay-header">
-      <div>
-        <div class="parlay-title">${escapeHtml(card.categoryShortLabel || card.categoryLabel)}</div>
-        <div class="parlay-subtitle">${escapeHtml(card.sportMix)} | ${card.legCount} legs${card.fallback ? ' | fallback' : ''}</div>
-      </div>
-      <div class="parlay-meta"><strong>${escapeHtml(formatAmericanOddsValue(card.oddsAmerican))}</strong><span>${escapeHtml(projectedPayout)} on 1u</span></div>
-    </div>
-    <div class="parlay-metrics">
-      <div><span>Hit Prob</span><strong>${escapeHtml(formatProbabilityValue(card.estimatedProbability))}</strong></div>
-      <div><span>EV</span><strong class="${Number(card.parlayEv || 0) >= 0 ? 'positive' : 'negative'}">${escapeHtml(formatEvValue(card.parlayEv))}</strong></div>
-      <div><span>Fair</span><strong>${escapeHtml(formatAmericanOddsValue(card.fairOdds))}</strong></div>
-      <div><span>Result</span><strong class="${resultClass}">${result === 'pending' ? 'OPEN' : result.toUpperCase()}</strong></div>
-    </div>
-    <div class="parlay-leg-list">${card.legs.map(parlayLegHtml).join('')}</div>
-    <div class="parlay-warn">${escapeHtml(card.whyQualified || 'Qualified by parlay engine rules.')}</div>
+  const facts = [
+    card.estimatedProbability == null ? '' : `${formatProbabilityValue(card.estimatedProbability)} to hit`,
+    card.parlayEv == null ? '' : `${formatEvValue(card.parlayEv)} expected return`,
+    card.fairOdds == null ? '' : `fair price ${formatAmericanOddsValue(card.fairOdds)}`,
+  ].filter(Boolean).join(', ');
+  return `<article class="parlay-card result-${escapeHtml(result)}">
+    <header><strong>${card.legCount} legs at ${escapeHtml(formatAmericanOddsValue(card.oddsAmerican))}${result === 'pending' ? '' : ` <span class="${result === 'win' ? 'positive' : result === 'loss' ? 'negative' : 'neutral'}">${escapeHtml(RESULT_WORDS[result] ?? result)}</span>`}</strong><span>${escapeHtml(facts)}</span></header>
+    ${card.legs.map(parlayLegHtml).join('')}
   </article>`;
 }
 
 function parlayGrid(cards: ParlayCard[]): string {
-  if (!cards.length) {
-    return '<div class="daily-empty"><div class="daily-empty-title">No qualified slips</div><div class="daily-empty-sub">The engine leaves weak slates blank instead of forcing action.</div></div>';
-  }
+  if (!cards.length) return emptyNote('No parlays here', 'A day gets none when no two picks are good enough to combine.');
   return `<div class="parlay-grid">${cards.map(parlayCardHtml).join('')}</div>`;
 }
 
 function parlaySections(cards: ParlayCard[], view: ParlayView, payload?: ParlayCardsPayload | null): string {
-  if (view !== 'all') {
-    const option = parlayFilterOptions(cards, payload).find(item => item.key === view);
-    const filtered = cards.filter(card => card.category === view);
-    return dailySection(option?.label || 'Parlays', option?.description || 'Qualified parlay cards.', parlayGrid(filtered), `${filtered.length} slips`);
-  }
-  return parlayFilterOptions(cards, payload)
-    .filter(option => option.key !== 'all')
-    .map(option => {
-      const filtered = cards.filter(card => card.category === option.key);
-      if (!filtered.length) return '';
-      return dailySection(option.label, option.description, parlayGrid(filtered), `${filtered.length} slips`);
-    })
-    .join('') || parlayGrid([]);
+  const options = parlayFilterOptions(cards, payload).filter(option => option.key !== 'all' && (view === 'all' || option.key === view));
+  return options.map(option => {
+    const filtered = cards.filter(card => card.category === option.key);
+    return filtered.length ? `<h3 class="home-feed-section-title">${escapeHtml(option.label)}<span>${countOf(filtered.length, 'parlays')}</span></h3>${parlayGrid(filtered)}` : '';
+  }).join('') || parlayGrid([]);
 }
 
 function parlayRankingsForCards(cards: ParlayCard[], payload?: ParlayCardsPayload | null): ParlayRanking[] {
@@ -3830,32 +3562,13 @@ function parlayRankingsForCards(cards: ParlayCard[], payload?: ParlayCardsPayloa
 }
 
 function parlayRankingsPanel(rankings: ParlayRanking[] = []): string {
-  if (!rankings.length) {
-    return dailySection('Parlay Rankings', 'Whole-slip category records appear after generated cards settle.', '<div class="daily-empty"><div class="daily-empty-title">No settled slips yet</div><div class="daily-empty-sub">Rankings update as parlay cards are graded.</div></div>');
-  }
-  const rows = rankings.map((row, index) => {
-    const hitRate = row.hitRate == null ? '--' : `${(row.hitRate * 100).toFixed(1)}%`;
-    const roi = row.roi == null ? '--' : `${(row.roi * 100).toFixed(1)}%`;
-    const averageOdds = formatAmericanOddsValue(row.averageOdds);
-    const slips = row.settled + row.pushes + row.pending;
+  if (!rankings.length) return '';
+  const rows = rankings.map(row => {
     const netClass = row.netUnits > 0 ? 'positive' : row.netUnits < 0 ? 'negative' : 'neutral';
-    return `<div class="daily-ranking-row rank-${index + 1}">
-      <div class="daily-ranking-rank">${index + 1}</div>
-      <div class="daily-ranking-source">${escapeHtml(row.label)}</div>
-      <div class="daily-ranking-metric">${slips}</div>
-      <div class="daily-ranking-metric">${row.wins}-${row.losses}${row.pushes ? `-${row.pushes}` : ''}</div>
-      <div class="daily-ranking-metric daily-ranking-hide-sm">${escapeHtml(hitRate)}</div>
-      <div class="daily-ranking-metric ${netClass}">${escapeHtml(signedUnits(row.netUnits))}</div>
-      <div class="daily-ranking-metric daily-ranking-hide-sm">${escapeHtml(roi)}</div>
-      <div class="daily-ranking-metric daily-ranking-hide-sm">${escapeHtml(averageOdds)}</div>
-      <div class="daily-ranking-metric daily-ranking-hide-sm">${escapeHtml(row.recentForm || '--')}</div>
-    </div>`;
+    return `<tr><th scope="row">${escapeHtml(row.label)}</th><td>${row.wins}\u2013${row.losses}${row.pushes ? `\u2013${row.pushes}` : ''}</td><td>${row.hitRate == null ? '' : `${(row.hitRate * 100).toFixed(1)}%`}</td><td class="${netClass}">${escapeHtml(signedUnits(row.netUnits))}</td></tr>`;
   }).join('');
-  return dailySection(
-    'Parlay Rankings',
-    'Whole-card records, units, ROI, average odds, and recent form from generated 1u slip tracking.',
-    `<div class="daily-ranking-list"><div class="daily-ranking-row header"><div>#</div><div>Category</div><div>Slips</div><div>Record</div><div class="daily-ranking-hide-sm">Hit Rate</div><div>Units</div><div class="daily-ranking-hide-sm">ROI</div><div class="daily-ranking-hide-sm">Avg Odds</div><div class="daily-ranking-hide-sm">Form</div></div>${rows}</div>`,
-  );
+  return `<section class="profit-section">${stripHead('How parlays have done', 'Each parlay counts once, at one unit.')}
+    <table class="plain-table"><thead><tr><th scope="col">Kind</th><th scope="col">Record</th><th scope="col">Hit</th><th scope="col">Units</th></tr></thead><tbody>${rows}</tbody></table></section>`;
 }
 
 function numericSummary(value: unknown, fallback = 0): number {
@@ -3928,18 +3641,14 @@ function formatProfitDeskGeneratedAt(value: string | undefined): string {
   });
 }
 
-function profitSummaryMetric(label: string, value: string | number, tone = '', detail = ''): string {
-  return `<div class="profit-summary-metric ${escapeHtml(tone)}"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong>${detail ? `<small>${escapeHtml(detail)}</small>` : ''}</div>`;
-}
-
 function profitDeskPriceQualityLabel(value: unknown): string {
   const labels: Record<string, string> = {
-    verified_two_sided: 'Verified two-sided',
-    verified_no_vig: 'Verified no-vig',
-    one_sided: 'One-sided only',
-    assumed: 'Assumed price',
-    missing: 'Price missing',
-    stale: 'Stale price',
+    verified_two_sided: 'checked on both sides',
+    verified_no_vig: 'checked, with the book’s cut removed',
+    one_sided: 'only one side was posted',
+    assumed: 'assumed, not posted',
+    missing: 'missing',
+    stale: 'out of date',
   };
   const key = String(value || 'missing');
   return labels[key] || key.replace(/_/g, ' ');
@@ -3953,14 +3662,39 @@ function profitDeskBlockerText(blocker: ProfitDeskBlocker | string): { label: st
   };
 }
 
+// The engine explains itself in codes. Several say the same thing to a reader.
+const BLOCKER_WORDS: Array<[RegExp, string]> = [
+  [/probability_margin_below|non_positive_conservative_ev/, 'The price isn’t good enough for our cautious estimate.'],
+  [/probability_positive_ev_below/, 'We aren’t sure enough that it’s a good bet.'],
+  [/market_family_half|chronological_evidence_half/, 'It lost money in part of its past record.'],
+  [/non_positive_market_family_roi/, 'This kind of bet has lost money overall.'],
+  [/non_positive_flat_roi/, 'This source has lost money overall.'],
+  [/insufficient_/, 'There aren’t enough past picks to judge it.'],
+  [/no_usable_price_baseline|missing_executable_odds/, 'There’s no real price to compare it with.'],
+  [/requires_two_sided_price/, 'Only one side of the price was posted.'],
+  [/price_not_pregame|price_after_publication/, 'The price wasn’t from before the game.'],
+  [/awaiting_approved_holdout/, 'The model is still being tested.'],
+  [/assumed_or_non_executable|unverified_price/, 'The price was assumed, not posted.'],
+  [/stale_price/, 'The price is out of date.'],
+  [/start_time/, 'The start time is missing.'],
+  [/unsupported_grading/, 'We have no way to grade this kind of bet.'],
+];
+
 function profitDeskBlockersHtml(blockers: Array<ProfitDeskBlocker | string> | undefined): string {
-  if (!Array.isArray(blockers) || !blockers.length) {
-    return '<div class="profit-candidate-clear"><span aria-hidden="true">✓</span> Nothing blocking it</div>';
-  }
-  return `<div class="profit-blockers"><div class="profit-blockers-label">WHY IT IS BLOCKED</div><ul>${blockers.map(blocker => {
-    const reason = profitDeskBlockerText(blocker);
-    return `<li><strong>${escapeHtml(reason.label)}</strong>${reason.detail ? `<span>${escapeHtml(reason.detail)}</span>` : ''}</li>`;
-  }).join('')}</ul></div>`;
+  if (!Array.isArray(blockers) || !blockers.length) return '';
+  const reasons = [...new Set(blockers.map(blocker => {
+    const { label, detail } = profitDeskBlockerText(blocker);
+    return BLOCKER_WORDS.find(([pattern]) => pattern.test(label))?.[1]
+      ?? `${humanizeProfitGate(label)}${detail ? `: ${detail}` : ''}`;
+  }))];
+  return `<div class="profit-blockers"><p>Why there’s no money on it:</p><ul>${reasons.map(reason => `<li>${escapeHtml(reason)}</li>`).join('')}</ul></div>`;
+}
+
+/** How our price compares with the last one before the game. */
+function closingWords(clv: number): string {
+  if (!Number.isFinite(clv)) return '';
+  if (Math.abs(clv) < 0.0005) return ', same as ours';
+  return `, ${Math.abs(clv * 100).toFixed(1)}% ${clv > 0 ? 'worse' : 'better'} than ours`;
 }
 
 function profitDeskCandidateCard(candidate: ProfitDeskCandidate): string {
@@ -3977,76 +3711,46 @@ function profitDeskCandidateCard(candidate: ProfitDeskCandidate): string {
   const positiveEvProbability = laneEstimate.probabilityPositiveEv ?? estimateAliases.probabilityPositiveEV ?? estimateAliases.prPositiveEv;
   const marketProbability = price.noVigProbability ?? estimate.marketProbability;
   const sourceSamples = numericSummary(evidence.sourceSamples, 0);
-  const segmentSamples = numericSummary(evidence.segmentSamples, 0);
   const distinctDates = numericSummary(evidence.sourceDistinctDates ?? evidence.distinctDates, 0);
   const wins = numericSummary(evidence.sourceWins ?? evidence.wins, 0);
   const losses = numericSummary(evidence.sourceLosses ?? evidence.losses, 0);
   const flatNet = evidence.sourceFlatNetUnits ?? evidence.flatNetUnits;
   const flatRoi = evidence.sourceFlatRoi ?? evidence.flatRoi;
-  const age = price.ageHours == null || !Number.isFinite(Number(price.ageHours)) ? '--' : `${Number(price.ageHours).toFixed(Number(price.ageHours) < 10 ? 1 : 0)}h`;
-  const freshLabel = price.fresh ? 'Fresh' : price.quality === 'missing' ? 'Missing' : 'Not fresh';
   const consensus = Array.isArray(candidate.consensusSources) ? candidate.consensusSources.filter(Boolean) : [];
-  const meta = [candidate.game, candidate.player, candidate.market, candidate.startTime ? formatStart(candidate.startTime) : ''].filter(Boolean).join(' • ');
-  const evidenceTone = evidence.priorOnly ? 'PRIOR-DATED EVIDENCE' : 'DATED FLAT-STAKE EVIDENCE';
   const stake = Number(candidate.stakeUnits || 0);
   const isLive = candidate.liveQualified === true && stake > 0;
-  const stakeTier = String(candidate.lane || candidate.tier || 'watch').toUpperCase();
-  return `<article class="profit-candidate tier-${escapeHtml(candidate.tier || 'watch')}" aria-label="${escapeHtml(candidate.pick || 'Profit Desk candidate')}">
-    <div class="profit-candidate-head">
-      <div><div class="profit-candidate-kicker">${candidate.rank == null ? '' : `#${escapeHtml(candidate.rank)} • `}${escapeHtml(candidate.sport || 'SPORT')} • ${escapeHtml(candidate.source || 'UNKNOWN SOURCE')}</div><h3>${escapeHtml(candidate.pick || 'Unnamed candidate')}</h3><p>${escapeHtml(meta || 'Game details unavailable')}</p></div>
-      <div class="profit-shadow-stake ${isLive ? 'is-live' : ''}"><span>${escapeHtml(stakeTier)}</span><strong>${escapeHtml(`${stake}u`)}</strong><small>${isLive ? 'LIVE STAKE' : 'NOT LIVE'}</small></div>
-    </div>
-    <div class="profit-price-row"><span>${escapeHtml(formatAmericanOddsValue(candidate.oddsAmerican))} price</span><span class="quality-${escapeHtml(price.quality || 'missing')}">${escapeHtml(profitDeskPriceQualityLabel(price.quality))}</span><span>${escapeHtml(freshLabel)} • ${escapeHtml(age)}</span></div>
-    <div class="profit-metric-grid">
-      <div><span>Needs to win</span><strong>${escapeHtml(formatProbabilityValue(price.breakEvenProbability))}</strong></div>
-      <div><span>Book's chance</span><strong>${escapeHtml(formatProbabilityValue(marketProbability))}</strong></div>
-      <div class="primary"><span>Our careful guess</span><strong>${escapeHtml(formatProbabilityValue(conservativeProbability))}</strong></div>
-      <div class="primary"><span>Expected profit</span><strong>${escapeHtml(formatEvValue(laneEstimate.expectedValue))}</strong></div>
-      <div><span>Chance it's a good bet</span><strong>${escapeHtml(formatProbabilityValue(positiveEvProbability))}</strong></div>
-      <div><span>Beats the book by</span><strong>${escapeHtml(formatEvValue(laneEstimate.alpha))}</strong></div>
-    </div>
-    <div class="profit-evidence-row">
-      <div><span>${escapeHtml(evidenceTone)}</span><strong>${sourceSamples} past picks from this source</strong></div>
-      <div><span>Coverage</span><strong>${distinctDates} distinct dates • ${wins}-${losses}</strong></div>
-      <div><span>Past profit</span><strong>${escapeHtml(flatNet == null ? '--' : signedUnits(Number(flatNet)))} • ${escapeHtml(formatEvValue(flatRoi))} ROI</strong></div>
-    </div>
-    <div class="profit-price-source"><strong>PRICE FROM</strong><span>${escapeHtml(price.source || 'No observed price source')} • updated ${escapeHtml(formatProfitDeskGeneratedAt(price.updatedAt || undefined))} • ${price.twoSided ? 'both sides priced' : 'one side priced'}</span></div>
-    ${candidate.closing && candidate.closing.oddsAmerican != null ? `<div class="profit-price-source profit-closing ${Number(candidate.closing.clv || 0) >= 0 ? 'is-positive' : 'is-negative'}"><strong>CLOSING LINE</strong><span>closed ${escapeHtml(formatAmericanOddsValue(candidate.closing.oddsAmerican))}${candidate.closing.clv == null ? '' : ` • CLV ${escapeHtml(formatEvValue(candidate.closing.clv))}`}${candidate.closing.noVigProbability == null ? '' : ` • closing no-vig ${escapeHtml(formatProbabilityValue(candidate.closing.noVigProbability))}`}</span></div>` : ''}
-    ${consensus.length ? `<div class="profit-consensus"><span>ALSO LIKED BY</span>${consensus.map(source => `<strong>${escapeHtml(source)}</strong>`).join('')}</div>` : ''}
+  const record = `${wins}\u2013${losses} on ${countOf(sourceSamples, 'picks')} over ${countOf(distinctDates, 'days')}${flatNet == null ? '' : `, ${signedUnits(Number(flatNet))}`}${flatRoi == null ? '' : ` (${formatEvValue(flatRoi)})`}`;
+  const facts: Array<[string, string]> = [
+    ['Our cautious estimate', formatProbabilityValue(conservativeProbability)],
+    ['The price needs', formatProbabilityValue(price.breakEvenProbability)],
+    ['The book’s own estimate', formatProbabilityValue(marketProbability)],
+    ['Expected return', formatEvValue(laneEstimate.expectedValue)],
+    ['Chance this is a good bet', formatProbabilityValue(positiveEvProbability)],
+    [`${candidate.source ? sourceLabel(candidate.source) : 'This source'} so far`, sourceSamples ? record : 'No past picks yet'],
+    ['Price', `${priceSourceName(price.source) ? `${priceSourceName(price.source)}, ` : ''}${profitDeskPriceQualityLabel(price.quality)}${price.updatedAt ? `, ${formatProfitDeskGeneratedAt(price.updatedAt)}` : ''}`],
+    ['Closing price', candidate.closing?.oddsAmerican == null ? '' : `${formatAmericanOddsValue(candidate.closing.oddsAmerican)}${closingWords(Number(candidate.closing.clv ?? NaN))}`],
+    ['Also picked by', consensus.length ? listWords(consensus) : ''],
+  ];
+  return `<article class="profit-candidate tier-${escapeHtml(candidate.tier || 'watch')}">
+    <header class="home-feed-row"><div class="home-feed-row-body"><h3 class="home-feed-row-pick">${escapeHtml(withoutMatchup(candidate.pick || 'Unnamed pick'))}</h3>
+      <div class="home-feed-row-meta">${escapeHtml([sportName(candidate.sport || ''), candidate.player, gameAndTime(candidate.game, candidate.startTime)].filter(Boolean).join(', '))}</div></div>
+      <div class="home-feed-row-side"><span class="home-feed-row-price">${escapeHtml(formatAmericanOddsValue(candidate.oddsAmerican))}</span><span class="home-feed-row-pl ${isLive ? 'is-staked' : 'neutral'}">${isLive ? escapeHtml(`${stake}u bet`) : 'No bet'}</span></div></header>
+    ${isLive ? `<p class="home-feed-row-meta">${candidate.lane === 'edge' ? 'Bets exactly like this one have beaten the book.' : 'Bets of this type have made money at posted prices.'}</p>` : ''}
+    <dl class="record-list">${facts.filter(([, value]) => value && value !== '--').map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>
     ${profitDeskBlockersHtml(candidate.blockers)}
-    <div class="profit-shadow-warning">${isLive
-      ? `${escapeHtml(stakeTier)}: ${candidate.lane === 'edge' ? 'this exact kind of bet has beaten the book' : 'this type of bet has made money at posted prices'}. Stake: ${escapeHtml(`${stake}u`)}.`
-      : 'For reading only. No money on it.'}</div>
   </article>`;
 }
 
-function profitDeskCandidateSection(
-  title: string,
-  subtitle: string,
-  candidates: ProfitDeskCandidate[],
-  emptyTitle: string,
-  emptyDetail: string,
-): string {
-  return `<section class="profit-section"><div class="profit-section-head"><div><div class="profit-section-kicker">PRECOMPUTED DECISION OUTPUT</div><h2>${escapeHtml(title)}</h2><p>${escapeHtml(subtitle)}</p></div><span>${candidates.length} CANDIDATE${candidates.length === 1 ? '' : 'S'}</span></div>${candidates.length
+function profitDeskCandidateSection(candidates: ProfitDeskCandidate[], emptyTitle: string, emptyDetail: string): string {
+  return candidates.length
     ? `<div class="profit-candidate-grid">${candidates.map(profitDeskCandidateCard).join('')}</div>`
-    : `<div class="profit-empty"><strong>${escapeHtml(emptyTitle)}</strong><span>${escapeHtml(emptyDetail)}</span></div>`}</section>`;
+    : emptyNote(emptyTitle, emptyDetail);
 }
 
 function humanizeProfitGate(value: string): string {
   return value.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').replace(/^./, first => first.toUpperCase());
 }
 
-function formatProfitGateValue(value: unknown): string {
-  if (value == null || value === '') return 'Not set';
-  if (typeof value === 'boolean') return value ? 'Required' : 'Not required';
-  if (Array.isArray(value)) return value.map(item => String(item)).join(', ');
-  if (typeof value === 'object') return Object.entries(value as Record<string, unknown>)
-    .map(([key, nested]) => `${humanizeProfitGate(key)}: ${formatProfitGateValue(nested)}`)
-    .join(' • ');
-  return String(value);
-}
-
-const PROFIT_RESEARCH_LABEL = 'For reading only, no money on these';
 
 function profitDeskResearchRows(payload: ProfitDeskPayload | null): ProfitDeskResearchRow[] {
   const rows = payload?.desk_research_shortlist?.rows;
@@ -4063,59 +3767,57 @@ function profitDeskResearchPropRows(payload: ProfitDeskPayload | null): ProfitDe
 }
 
 function profitDeskResearchPropSection(payload: ProfitDeskPayload | null, rows: ProfitDeskResearchRow[]): string {
-  const shortlist = payload?.desk_research_shortlist_props;
-  const label = shortlist?.label || PROFIT_RESEARCH_LABEL;
-  return `<section class="profit-section"><div class="profit-section-head"><div><div class="profit-section-kicker">${escapeHtml(label)}</div><h2>Player props worth a look</h2><p>The safest priced player props from our own models, where the model agrees with or beats the book. One per player. No money on any of them, and they never go into parlays.</p></div><span>${rows.length} PROP${rows.length === 1 ? '' : 'S'} • 0U</span></div>${rows.length
-    ? `<div class="profit-candidate-grid">${rows.map(profitDeskResearchCard).join('')}</div>`
-    : `<div class="profit-empty"><strong>No prop research rows on this slate</strong><span>${payload ? (shortlist ? 'No priced pregame prop cleared the research filters.' : 'This list started after this date.') : 'No Profit Desk list was published for this date.'}</span></div>`}</section>`;
+  if (!rows.length) return '';
+  return `<section class="profit-section">${stripHead('Player props worth a look', 'The likeliest props from our own models, one per player, where the model agrees with the book or beats it. No money on these.')}
+    <div class="sim-strip-grid">${rows.map(profitDeskResearchCard).join('')}</div></section>`;
 }
 
 function profitDeskResearchCard(row: ProfitDeskResearchRow): string {
-  const meta = [row.game, row.player, marketWords(row.market), row.startTime ? formatStart(row.startTime) : ''].filter(Boolean).join(', ');
-  const baselineLabel = row.baselineKind === 'no_vig' ? 'Market no-vig' : 'Break-even (vig)';
-  const edgePp = row.edgePp == null || !Number.isFinite(Number(row.edgePp)) ? '--' : `${Number(row.edgePp) >= 0 ? '+' : ''}${Number(row.edgePp).toFixed(1)} pp`;
   const notes = (Array.isArray(row.notes) ? row.notes.filter(Boolean) : [])
-    .map(note => String(note).split(/(?<=\.)\s+/).filter(part => !/\.json|staking_approvals/i.test(part)).join(' ').trim())
+    .map(note => String(note).split(/(?<=\.)\s+/).filter(part => !/\.json|staking_approvals|artifact|payload|0u|no verified edge|entertainment/i.test(part)).join(' ').trim())
     .filter(Boolean);
-  const support = Array.isArray(row.variantsSupporting) && row.variantsSupporting.length
-    ? `Variants agreeing: ${row.variantsSupporting.join(', ')}${row.variantsScored ? ` of ${row.variantsScored}` : ''}.`
-    : '';
-  if (support) notes.unshift(support);
-  return `<article class="profit-candidate tier-watch profit-research" aria-label="${escapeHtml(row.pick || 'Research shortlist row')}">
-    <div class="profit-candidate-head">
-      <div><div class="profit-candidate-kicker">${row.rank == null ? '' : `#${escapeHtml(row.rank)}, `}${escapeHtml(row.sport || 'Sport')}, ${escapeHtml(plainWords(row.source || row.sourceKey) || 'our own model')}</div><h3>${escapeHtml(row.pick || 'Unnamed row')}</h3><p>${escapeHtml(meta || 'Game details unavailable')}</p></div>
-      <div class="profit-shadow-stake"><span>Stake</span><strong>0u</strong><small>Research only</small></div>
-    </div>
-    <div class="profit-research-label">${escapeHtml(plainWords(row.label) || PROFIT_RESEARCH_LABEL)}</div>
-    ${(row.shadowLabel || row.researchLabel) ? `<div class="profit-research-label profit-research-shadow">${escapeHtml(row.shadowLabel || row.researchLabel || '')}${row.singleOnly || row.nhlShadow ? ' • SINGLE ONLY' : ''} • NEVER IN PARLAYS</div>` : ''}
-    <div class="profit-price-row"><span>${escapeHtml(formatAmericanOddsValue(row.oddsAmerican))} price</span><span>${escapeHtml(plainWords(bookName(row.priceSource) || row.priceSource) || 'observed price')}</span><span>${row.singleOnly ? 'Single only, never a filler leg' : 'Site call: ' + escapeHtml((row.websiteDecision || 'PASS').toLowerCase())}</span></div>
-    <div class="profit-metric-grid">
-      <div class="primary"><span>Model probability</span><strong>${escapeHtml(formatProbabilityValue(row.modelProbability))}</strong></div>
-      <div><span>${escapeHtml(baselineLabel)}</span><strong>${escapeHtml(formatProbabilityValue(row.baselineProbability))}</strong></div>
-      <div><span>Model gap</span><strong>${escapeHtml(edgePp)}</strong></div>
-    </div>
-    ${notes.length ? `<div class="profit-shadow-warning">${notes.map(note => escapeHtml(note)).join(' ')}</div>` : ''}
-  </article>`;
+  if (Array.isArray(row.variantsSupporting) && row.variantsSupporting.length) {
+    notes.unshift(`${row.variantsSupporting.length}${row.variantsScored ? ` of ${row.variantsScored}` : ''} versions of the model agree.`);
+  }
+  const book = bookName(row.priceSource) || row.priceSource || '';
+  const source = plainWords(row.source || row.sourceKey);
+  const model = formatProbabilityValue(row.modelProbability);
+  const baseline = formatProbabilityValue(row.baselineProbability);
+  const game = String(row.game || '');
+  const title = withoutMatchup(String(row.pick || 'Unnamed pick'));
+  return stripRow({
+    title,
+    meta: [sportName(row.sport || ''), row.player && !title.includes(row.player) ? row.player : '', gameAndTime(game, row.startTime)].filter(Boolean).join(', '),
+    note: `Our model says ${model}. ${row.baselineKind === 'no_vig' ? `The book’s price implies ${baseline}.` : `The price needs ${baseline}.`}`,
+    price: formatAmericanOddsValue(row.oddsAmerican),
+    more: `<p>${source ? `From our ${escapeHtml(source)}. ` : ''}${book ? `${escapeHtml(plainWords(book))} price. ` : ''}No money on it.</p>${notes.length ? `<p>${notes.map(note => escapeHtml(note)).join(' ')}</p>` : ''}`,
+  });
 }
 
 function profitDeskResearchSection(payload: ProfitDeskPayload | null, rows: ProfitDeskResearchRow[]): string {
-  const shortlist = payload?.desk_research_shortlist;
-  const label = shortlist?.label || PROFIT_RESEARCH_LABEL;
-  return `<section class="profit-section"><div class="profit-section-head"><div><div class="profit-section-kicker">${escapeHtml(label)}</div><h2>Picks worth a look</h2><p>Our own models' most likely picks where the model agrees with or beats the book. No money on any of them. Outside tip sites, NHL and tennis are left out.</p></div><span>${rows.length} ROW${rows.length === 1 ? '' : 'S'} • 0U</span></div>${rows.length
-    ? `<div class="profit-candidate-grid">${rows.map(profitDeskResearchCard).join('')}</div>`
-    : `<div class="profit-empty"><strong>No research rows on this slate</strong><span>${payload ? (shortlist ? 'No priced pregame in-house row cleared the research filters.' : 'This list started after this date.') : 'No Profit Desk list was published for this date.'}</span></div>`}</section>`;
+  if (!rows.length) return '';
+  return `<section class="profit-section">${stripHead('Picks worth a look', 'The likeliest picks from our own models where they agree with the book or beat it. No money on these.')}
+    <div class="sim-strip-grid">${rows.map(profitDeskResearchCard).join('')}</div></section>`;
 }
 
 function profitDeskMethodHtml(payload: ProfitDeskPayload | null): string {
-  const gates = payload?.policy?.gates && typeof payload.policy.gates === 'object' ? Object.entries(payload.policy.gates) : [];
-  const notes = Array.isArray(payload?.policy?.notes) ? payload.policy.notes : [];
-  const policyStatus = payload?.policy?.status || payload?.policy?.mode || payload?.phase || 'artifact unavailable';
+  const gates = (payload?.policy?.gates ?? {}) as Record<string, Record<string, unknown> | undefined>;
+  const rule = (lane: Record<string, unknown> | undefined): string => {
+    const [samples, days, sure, stake] = [lane?.minimumSourceSamples, lane?.minimumDistinctPriorDates, lane?.minimumProbabilityPositiveEv, lane?.stakeUnits].map(Number);
+    if (![samples, days, sure, stake].every(Number.isFinite)) return '';
+    return `<li>${stake === 1 ? 'One unit' : stake === 0.5 ? 'Half a unit' : `${stake} units`} needs at least ${samples} past picks from the source over ${days} days, and at least a ${Math.round(sure * 100)}% chance that the bet is a good one.</li>`;
+  };
+  const perGame = Number(gates.portfolio?.maximumPerCanonicalGame), perMode = Number(gates.portfolio?.maximumPerMode);
   return `<section class="profit-section profit-method">
-    <div class="profit-section-head"><div><div class="profit-section-kicker">HOW PICKS GET MONEY</div><h2>How a pick earns a stake</h2><p>Every bet starts from a real sportsbook price. A pick only gets money if that kind of bet has beaten the book before, and small samples count for less. Strong picks get 1 unit, value picks half a unit, and the source has to be approved first. Everything else gets nothing.</p></div><span>${escapeHtml(String(policyStatus).toUpperCase())}</span></div>
-    <div class="profit-policy-grid">
-      <div><div class="profit-policy-title">Promotion requirements</div>${gates.length ? `<dl>${gates.map(([key, value]) => `<div><dt>${escapeHtml(humanizeProfitGate(key))}</dt><dd>${escapeHtml(formatProfitGateValue(value))}</dd></div>`).join('')}</dl>` : '<p>No policy gates were published for this date. That is itself a blocker; nothing can be promoted.</p>'}</div>
-      <div><div class="profit-policy-title">Where to see the evidence</div><p>The promotion requirements beside this note are the full rule set. Each source&rsquo;s settled record, ROI, and weekday form live under Rankings &mdash; filter that page to a single source to read the evidence behind any candidate. Live recordkeeping begins only after promotion${payload?.policy?.firstLiveDate ? ` on ${escapeHtml(dateLabel(payload.policy.firstLiveDate, true))}` : ''}.</p>${notes.length ? `<ul>${notes.map(note => `<li>${escapeHtml(note)}</li>`).join('')}</ul>` : ''}</div>
-    </div>
+    <h2>When we put money on a pick</h2>
+    <ul>
+      <li>There has to be a real sportsbook price from before the game, and our cautious estimate has to beat it.</li>
+      <li>That kind of bet has to have made money before, in both halves of its record.</li>
+      ${rule(gates.edgeLane)}${rule(gates.valueLane)}
+      ${Number.isFinite(perGame) && Number.isFinite(perMode) ? `<li>No more than ${perGame} bet on a game, and no more than ${perMode} team bets and ${perMode} player bets in a day.</li>` : ''}
+      <li>If a kind of bet stops winning, it goes back to no money.</li>
+    </ul>
+    <p>Every source’s full record is under Records.</p>
   </section>`;
 }
 
@@ -4267,13 +3969,13 @@ function persistDailyFilterLedger(rows: DailyFilterLedgerRow[]): void {
 }
 
 const DAILY_FILTER_LABELS: Record<DailyFilterKey, string> = {
-  featured: 'Featured Picks',
-  picks: 'Top Picks',
-  consensus: 'Consensus',
-  sources: 'Active Sources',
-  dayform: 'Day Form',
+  featured: 'Featured',
+  picks: 'Top picks',
+  consensus: 'Sources agree',
+  sources: 'Recent form',
+  dayform: 'By weekday',
   fade: 'Fade',
-  research: 'Research',
+  research: 'Close calls',
 };
 
 // Every card each view ever showed, replayed from the full slate. Cached by
@@ -4353,40 +4055,25 @@ function computeDailyFilterLedger(buckets: DailyFilterBuckets): DailyFilterLedge
 }
 
 function dailyFilterRecordText(row: DailyFilterLedgerRow): string {
-  return `${row.wins}-${row.losses}${row.pushes ? `-${row.pushes}` : ''}`;
+  return `${row.wins.toLocaleString('en-US')}\u2013${row.losses.toLocaleString('en-US')}${row.pushes ? `\u2013${row.pushes}` : ''}`;
 }
 
 function dailyFilterRecordsHtml(): string {
   const cache = getDailyCache();
   if (!cache.buckets) {
     if (!cache.running) void computeDailyFilterBuckets(cache);
-    return '<div class="daily-filter-records" role="status">Calculating filter records…</div>';
+    return '<div class="daily-filter-records" role="status">Working out how each list has done…</div>';
   }
   const rows = computeDailyFilterLedger(cache.buckets);
-  const historyNote = isPickHistoryIncomplete()
-    ? 'Some historical records could not load. These records are incomplete; use Refresh to retry.'
+  const note = isPickHistoryIncomplete()
+    ? 'Some past results didn’t load, so these are incomplete. Refresh to try again.'
     : isPickHistoryLoading()
-    ? 'History is still loading, so these records will fill in.'
-    : 'Every card each view showed, replayed from the full slate with the same rules and ranking cutovers. Research replays its strongest sit-outs and pricey favorites, not every PASS. Fade counts the other side.';
-  const filterNote = dailyDecisionFilter === 'ALL'
-    ? 'Records follow the BET / LEAN / PASS filter above.'
-    : `Showing ${dailyDecisionFilterLabel(dailyDecisionFilter)} cards only.`;
-  return `<section class="daily-filter-records" aria-label="Best Bets filter records">
-    <div class="daily-filter-records-copy">
-      <div class="daily-filter-records-kicker">FILTER RECORDS${dailyDecisionFilter === 'ALL' ? '' : ` · ${escapeHtml(dailyDecisionFilterLabel(dailyDecisionFilter).toUpperCase())}`}</div>
-      <div class="daily-filter-records-title">How each view has done</div>
-      <p>${escapeHtml(historyNote)} ${escapeHtml(filterNote)} Unique markets only. Open picks stay out of the win-loss until they grade.</p>
-    </div>
-    <div class="daily-filter-records-grid">${rows.map(row => {
-      const tone = row.decided === 0 ? 'is-empty' : (row.winRate != null && row.winRate >= 0.5 ? 'is-up' : 'is-down');
-      const rate = row.winRate == null ? '—' : `${(row.winRate * 100).toFixed(0)}%`;
-      const pending = row.pending ? ` • ${row.pending} open` : '';
-      return `<article class="daily-filter-record ${tone}">
-        <div class="daily-filter-record-label">${escapeHtml(row.label)}</div>
-        <div class="daily-filter-record-line">${escapeHtml(dailyFilterRecordText(row))}</div>
-        <div class="daily-filter-record-meta">${escapeHtml(rate)} • ${row.dates} slate${row.dates === 1 ? '' : 's'}${escapeHtml(pending)}</div>
-      </article>`;
-    }).join('')}</div>
+    ? 'Past results are still loading.'
+    : `Every pick each list has shown${dailyDecisionFilter === 'ALL' ? '' : `, counting only “${dailyDecisionFilterLabel(dailyDecisionFilter)}”`}. Open picks don’t count until they’re graded.`;
+  return `<section class="daily-filter-records" aria-label="How each list has done">
+    <div class="sim-strip-head"><h2>How each list has done</h2><p>${escapeHtml(note)}</p></div>
+    <table class="plain-table"><thead><tr><th scope="col">List</th><th scope="col">Record</th><th scope="col">Won</th><th scope="col">Days</th></tr></thead><tbody>${rows.map(row =>
+      `<tr><th scope="row">${escapeHtml(row.label)}</th><td class="daily-filter-record-line">${escapeHtml(dailyFilterRecordText(row))}</td><td>${row.winRate == null ? '' : `${(row.winRate * 100).toFixed(0)}%`}</td><td>${row.dates}</td></tr>`).join('')}</tbody></table>
   </section>`;
 }
 
@@ -4445,7 +4132,6 @@ function renderDaily(): void {
   const live = key === centralDateKey();
   const board = buildDailyShortlist(key, live);
   const {
-    stats,
     featuredGroups,
     topGroups,
     researchGroups,
@@ -4453,31 +4139,26 @@ function renderDaily(): void {
     dayForms,
     fadeBoard,
     consensusPicks,
-    priceyCount,
   } = board;
   if (activePickMode === 'player' && dailyView === 'consensus') dailyView = 'featured';
   const dayName = weekdayLabel(key) || 'Day';
   const dayFormCount = dayForms.filter(form => form.decided >= 3 && form.todayCalls.length).length;
   const consensusCount = consensusPicks.length;
   const viewOptionsBase: DailyViewOption[] = [
-    { key: 'featured', label: 'Featured Picks', count: featuredGroups.length, description: 'In-house card at playable prices' },
-    { key: 'picks', label: 'Top Picks', count: topGroups.length, description: 'Unique actionable markets' },
-    { key: 'consensus', label: 'Consensus', count: consensusCount, description: 'All matching market signals' },
-    { key: 'sources', label: 'Active Sources', count: hotForms.length, description: 'Sources issuing BET/LEAN calls today' },
-    { key: 'dayform', label: 'Day Form', count: dayFormCount, description: `How sources do on ${dayName}s` },
-    { key: 'fade', label: 'Fade', count: fadeBoard.candidates.length, description: `Cold-source picks to bet against` },
-    { key: 'research', label: 'Research', count: researchGroups.length, description: activePickMode === 'player' ? 'Next-best prop candidates' : 'Strong sit-outs at playable prices' },
+    { key: 'featured', label: 'Featured', count: featuredGroups.length, description: 'Our own MLB, WNBA and MLS models, only at prices worth taking' },
+    { key: 'picks', label: 'Top picks', count: topGroups.length, description: 'The strongest bets and leans' },
+    { key: 'consensus', label: 'Sources agree', count: consensusCount, description: 'At least two sources picked the same side' },
+    { key: 'sources', label: 'Recent form', count: hotForms.length, description: 'How each source did over its last three days of games, and its picks today' },
+    { key: 'dayform', label: `${dayName}s`, count: dayFormCount, description: `How each source has done on past ${dayName}s` },
+    { key: 'fade', label: 'Fade', count: fadeBoard.candidates.length, description: `The other side of picks from sources that lose on ${dayName}s and have been losing lately` },
+    { key: 'research', label: 'Close calls', count: researchGroups.length, description: activePickMode === 'player' ? 'Props that just missed Top picks' : 'Decent prices our models passed on' },
   ];
   const viewOptions = viewOptionsBase.filter(option => activePickMode !== 'player' || option.key !== 'consensus');
   const activeView = viewOptions.find(option => option.key === dailyView) || viewOptions[0];
-  const sortOptions: Array<{ key: DailySort; label: string; description: string }> = [
-    { key: 'time', label: 'By Time', description: 'Upcoming first' },
-    { key: 'percentage', label: 'By Percentage', description: 'Highest model % first' },
+  const sortOptions: Array<{ key: DailySort; label: string }> = [
+    { key: 'time', label: 'Start time' },
+    { key: 'percentage', label: 'Best chance first' },
   ];
-  const activeSort = sortOptions.find(option => option.key === dailySort) || sortOptions[0];
-  const researchSubtitle = activePickMode === 'player'
-    ? 'Next-best player prop candidates and pass research, excluding anything already in Top Picks.'
-    : 'The slate’s strongest in-house sit-outs at a playable price (better than -300), excluding anything already in Top Picks. Heavy favorites are not added to fill the card.';
   const featuredVisible = filterDailyGroups(featuredGroups);
   const topVisible = filterDailyGroups(topGroups);
   const researchVisible = filterDailyGroups(researchGroups);
@@ -4498,52 +4179,34 @@ function renderDaily(): void {
     research: researchGroups.map(group => group.primary),
   };
   const decisionCounts = dailyDecisionFilterCounts(viewDecisionPool[dailyView] || []);
-  const dailyDecisionFilterHtml = `<div class="research-filter-row daily-decision-filter" role="group" aria-label="Best Bets decision filter">
+  const callKinds = (['BET', 'LEAN', 'PASS'] as const).filter(filter => decisionCounts[filter] > 0).length;
+  const dailyDecisionFilterHtml = callKinds < 2 && dailyDecisionFilter === 'ALL' ? '' : `<div class="research-filter-row daily-decision-filter" role="group" aria-label="Which calls to show">
       ${DAILY_DECISION_FILTERS.map(filter => (
         `<button type="button" class="rank-filter-btn ${dailyDecisionFilter === filter ? 'active' : ''}" data-daily-decision="${escapeHtml(filter)}" aria-pressed="${dailyDecisionFilter === filter}"><span class="rank-filter-label">${escapeHtml(dailyDecisionFilterLabel(filter))}</span><span class="rank-filter-count">${decisionCounts[filter]}</span></button>`
       )).join('')}
     </div>`;
-  const featuredEmptyTitle = live
-    ? 'Sit this one out'
-    : 'No featured picks on this date';
-  const featuredEmptySub = dailyDecisionFilter === 'ALL'
-    ? 'Featured only publishes MLB Total, MLB Team Total, MLB ML, WNBA ML, WNBA Total, and MLS Total at posted prices, in the same ranking windows those sources actually print. WNBA ML may keep heavy juice; everything else skips -150 or worse. An empty Featured card is not an empty slate. Profit Desk shows the research shortlist when nothing is staked.'
-    : `No Featured pick matches ${dailyDecisionFilterLabel(dailyDecisionFilter)}. Try All.`;
-  const featuredIntro = featuredVisible.length
-    ? '<div class="daily-dayform-warning daily-featured-intro"><strong>This is not a stake.</strong> Profit Desk is the only place a unit is greater than zero, and it sits out until an approval names the source, market, and model. Featured is a research shortlist. Do not parlay it to manufacture action.</div>'
-    : '';
+  const nothing = (title: string, fallback = ''): string => emptyNote(title, dailyDecisionFilterEmptySub(activeView.label, fallback));
   const activeBody = dailyView === 'featured'
-    ? dailySection(
-      'Featured Picks',
-      'MLB Total, MLB Team Total, MLB ML, WNBA ML, WNBA Total, and MLS Total. Posted price required. Same ranking cutovers as the source records. Juice allowed only on WNBA ML.',
-      `${featuredIntro}${dailyPickGrid(featuredVisible, featuredEmptyTitle, featuredEmptySub)}`,
-      `${featuredVisible.length} playable pick${featuredVisible.length === 1 ? '' : 's'}`,
-    )
+    ? dailyPickGrid(featuredVisible, live ? 'Nothing featured today' : 'Nothing was featured that day', dailyDecisionFilterEmptySub(activeView.label, 'Featured only covers MLB, WNBA and MLS, and skips prices of -150 or worse except on WNBA moneylines.'))
     : dailyView === 'picks'
-    ? dailySection('Top Picks', 'Greenlights, value, and high-probability BET/LEAN calls merged into one card per market.', dailyPickGrid(topVisible, 'Nothing qualifies yet', dailyDecisionFilterEmptySub('Top Picks', 'This view fills in when today’s picks meet its rules.')), `${topVisible.length} unique markets`)
+    ? dailyPickGrid(topVisible, 'No top picks yet', dailyDecisionFilterEmptySub(activeView.label, 'They show up as today’s picks come in.'))
     : dailyView === 'consensus'
-      ? dailySection('Consensus Signals', 'Same market selection from at least two independent sources.', dailyConsensusCards(consensusVisible, dailyDecisionFilterEmptySub('Consensus', 'Two independent sources must make the same market selection.')), `${consensusVisible.length} matching signals`)
+      ? dailyConsensusCards(consensusVisible, dailyDecisionFilterEmptySub(activeView.label, 'Two sources have to pick the same side.'))
       : dailyView === 'sources'
-        ? dailySection('Hot Sources', 'Recent three-slate form plus each source’s unique BET/LEAN calls today.', hotFormsVisible.length ? `<div class="daily-model-grid">${hotFormsVisible.map(dailyHotModelCard).join('')}</div>` : `<div class="daily-empty"><div class="daily-empty-title">No hot source has a published call in this filter</div><div class="daily-empty-sub">${escapeHtml(dailyDecisionFilterEmptySub('Hot Sources', 'This view appears when a source has enough recent decisions and a current greenlight.'))}</div></div>`, `${hotFormsVisible.length} active sources`)
+        ? hotFormsVisible.length ? `<div class="source-form-grid">${hotFormsVisible.map(dailyHotModelCard).join('')}</div>` : nothing('No source has both recent results and a pick today')
         : dailyView === 'dayform'
-          ? dailySection(`For ${dayName}s`, `Every source publishing today, ranked by its record on past ${dayName}s only. Some days of the week are simply weaker — this shows who has actually delivered on this one.`, !dayFormsVisible.length && dailyDecisionFilter !== 'ALL' ? `<div class="daily-empty"><div class="daily-empty-title">No Day Form pick in this filter</div><div class="daily-empty-sub">${escapeHtml(dailyDecisionFilterEmptySub('Day Form', ''))}</div></div>` : dailyDayFormBody(key, dayFormsVisible, board.formsBySource), `${dayFormsVisible.filter(form => form.decided >= 3 && form.todayCalls.length).length} ranked source${dayFormsVisible.filter(form => form.decided >= 3 && form.todayCalls.length).length === 1 ? '' : 's'} with calls today`)
+          ? !dayFormsVisible.length && dailyDecisionFilter !== 'ALL' ? nothing('No picks here') : dailyDayFormBody(key, dayFormsVisible, board.formsBySource)
           : dailyView === 'fade'
-            ? dailySection(`Fade Board for ${dayName}s`, `The inverse of Day Form: picks published today by sources that are cold on ${dayName}s AND cold over the last ${FADE_RECENT_DAYS} days, with any in-form agreement cancelling the fade.`, !fadeVisible.candidates.length && dailyDecisionFilter !== 'ALL' ? `<div class="daily-empty"><div class="daily-empty-title">No fade candidate in this filter</div><div class="daily-empty-sub">${escapeHtml(dailyDecisionFilterEmptySub('Fade', ''))}</div></div>` : dailyFadeBody(key, fadeVisible), `${fadeVisible.candidates.length} clean fade${fadeVisible.candidates.length === 1 ? '' : 's'}`)
-            : dailySection('Research Queue', researchSubtitle, dailyPickGrid(researchVisible, 'Nothing qualifies yet', dailyDecisionFilterEmptySub('Research', 'This view fills in when today’s picks meet its rules.')), `${researchVisible.length} unique markets`);
+            ? !fadeVisible.candidates.length && dailyDecisionFilter !== 'ALL' ? nothing('Nothing to fade here') : dailyFadeBody(key, fadeVisible)
+            : dailyPickGrid(researchVisible, 'No close calls today', dailyDecisionFilterEmptySub(activeView.label, ''));
 
-  container.innerHTML = `<div class="daily-hero"><div class="daily-hero-row"><div><div class="daily-eyebrow">TODAY'S QUICK READ</div><div class="daily-title">The Shortlist</div><div class="daily-sub">${escapeHtml(dateLabel(key, true))} | For reading. Real bets are on Profit Desk.</div></div><div class="daily-clock-wrap"><div class="daily-clock-label">PICKS FOR</div><div class="daily-clock">${escapeHtml(key)}</div></div></div></div>
-    <div class="daily-view-shell">
-      <div class="daily-view-copy"><div class="daily-view-eyebrow">CHOOSE A VIEW</div><div class="daily-view-title">${escapeHtml(activeView.label)}</div><div class="daily-view-description">Sorted ${escapeHtml(activeSort.label.toLowerCase())}; ${stats.pending} picks remain open and ${priceyCount} are pricey favorites.</div></div>
-      <div class="daily-view-nav" role="tablist" aria-label="Daily shortlist categories">${viewOptions.map(option => `<button class="daily-view-tab ${option.key === 'featured' ? 'is-featured' : ''} ${dailyView === option.key ? 'active' : ''}" type="button" role="tab" aria-selected="${dailyView === option.key}" onclick="setDailyView('${option.key}')"><span class="daily-view-tab-count">${option.count}</span><span class="daily-view-tab-label">${option.label}</span><span class="daily-view-tab-desc">${option.description}</span></button>`).join('')}</div>
-      <div class="daily-controls-row">
-        ${inlineDatePickerHtml('daily', dailyCalendarOpen, 'Best Bets Date')}
-        <label class="daily-view-select-wrap"><span>Daily category</span><select class="daily-view-select" onchange="setDailyView(this.value)">${viewOptions.map(option => `<option value="${option.key}" ${dailyView === option.key ? 'selected' : ''}>${option.label} (${option.count})</option>`).join('')}</select></label>
-        <div class="daily-sort-control" role="group" aria-label="Sort best bets">${sortOptions.map(option => `<button type="button" class="${dailySort === option.key ? 'active' : ''}" onclick="setDailySort('${option.key}')"><span>${escapeHtml(option.label)}</span><small>${escapeHtml(option.description)}</small></button>`).join('')}</div>
-        ${dailyDecisionFilterHtml}
-      </div>
-    </div>
+  container.innerHTML = `<div class="page-head"><h1>Best bets</h1>${inlineDatePickerHtml('daily', dailyCalendarOpen, 'Best bets')}</div>
+    <p class="page-sub">${escapeHtml(dateLabel(key, true))}. A shortlist to read through. Bets with money on them are under Profit desk.</p>
+    <div class="daily-view-nav" role="tablist" aria-label="Lists">${viewOptions.map(option => `<button class="daily-view-tab ${dailyView === option.key ? 'active' : ''}" type="button" role="tab" aria-selected="${dailyView === option.key}" onclick="setDailyView('${option.key}')">${escapeHtml(option.label)} <span class="daily-view-tab-count">${option.count}</span></button>`).join('')}</div>
+    <div class="daily-controls-row"><p class="daily-view-description">${escapeHtml(activeView.description)}.</p>
+      <label class="daily-sort-control"${activeView.count && ['featured', 'picks', 'consensus', 'research'].includes(dailyView) ? '' : ' hidden'}>Sort by <select onchange="setDailySort(this.value)">${sortOptions.map(option => `<option value="${option.key}" ${dailySort === option.key ? 'selected' : ''}>${escapeHtml(option.label)}</option>`).join('')}</select></label></div>
+    ${dailyDecisionFilterHtml}
     <div class="daily-active-content">${activeBody}</div>
-    <div class="daily-disclaimer"><strong>Quick read, not a blind card.</strong> Model probability estimates the chance of winning. Edge compares that chance with the market price. Recent records and consensus add context, but none guarantees the next result. Duplicate market cards are merged, with every contributing source shown inside the card.</div>
     <div id="daily-records">${dailyFilterRecordsHtml()}</div>`;
   bindInlineDatePicker('daily');
   bindPickCards(container);
@@ -4584,83 +4247,55 @@ function renderProfit(): void {
   const modeSummary = profitDeskModeSummary(payload);
   const researchQualified = numericSummary(modeSummary?.researchQualified ?? modeSummary?.shadowQualified, modeCandidates.filter(candidate => candidate.tier === 'edge' || candidate.tier === 'value').length);
   const liveQualified = numericSummary(modeSummary?.liveQualified, 0);
-  const viewOptions: Array<{ key: ProfitView; label: string; count: number; description: string }> = [
-    { key: 'card', label: 'Card', count: cardCandidates.length, description: 'Qualified picks with real stakes' },
-    { key: 'watchlist', label: 'Watchlist', count: watchCandidates.length, description: 'Picks that almost made it, and why they didn\'t' },
-    { key: 'research', label: 'Research', count: researchRows.length + researchPropRows.length, description: 'Picks worth a look, with no money on them' },
-    { key: 'method', label: 'Method', count: 4, description: 'How a pick earns a stake' },
+  const lookCount = researchRows.length + researchPropRows.length;
+  // Some picks qualify but don't make the card, because of the limits per game and per day.
+  const bets = modeCandidates.filter(candidate => candidate.portfolioSelected || portfolioKeys.has(profitDeskCandidateKey(candidate))).length;
+  const viewOptions: Array<{ key: ProfitView; label: string; count: number | null }> = [
+    { key: 'card', label: 'Bets', count: cardCandidates.length },
+    { key: 'watchlist', label: 'Just missed', count: watchCandidates.length },
+    { key: 'research', label: 'Worth a look', count: lookCount },
+    { key: 'method', label: 'How it works', count: null },
   ];
-  const activeView = viewOptions.find(option => option.key === profitView) || viewOptions[0];
-  const cardSection = profitDeskCandidateSection(
-    'Live Card',
-    'Only picks with a proven record behind them. Strong ones get 1 unit, value ones half a unit, and only once the source is approved.',
-    cardCandidates,
-    'No candidate qualified for a stake',
-    payload
-      ? (researchRows.length + researchPropRows.length) > 0
-        ? 'Nothing is worth betting today. The list below is for reading only, with no money on it.'
-        : 'Nothing passed the checks today, so sit this one out.'
-      : 'No Profit Desk list was published for this date.',
-  );
-  const researchOnEmptyCard = cardCandidates.length === 0 && (researchRows.length + researchPropRows.length) > 0
-    ? profitDeskResearchSection(payload, researchRows) + profitDeskResearchPropSection(payload, researchPropRows)
-    : '';
+  const looks = profitDeskResearchSection(payload, researchRows) + profitDeskResearchPropSection(payload, researchPropRows);
+  const unpublished = `The list for ${dateLabel(key)} isn’t out.`;
   const activeBody = profitView === 'card'
-    ? cardSection + researchOnEmptyCard
+    ? cardCandidates.length
+      ? profitDeskCandidateSection(cardCandidates, '', '')
+      : looks || emptyNote('No bets', payload ? 'Nothing passed the checks, so there’s nothing to bet.' : unpublished)
     : profitView === 'watchlist'
-      ? profitDeskCandidateSection(
-        'Almost made it',
-        'Each pick here shows what kept it off the card.',
-        watchCandidates,
-        'No blocked candidates in this scope',
-        payload ? 'Try All Sports or clear a Home sport/source filter.' : 'Nothing published for this date yet.',
-      )
+      ? profitDeskCandidateSection(watchCandidates, 'Nothing came close', payload ? '' : unpublished)
       : profitView === 'research'
-        ? profitDeskResearchSection(payload, researchRows) + profitDeskResearchPropSection(payload, researchPropRows)
+        ? looks || emptyNote('Nothing worth a look', payload ? '' : unpublished)
         : profitDeskMethodHtml(payload);
   const summary = payload?.summary;
   const record = summary?.liveRecordToDate || summary?.liveRecord;
-  const decisionTitle = liveQualified > 0 ? `${liveQualified} live pick${liveQualified === 1 ? '' : 's'}` : 'Sit out';
-  const decisionDetail = liveQualified > 0
-    ? 'These have real money on them. Strong picks are 1 unit, value picks half a unit.'
-    : researchQualified > 0
-      ? `${researchQualified} pick${researchQualified === 1 ? ' looks' : 's look'} good but ${researchQualified === 1 ? 'is' : 'are'} still being tested, so no money yet.`
-      : (researchRows.length + researchPropRows.length) > 0
-      ? 'Nothing is worth betting today. The list here is for reading only.'
-      : 'No position, no forced action, and no fallback to unpriced picks.';
-  const pipelineState = payload
-    ? `${String(payload.policy?.status || payload.policy?.mode || payload.phase || 'live').toUpperCase()} • ${escapeHtml(payload.engineVersion || 'profit desk')} • generated ${escapeHtml(formatProfitDeskGeneratedAt(payload.generatedAt))}`
-    : 'MISSING ARTIFACT • PIPELINE HAS NOT PUBLISHED THIS DATE';
+  const today = key === centralDateKey();
+  const decisionTitle = !payload ? 'Nothing published' : bets > 0 && liveQualified > 0 ? countOf(bets, 'bets') : 'No bets';
+  const decisionDetail = !payload ? unpublished
+    : liveQualified > 0 ? 'These have money on them. Strong picks get one unit, good-value picks half a unit.'
+      : researchQualified > 0
+        ? `${countOf(researchQualified, 'picks')} ${researchQualified === 1 ? 'looks' : 'look'} good but ${researchQualified === 1 ? 'is' : 'are'} still being tested, so no money yet.`
+        : `Nothing is worth betting ${today ? 'today' : 'that day'}.${lookCount ? ' The picks below are only worth a look.' : ''}`;
   const evaluated = numericSummary(modeSummary?.candidatesEvaluated ?? modeSummary?.candidateCount, modeCandidates.length);
   const observed = numericSummary(modeSummary?.observedPriceCandidates, modeCandidates.filter(candidate => Boolean(candidate.price?.source)).length);
-  const selected = numericSummary(modeSummary?.portfolioCandidates ?? modeSummary?.selected, cardCandidates.length);
+  const checked = payload ? [
+    evaluated ? `We checked ${countOf(evaluated, 'picks')}; ${observed} had a real price.` : '',
+    payload.generatedAt ? `Updated ${formatProfitDeskGeneratedAt(payload.generatedAt)}.` : '',
+  ].filter(Boolean).join(' ') : '';
+  const wins = Number(record?.wins || 0), losses = Number(record?.losses || 0), pushes = Number(record?.pushes || 0);
+  const recordFacts: Array<[string, string]> = record && wins + losses + pushes ? [
+    ['Record', `${wins}\u2013${losses}${pushes ? `\u2013${pushes}` : ''}`],
+    ['Units', signedUnits(Number(record.netUnits || 0))],
+    ['Return', formatEvValue(record.roi)],
+    ['Beat the closing price by', record.avgClv == null ? '' : formatEvValue(record.avgClv)],
+  ] : [];
 
-  container.innerHTML = `<div class="profit-desk-shell">
-    <section class="profit-decision ${payload ? 'has-data' : 'is-missing'}" aria-labelledby="profit-desk-decision">
-      <div class="profit-decision-copy">
-        <div class="profit-kicker">${payload ? 'TODAY\'S CALL' : 'NOT PUBLISHED'}</div>
-        <h1 class="profit-decision-title" id="profit-desk-decision">${payload ? escapeHtml(decisionTitle) : 'No recommendation'}</h1>
-        <p class="profit-decision-detail">${payload ? escapeHtml(decisionDetail) : `No Profit Desk list was published for ${escapeHtml(key)}, so there's nothing to bet.`}</p>
-        <div class="profit-decision-badges"><span class="profit-status-badge">${payload && liveQualified > 0 ? `${liveQualified} WITH MONEY` : payload && researchQualified > 0 ? 'NO MONEY YET' : 'SIT OUT'}</span><span>${pipelineState}</span></div>
-      </div>
-      <div class="profit-decision-date">${inlineDatePickerHtml('profit', profitCalendarOpen, 'Profit Desk Date')}</div>
-    </section>
-    <section class="profit-summary" aria-label="Profit Desk summary">
-      ${profitSummaryMetric('Checked', evaluated)}
-      ${profitSummaryMetric('Had a price', observed)}
-      ${profitSummaryMetric('Look good', researchQualified, 'accent')}
-      ${profitSummaryMetric('Picked', selected)}
-      ${profitSummaryMetric('Betting', liveQualified, liveQualified ? 'positive' : 'neutral')}
-      ${profitSummaryMetric('Record', record ? `${Number(record.wins || 0)}-${Number(record.losses || 0)}${record.pushes ? `-${record.pushes}` : ''}` : '0-0', '', record ? `${signedUnits(Number(record.netUnits || 0))} • ${formatEvValue(record.roi)}${record.avgClv == null ? '' : ` • CLV ${formatEvValue(record.avgClv)}`}` : 'No real bets yet')}
-    </section>
-    <section class="profit-controls" aria-label="Profit Desk controls">
-      <div><div class="profit-control-kicker">SHOWING</div><div class="profit-control-title">${escapeHtml(activeView.label)}</div><p>${escapeHtml(activeView.description)}</p></div>
-      <div class="profit-view-tabs" role="tablist" aria-label="Profit Desk views">${viewOptions.map(option => `<button type="button" role="tab" aria-selected="${profitView === option.key}" class="${profitView === option.key ? 'active' : ''}" onclick="setProfitView('${option.key}')"><strong>${option.count}</strong><span>${escapeHtml(option.label)}</span></button>`).join('')}</div>
-      <div class="profit-sport-filter" role="group" aria-label="Filter Profit Desk candidates by sport"><span>SPORT</span>${['ALL', ...sports].map(sport => `<button type="button" data-profit-sport="${escapeHtml(sport)}" aria-pressed="${profitDeskSport === sport}" class="${profitDeskSport === sport ? 'active' : ''}">${escapeHtml(sport === 'ALL' ? 'All Sports' : sport)}</button>`).join('')}</div>
-    </section>
-    <div class="profit-active-view">${activeBody}</div>
-    <aside class="profit-proof-note">A pick only gets money when it has a real sportsbook price and that kind of bet has beaten the book before. If it stops doing that, it goes back to no money.</aside>
-  </div>`;
+  container.innerHTML = `<div class="page-head"><h1 id="profit-desk-decision">${escapeHtml(decisionTitle)}${payload ? today ? ' today' : ` on ${escapeHtml(dateLabel(key))}` : ''}</h1>${inlineDatePickerHtml('profit', profitCalendarOpen, 'Profit desk')}</div>
+    <p class="page-sub">${escapeHtml(decisionDetail)} ${escapeHtml(checked)}</p>
+    ${recordFacts.length ? `<h2 class="record-title">All bets so far</h2><dl class="record-list record-row">${recordFacts.filter(([, value]) => value).map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>` : ''}
+    <div class="daily-view-nav" role="tablist" aria-label="Profit desk lists">${viewOptions.map(option => `<button type="button" role="tab" aria-selected="${profitView === option.key}" class="daily-view-tab ${profitView === option.key ? 'active' : ''}" onclick="setProfitView('${option.key}')">${escapeHtml(option.label)}${option.count == null ? '' : ` <span class="daily-view-tab-count">${option.count}</span>`}</button>`).join('')}</div>
+    ${sports.length > 1 ? `<div class="research-filter-row" role="group" aria-label="Sport">${['ALL', ...sports].map(sport => `<button type="button" data-profit-sport="${escapeHtml(sport)}" aria-pressed="${profitDeskSport === sport}" class="rank-filter-btn ${profitDeskSport === sport ? 'active' : ''}">${escapeHtml(sport === 'ALL' ? 'All sports' : sportName(sport))}</button>`).join('')}</div>` : ''}
+    <div class="profit-active-view">${activeBody}</div>`;
   bindInlineDatePicker('profit');
   bindProfitDeskControls(container);
 }
@@ -4674,33 +4309,34 @@ const TRACK_SHAPE_ORDER: TrackResearchShapeId[] = [
 ];
 
 const TRACK_SHAPE_LABELS: Record<TrackResearchShapeId, string> = {
-  favorite_parlay: 'Favorite parlay',
-  multiplier_parlay: 'Multiplier parlay',
-  priced_side: 'Priced side',
+  favorite_parlay: 'Favorites parlay',
+  multiplier_parlay: 'Parlay of the day',
+  priced_side: 'Single picks',
   prop_pair: 'Prop pair',
-  streak_candidate: 'Streak candidate',
+  streak_candidate: 'Streak pick',
+};
+
+// What each idea is for, in the words of the app it suits.
+const TRACK_SHAPE_NOTES: Record<TrackResearchShapeId, string> = {
+  favorite_parlay: 'Heavy favorites put together.',
+  multiplier_parlay: 'Two or more likely picks that pay two to three times the stake.',
+  priced_side: 'One side at a fair price.',
+  prop_pair: 'Two player props for a pick’em entry.',
+  streak_candidate: 'One safe pick for a streak contest.',
 };
 
 const TRACK_SHAPE_AUDIENCES: Record<TrackResearchShapeId, string> = {
-  favorite_parlay: 'Polymarket US and Rebet research',
-  multiplier_parlay: 'Fliff research',
-  priced_side: 'Novig cash research',
-  prop_pair: 'Underdog research',
-  streak_candidate: 'Streaks research',
+  favorite_parlay: 'Polymarket US and Rebet',
+  multiplier_parlay: 'Fliff',
+  priced_side: 'Novig',
+  prop_pair: 'Underdog',
+  streak_candidate: 'Streaks',
 };
 
 function isTrackResearchCard(value: unknown): value is TrackResearchCard {
   return Boolean(value) && typeof value === 'object' && Array.isArray((value as TrackResearchCard).legs);
 }
 
-const MARKET_WORDS: Record<string, string> = {
-  h2h: 'moneyline',
-  moneyline: 'moneyline',
-  spread: 'spread',
-  spreads: 'spread',
-  total: 'total',
-  totals: 'total',
-};
 
 function plainWords(value?: string | null): string {
   if (!value) return '';
@@ -4715,72 +4351,60 @@ function plainWords(value?: string | null): string {
   return spaced;
 }
 
-function marketWords(market?: string | null): string {
-  if (!market) return '';
-  return MARKET_WORDS[market.toLowerCase()] || market;
+const BOOK_NAMES: Record<string, string> = { draftkings: 'DraftKings', 'draft kings': 'DraftKings', fanduel: 'FanDuel', betmgm: 'BetMGM', caesars: 'Caesars', 'espn bet': 'ESPN BET', espnbet: 'ESPN BET', bovada: 'Bovada', pinnacle: 'Pinnacle' };
+
+function bookLabel(value: string): string {
+  return BOOK_NAMES[value.trim().toLowerCase()] ?? value;
+}
+
+const FEED_NAMES: Record<string, string> = { covers: 'Covers', scores24: 'Scores24', sportsgambler: 'SportsGambler', sportytrader: 'SportyTrader', forebet: 'Forebet', tennistonic: 'TennisTonic', nflverse: 'nflverse' };
+
+/** Where a price came from, as a name: "scraped_feed:covers_props_mlb" is Covers. */
+function priceSourceName(value: unknown): string {
+  const text = String(value || '').trim();
+  if (!text || /^(posted_market|default_assumed|user_assumed)/.test(text)) return '';
+  const last = (text.split(':').pop() || '').replace(/ via ESPN$/, '').trim();
+  return FEED_NAMES[last.split('_')[0].toLowerCase()] ?? bookLabel(last);
 }
 
 function bookName(quoteSource?: string | null): string {
-  if (!quoteSource) return '';
-  const parts = quoteSource.split(':');
-  return (parts[parts.length - 1] || '').trim();
+  return priceSourceName(quoteSource);
 }
 
 function trackLegHtml(leg: TrackResearchLeg): string {
   const book = bookName(leg.quoteSource);
-  const meta = [
-    leg.sport,
-    `${formatAmericanOddsValue(leg.oddsAmerican)}${book ? ` at ${book}` : ''}`,
-  ].filter(Boolean).join(', ');
-  const screen = leg.viggedImpliedProbability == null
-    ? ''
-    : `That price implies ${formatProbabilityValue(leg.viggedImpliedProbability)} with the book's cut still in it, so it is not a win chance.`;
-  const detail = [leg.game, marketWords(leg.market), leg.player, leg.team, leg.startTime ? formatStart(leg.startTime) : ''].filter(Boolean).join(', ');
-  const sub = [detail, screen].filter(Boolean).join(' ');
-  return `<div class="parlay-leg">
-    <div class="parlay-leg-main">${escapeHtml(leg.pick)}</div>
-    <div class="parlay-leg-meta">${escapeHtml(meta)}</div>
-    <div class="parlay-leg-sub">${escapeHtml(sub)}</div>
-  </div>`;
+  const game = String(leg.game || '');
+  return stripRow({
+    title: withoutMatchup(String(leg.pick)),
+    meta: [sportName(leg.sport || ''), leg.player && !String(leg.pick).includes(leg.player) ? leg.player : '', gameAndTime(game, leg.startTime)].filter(Boolean).join(', '),
+    price: formatAmericanOddsValue(leg.oddsAmerican),
+    status: book,
+    tone: 'open',
+  });
 }
 
 function trackCardHtml(card: TrackResearchCard, label: string, audience: string): string {
   const combined = Number(card.combinedDecimalOdds);
-  const combinedText = Number.isFinite(combined) ? combined.toFixed(4) : '--';
-  return `<article class="parlay-card">
-    <div class="parlay-header">
-      <div>
-        <div class="parlay-title">${escapeHtml(label)}</div>
-        <div class="parlay-subtitle">${escapeHtml(audience)}, ${card.legs.length} legs</div>
-      </div>
-      <div class="parlay-meta"><strong>${escapeHtml(combinedText)}</strong><span>estimated combined price, no stake</span></div>
-    </div>
-    <div class="parlay-leg-list">${card.legs.map(trackLegHtml).join('')}</div>
-    <div class="parlay-warn">That combined price is worked out from quoted prices, not a ticket a book would take, and no money is on it.</div>
+  const american = !Number.isFinite(combined) || combined <= 1 ? null : combined >= 2 ? (combined - 1) * 100 : -100 / (combined - 1);
+  return `<article class="parlay-card" aria-label="${escapeHtml(label)}">
+    <header><strong>${card.legs.length} legs${american == null ? '' : `, about ${formatAmericanOddsValue(american)}`}</strong><span>${american == null ? '' : `${combined.toFixed(2)} times your stake. `}Estimated from each leg’s price, so a book may pay less.</span></header>
+    ${card.legs.map(trackLegHtml).join('')}
   </article>`;
 }
 
 function trackShapeBody(shapeId: TrackResearchShapeId, items: unknown[], label: string, audience: string): string {
   const cards = items.filter(isTrackResearchCard);
   const legs = items.filter((item): item is TrackResearchLeg => Boolean(item) && typeof item === 'object' && !isTrackResearchCard(item));
-  if (!cards.length && !legs.length) {
-    return '<div class="daily-empty"><div class="daily-empty-title">None</div><div class="daily-empty-sub">Empty shape. Research can publish with no picks.</div></div>';
-  }
-  const cardHtml = cards.map(card => trackCardHtml(card, label, audience)).join('');
-  const legHtml = legs.length
-    ? `<article class="parlay-card"><div class="parlay-header"><div><div class="parlay-title">${escapeHtml(label)}</div><div class="parlay-subtitle">${escapeHtml(audience)} | ${legs.length} posted | research | quote basis comparison | 0u</div></div></div><div class="parlay-leg-list">${legs.map(trackLegHtml).join('')}</div><div class="parlay-warn">Posted comparison quotes. Not placed tickets. Not verified edge. Units are 0.</div></article>`
-    : '';
-  return `<div class="parlay-grid">${cardHtml}${legHtml}</div>`;
+  if (!cards.length && !legs.length) return '';
+  return `${cards.map(card => trackCardHtml(card, label, audience)).join('')}${legs.length ? `<div class="sim-strip-grid">${legs.slice(0, 5).map(trackLegHtml).join('')}</div>${legs.length > 5 ? `<details class="research-reason"><summary>${legs.length - 5} more</summary><div>${legs.slice(5).map(trackLegHtml).join('')}</div></details>` : ''}` : ''}`;
 }
 
 function trackResearchSection(block: TrackResearchBlock, shapeId: TrackResearchShapeId): string {
   const shape = block.shapes?.[shapeId];
   const items = Array.isArray(shape) ? shape : [];
+  if (!items.length) return '';
   const label = TRACK_SHAPE_LABELS[shapeId];
-  const audience = block.audiences?.[shapeId] || TRACK_SHAPE_AUDIENCES[shapeId];
-  const note = block.notes?.[shapeId] || (shapeId === 'streak_candidate' ? 'Not a daily requirement.' : '');
-  const subtitle = [audience, note].filter(Boolean).join('. ');
-  return dailySection(label, subtitle, trackShapeBody(shapeId, items, label, audience), `${items.length}`);
+  return `<section class="profit-section">${stripHead(label, `${TRACK_SHAPE_NOTES[shapeId]} No money on it.`)}${trackShapeBody(shapeId, items, label, TRACK_SHAPE_AUDIENCES[shapeId])}</section>`;
 }
 
 function homeResearchHistory(): string {
@@ -4789,23 +4413,19 @@ function homeResearchHistory(): string {
     ...(getProfitDeskPayload(selectedDate)?.researchHistory ?? []),
   ].sort((a, b) => a.publishedAt.localeCompare(b.publishedAt));
   if (!published.length) return '';
+  const word = (result: string): string => RESULT_WORDS[result] ?? result;
   const rows = published.map(entry => {
     const item = entry.selection;
     const parlay = 'legs' in item;
     const legs = parlay ? item.legs : [item];
-    const label = parlay ? 'Multiplier parlay' : entry.kind === 'props' ? 'Player prop' : 'Picks worth a look';
-    const price = parlay ? ` · ${item.combinedDecimalOdds}× estimate` : '';
-    const picks = legs.map((leg, i) => {
-      const grade = parlay ? ` · ${entry.legResults[i]}` : '';
-      return `<div>${escapeHtml(leg.pick || '')} · ${escapeHtml(formatAmericanOddsValue(leg.oddsAmerican))}${escapeHtml(grade)}</div>`;
-    }).join('');
-    return `<li><strong>${escapeHtml(entry.result.toUpperCase())} · ${label}</strong>${escapeHtml(price)}
-      <span class="sim-card-meta"> · ${escapeHtml(formatStart(entry.publishedAt))}</span>${picks}</li>`;
+    const label = parlay ? 'Parlay' : entry.kind === 'props' ? 'Prop' : 'Pick';
+    const picks = legs.map((leg, i) => `${withoutMatchup(leg.pick || '')} ${formatAmericanOddsValue(leg.oddsAmerican)}${parlay ? ` (${word(entry.legResults[i]).toLowerCase()})` : ''}`).join('; ');
+    const game = parlay ? '' : gameAndTime((legs[0] as { game?: string }).game, '');
+    return `<tr><th scope="row">${escapeHtml(picks)}<span>${escapeHtml([game, `${label}, posted ${formatStart(entry.publishedAt)}`].filter(Boolean).join('. '))}</span></th><td class="${entry.result === 'win' ? 'positive' : entry.result === 'loss' ? 'negative' : ''}">${escapeHtml(word(entry.result))}</td></tr>`;
   });
   return `<details class="home-research-history"${selectedDate < centralDateKey() ? ' open' : ''}>
-    <summary>Pregame history · ${rows.length} picks and cards · 0u</summary>
-    <p class="sim-card-meta">First posted price per pick or combination. Cards can share legs.</p>
-    <ul>${rows.join('')}</ul></details>`;
+    <summary>Everything we posted for this day (${rows.length})</summary>
+    <table class="plain-table"><tbody>${rows.join('')}</tbody></table></details>`;
 }
 
 function renderHomeProfitDesk(): void {
@@ -4822,38 +4442,16 @@ function renderHomeProfitDesk(): void {
     ? trackResearchSection(block, 'multiplier_parlay')
     : '';
   const picks = rows.length ? profitDeskResearchSection(payload, rows) : '';
-  let empty = '';
-  if (!parlay && !picks) {
-    empty = isPickHistoryLoading() ? 'Loading Profit Desk picks…' : 'No Profit Desk research picks for this date.';
-  } else if (!parlay) {
-    empty = 'No multiplier parlay for this date.';
-  } else if (!picks) {
-    empty = 'No individual research picks for this date.';
-  }
-  section.hidden = false;
-  section.innerHTML = `<div class="sim-strip-head">
-      <div><div class="sim-strip-kicker">Research for ${escapeHtml(dateLabel(selectedDate))}, no stake</div>
-        <h2 id="home-profit-title">Profit Desk’s Pick of the Day</h2>
-      </div>
-    </div>
-    ${parlay || picks ? `<div class="home-profit-grid">${parlay}${picks}</div>` : ''}
-    ${empty && !history ? `<p class="sim-card-meta">${empty}</p>` : ''}${history}`;
+  const loading = !parlay && !picks && !history && isPickHistoryLoading();
+  section.hidden = !parlay && !picks && !history && !loading;
+  section.innerHTML = loading ? '<p class="research-empty">Loading the Profit desk…</p>' : `${picks}${parlay}${history}`;
 }
 
 function trackResearchHtml(payload: ParlayCardsPayload | null): string {
   const block = payload?.trackResearch;
   if (!block || typeof block !== 'object') return '';
-  const shapes = block.shapes || {};
-  const anyPicks = TRACK_SHAPE_ORDER.some(shapeId => Array.isArray(shapes[shapeId]) && (shapes[shapeId]?.length || 0) > 0);
-  const intro = anyPicks
-    ? 'Separate from All and from parlay rankings. Quote basis: comparison. Units: 0.'
-    : 'No research picks for this slate. Quote basis: comparison. Units: 0.';
   const sections = TRACK_SHAPE_ORDER.map(shapeId => trackResearchSection(block, shapeId)).join('');
-  return `<div class="track-research" data-track-research="true">${dailySection(
-    'Research',
-    `${intro} Not placed tickets. Not verified edge. Combined prices are estimates, not an executable parlay price. ${block.screen || 'The 90% screen is the vigged implied probability of the posted price, not a true win probability.'}`,
-    sections,
-  )}</div>`;
+  return sections ? `<div class="track-research" data-track-research="true">${sections}</div>` : '';
 }
 
 function renderParlays(): void {
@@ -4874,57 +4472,26 @@ function renderParlays(): void {
   const viewOptions = parlayFilterOptions(visibleCards, payload);
   const activeView = viewOptions.find(option => option.key === parlayView) || viewOptions[0];
   if (!viewOptions.some(option => option.key === parlayView)) parlayView = 'all';
-  const record = parlayRecordForCards(modeCards);
-  const twoLegCards = visibleCards.filter(card => card.legCount === 2).length;
-  const averageOdds = formatAmericanOddsValue(parlayAverageOdds(visibleCards));
-  const boardLabel = activePickMode === 'player' ? 'Player Prop' : 'Team';
-  const boardDescription = activePickMode === 'player'
-    ? 'Disciplined 2-leg slips from consensus-qualified, market-priced player props.'
-    : 'Disciplined 2-leg slips from sources with proven trailing edge over market prices.';
-  const generatedAt = payload?.generatedAt ? formatStart(payload.generatedAt) : 'TBD';
-  const resultOptions: Array<{ key: ResultMode; label: string; description: string }> = [
-    { key: 'pending', label: 'Open', description: 'Unsettled slips' },
-    { key: 'all', label: 'All', description: 'Every slip' },
-    { key: 'settled', label: 'Results', description: 'Settled slips' },
+  const modeName = activePickMode === 'player' ? 'player prop' : 'team';
+  const resultOptions: Array<{ key: ResultMode; label: string }> = [
+    { key: 'pending', label: 'Open' },
+    { key: 'all', label: 'All' },
+    { key: 'settled', label: 'Results' },
   ];
-  const emptyModeBody = !modeCards.length && otherModeCount
-    ? dailySection(
-      `No ${boardLabel} Slips`,
-      `${otherMode === 'team' ? 'Team' : 'Player'} mode has ${otherModeCount} slip${otherModeCount === 1 ? '' : 's'} for this date.`,
-      `<div class="daily-empty"><div class="daily-empty-title">Switch to ${otherMode === 'team' ? 'Team' : 'Player'} mode for this slate</div><div class="daily-empty-sub">The parlay engine keeps Team and Player boards separate so one side cannot crowd out the other.</div></div>`,
-    )
+  const body = !payload ? '' : !modeCards.length
+    ? otherModeCount ? `<p class="research-empty">No ${modeName} parlays for this day. Switch to ${otherMode === 'team' ? 'Team picks' : 'Player props'} at the top to see ${countOf(otherModeCount, 'parlays')}.</p>` : ''
+    : `${resultControl(resultOptions, parlayResultMode)}
+      ${viewOptions.length > 2 ? `<div class="daily-view-nav" role="tablist" aria-label="Kinds of parlay">${viewOptions.map(option => `<button class="daily-view-tab ${activeView.key === option.key ? 'active' : ''}" type="button" role="tab" aria-selected="${activeView.key === option.key}" onclick="setParlayView('${escapeHtml(option.key)}')">${escapeHtml(option.label)} <span class="daily-view-tab-count">${option.count}</span></button>`).join('')}</div>` : ''}
+      <div class="daily-active-content">${parlaySections(visibleCards, parlayView, payload)}</div>`;
+  const rankings = payload ? parlayRankingsPanel(parlayRankingsForCards(parlayRankingCardsForDate(key, modeCards, payload.engineVersion), payload)) : '';
+  const ideas = trackResearchHtml(payload);
+  container.innerHTML = body || rankings || ideas
+    ? `${body ? `<section class="profit-section">${stripHead('Parlays', `Two picks combined, for ${dateLabel(key, true)}. We track these; they aren’t bets.`)}${body}</section>` : ''}${ideas}${rankings}`
     : '';
-  const noDatePayloadBody = !payload
-    ? dailySection(
-      'No Parlay Payload',
-      'No generated parlay-card file exists for the selected date.',
-      '<div class="daily-empty"><div class="daily-empty-title">No slips generated for this date</div><div class="daily-empty-sub">Pick another date or wait for the next parlay-card refresh.</div></div>',
-    )
-    : '';
-  const activeBody = noDatePayloadBody || emptyModeBody || parlaySections(visibleCards, parlayView, payload);
-  const rankingsPanel = payload ? parlayRankingsPanel(parlayRankingsForCards(parlayRankingCardsForDate(key, modeCards, payload.engineVersion), payload)) : '';
-  const researchPanel = trackResearchHtml(payload);
+}
 
-  container.innerHTML = `<div class="daily-hero"><div class="daily-hero-row"><div><div class="daily-eyebrow">PARLAY BOARD</div><div class="daily-title">${escapeHtml(boardLabel)} Parlays</div><div class="daily-sub">${escapeHtml(dateLabel(key, true))} | ${escapeHtml(boardDescription)}</div></div><div class="daily-clock-wrap"><div class="daily-clock-label">SLATE</div><div class="daily-clock">${escapeHtml(key)}</div><div class="daily-countdown">Updated ${escapeHtml(generatedAt)}</div></div></div></div>
-    <div class="daily-stats-strip">
-      <div class="daily-stat"><div class="daily-stat-val accent">${twoLegCards}</div><div class="daily-stat-label">Shown 2-Leg Slips</div></div>
-      <div class="daily-stat"><div class="daily-stat-val">${visibleCards.length}</div><div class="daily-stat-label">Shown Slips</div></div>
-      <div class="daily-stat"><div class="daily-stat-val accent3">${escapeHtml(averageOdds)}</div><div class="daily-stat-label">Shown Avg Odds</div></div>
-      <div class="daily-stat"><div class="daily-stat-val neutral">${escapeHtml(parlayRecordText(record))}</div><div class="daily-stat-label">Card Record</div></div>
-      <div class="daily-stat"><div class="daily-stat-val">${teamCardCount}/${playerCardCount}</div><div class="daily-stat-label">Team / Player</div></div>
-    </div>
-    <div class="daily-view-shell">
-      <div class="daily-view-copy"><div class="daily-view-eyebrow">FILTER PARLAYS</div><div class="daily-view-title">${escapeHtml(activeView.label)}</div><div class="daily-view-description">Records count each whole parlay slip once; leg results only decide whether the card wins, loses, pushes, or stays open.</div></div>
-      <div class="daily-view-nav" role="tablist" aria-label="Parlay board filters">${viewOptions.map(option => `<button class="daily-view-tab ${parlayView === option.key ? 'active' : ''}" type="button" role="tab" aria-selected="${parlayView === option.key}" onclick="setParlayView(${escapeHtml(JSON.stringify(option.key))})"><span class="daily-view-tab-count">${option.count}</span><span class="daily-view-tab-label">${option.label}</span><span class="daily-view-tab-desc">${option.description}</span></button>`).join('')}</div>
-      <div class="daily-controls-row">
-        ${inlineDatePickerHtml('parlay', parlayCalendarOpen, 'Parlay Date')}
-        <label class="daily-view-select-wrap"><span>Parlay filter</span><select class="daily-view-select" onchange="setParlayView(this.value)">${viewOptions.map(option => `<option value="${escapeHtml(option.key)}" ${parlayView === option.key ? 'selected' : ''}>${escapeHtml(option.label)} (${option.count})</option>`).join('')}</select></label>
-        <div class="daily-sort-control" role="group" aria-label="Parlay result filter">${resultOptions.map(option => `<button type="button" class="${parlayResultMode === option.key ? 'active' : ''}" onclick="setParlayResultMode('${option.key}')"><span>${escapeHtml(option.label)}</span><small>${escapeHtml(option.description)}</small></button>`).join('')}</div>
-      </div>
-    </div>
-    <div class="daily-active-content">${activeBody}${rankingsPanel}${researchPanel}</div>
-    <div class="daily-disclaimer"><strong>Parlay tracking, not a forced ticket.</strong> Odds are multiplied from individual American prices, hit probability is anchored to market-implied leg probabilities plus each source's proven trailing edge, and every generated slip is tracked at 1u as one card for rankings.</div>`;
-  bindInlineDatePicker('parlay');
+function resultControl(options: Array<{ key: ResultMode; label: string }>, active: ResultMode): string {
+  return `<div class="home-mode-segment" role="group" aria-label="Which parlays to show">${options.map(option => `<button type="button" class="home-mode-btn ${active === option.key ? 'active' : ''}" aria-pressed="${active === option.key}" onclick="setParlayResultMode('${option.key}')">${option.label}</button>`).join('')}</div>`;
 }
 
 // A date change or history refresh should only rebuild the visible tab.
@@ -5056,10 +4623,6 @@ function findEspnEventForPick(pick: Pick, events: unknown[]): { event: Record<st
   return null;
 }
 
-function findEspnGame(pick: Pick, events: unknown[]): Record<string, unknown> | null {
-  return findEspnEventForPick(pick, events)?.game || null;
-}
-
 function espnStatus(event: Record<string, unknown>, game: Record<string, unknown>): Record<string, unknown> {
   const status = game.status || event.status;
   if (!status || typeof status !== 'object') return {};
@@ -5085,20 +4648,20 @@ function homeScoreInfo(sport: string, event: Record<string, unknown>, game: Reco
   const awayScore = Number(away.score);
   const homeScore = Number(home.score);
   const hasScore = Number.isFinite(awayScore) && Number.isFinite(homeScore);
-  const score = hasScore ? `${teamCode(away)} ${awayScore} - ${teamCode(home)} ${homeScore}` : '';
+  const score = hasScore ? `${teamCode(away)} ${awayScore}, ${teamCode(home)} ${homeScore}` : '';
   const startTime = String(game.date || event.date || '');
   const tone: HomeScoreInfo['tone'] = delayed ? 'delayed' : final ? 'final' : live ? 'live' : 'pregame';
   const text = delayed
     ? detail || 'Delayed'
-    : final ? score ? `Final | ${score}` : 'Final'
-      : live ? score ? `${score} | ${detail || 'Live'}` : detail || 'Live'
-        : startTime ? `Starts ${formatStart(startTime)}` : detail || 'Scheduled';
+    : final ? score ? `Final: ${score}` : 'Final'
+      : live ? score ? `${score} (${detail || 'live'})` : detail || 'Live'
+        : startTime ? formatStart(startTime) : detail || 'Scheduled';
   return { eventId: String(event.id || ''), sport, tone, text, startTime };
 }
 
 function homeScoreChipHtml(info: HomeScoreInfo | undefined, fallbackStart: unknown, gameLabel: string): string {
   if (!info) {
-    return fallbackStart ? `<span class="home-score-chip pregame">${escapeHtml(`Starts ${formatStart(fallbackStart)}`)}</span>` : '';
+    return fallbackStart ? `<span class="home-score-chip pregame">${escapeHtml(formatStart(fallbackStart))}</span>` : '';
   }
   const sportSlug = info.sport === 'CFB' ? 'college-football' : info.sport.toLowerCase();
   const url = info.eventId ? `https://www.espn.com/${sportSlug}/game/_/gameId/${encodeURIComponent(info.eventId)}` : '';
@@ -5575,7 +5138,7 @@ async function gradeDate(date: string, picks: Pick[]): Promise<number> {
 async function refreshAutoGrades(): Promise<void> {
   if (refreshInFlight) return;
   refreshInFlight = true;
-  setRefreshStatus('Checking for fresh picks and final scores...');
+  setRefreshStatus('Checking for new picks and scores…');
   const button = document.getElementById('refresh-btn') as HTMLButtonElement | null;
   if (button) button.disabled = true;
   try {
@@ -5632,19 +5195,17 @@ function updateSyncStatus(): void {
   latestPicksUpdatedAt = status.updatedAt;
   if (!didLatestCacheLoad()) {
     setRefreshStatus(status.date
-      ? `Couldn’t load fresh picks — showing saved data for ${dateLabel(status.date)}`
-      : 'Couldn’t load picks. Use Refresh to try again.', 'error');
+      ? `Couldn’t load new picks. These are from ${dateLabel(status.date)}.`
+      : 'Couldn’t load picks. Refresh to try again.', 'error');
     return;
   }
   const syncStatus = document.getElementById('sync-status');
   if (!syncStatus) return;
-  const base = status.updatedAt
-    ? `Picks updated ${updatedAgoLabel(status.updatedAt)}${status.runTime ? ` • ${status.runTime}` : ''}`
-    : 'Latest pick update time unavailable';
+  const base = status.updatedAt ? `Updated ${updatedAgoLabel(status.updatedAt)}` : '';
   syncStatus.classList.remove('ok', 'error');
   syncStatus.textContent = isPickHistoryIncomplete()
-    ? `${base} • incomplete history — Refresh to retry`
-    : isPickHistoryLoading() ? `${base} • loading records` : base;
+    ? `${base}. Some past results didn’t load.`
+    : isPickHistoryLoading() ? `${base}. Loading past results…` : base;
 }
 
 function switchPickMode(mode: PickMode): void {
@@ -5679,8 +5240,8 @@ function switchPickMode(mode: PickMode): void {
   if (search) {
     search.value = '';
     search.placeholder = mode === 'player'
-      ? 'Find a player, prop, matchup, or source in the selected date’s open props...'
-      : 'Find a team, matchup, or source in the selected date’s open picks...';
+      ? 'Player, team or source'
+      : 'Team or source';
   }
   updateSyncStatus();
   render();
@@ -5694,16 +5255,9 @@ function goHome(event?: Event): void {
 
 function applyScrapedToggleUI(hidden: boolean): void {
   document.body.classList.toggle('hide-scraped', hidden);
-  const button = document.getElementById('scraped-mode-toggle');
+  document.getElementById('scraped-mode-toggle')?.setAttribute('aria-pressed', String(!hidden));
   const label = document.getElementById('scraped-mode-label');
-  if (button) {
-    button.setAttribute('aria-pressed', hidden ? 'true' : 'false');
-    button.setAttribute(
-      'title',
-      hidden ? 'Scraped feed picks hidden — click to show' : 'Hide picks from scraped tipster feeds',
-    );
-  }
-  if (label) label.textContent = hidden ? 'FEEDS OFF' : 'FEEDS ON';
+  if (label) label.textContent = hidden ? 'Off' : 'On';
 }
 
 /** Hide or show every scraped-feed pick. Purely a view filter — the rows stay
@@ -5719,16 +5273,9 @@ function toggleScrapedPicks(): void {
 
 function applyTennisToggleUI(hidden: boolean): void {
   document.body.classList.toggle('hide-tennis', hidden);
-  const button = document.getElementById('tennis-mode-toggle');
+  document.getElementById('tennis-mode-toggle')?.setAttribute('aria-pressed', String(!hidden));
   const label = document.getElementById('tennis-mode-label');
-  if (button) {
-    button.setAttribute('aria-pressed', hidden ? 'true' : 'false');
-    button.setAttribute(
-      'title',
-      hidden ? 'Tennis picks hidden — click to show' : 'Hide tennis picks from the board and rankings',
-    );
-  }
-  if (label) label.textContent = hidden ? 'NO TENNIS' : 'TENNIS';
+  if (label) label.textContent = hidden ? 'Off' : 'On';
 }
 
 /** Hide or show every tennis pick. Same shape as the scraped-feed toggle:
@@ -5818,10 +5365,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   selectedDate = centralDateKey();
   lastCentralDate = selectedDate;
   if (!calendarMonth) calendarMonth = selectedDate.slice(0, 7);
-  const triggerValue = document.getElementById('home-date-trigger-value');
-  const triggerMeta = document.getElementById('home-date-trigger-meta');
-  if (triggerValue) triggerValue.textContent = dateLabel(selectedDate, true);
-  if (triggerMeta) triggerMeta.textContent = 'Today | CT';
+  const title = document.getElementById('home-title');
+  if (title) title.textContent = dateLabel(selectedDate, true);
   void refreshSimulatorResearch();
   await loadAllData({
     onLatest: () => {

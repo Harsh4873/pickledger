@@ -50,10 +50,8 @@ export function simulatorRecord(picks: SimulatorPick[]): string {
     totals[pick.result?.outcome ?? 'pending']++;
     units += pick.result?.units ?? 0;
   }
-  const parts = [`${totals.win}W–${totals.loss}L`];
-  if (totals.push) parts.push(`${totals.push} push`);
+  const parts = [`${totals.win}\u2013${totals.loss}${totals.push ? `\u2013${totals.push}` : ''}`, `${units >= 0 ? '+' : ''}${units.toFixed(2)}u`];
   if (totals.void) parts.push(`${totals.void} void`);
-  if (totals.pending) parts.push(`${totals.pending} pending`);
-  parts.push(`${units >= 0 ? '+' : ''}${units.toFixed(2)}u`);
-  return parts.join(' · ');
+  if (totals.pending) parts.push(`${totals.pending} open`);
+  return parts.join(', ');
 }

@@ -54,8 +54,8 @@ test('Home mirrors only the selected date’s multiplier and research picks unde
   ui.switchTab('home');
   button.click();
   assert.equal(section.hidden, false);
-  for (const text of ['Profit Desk’s Pick of the Day', 'Multiplier parlay', '2.5000', 'First leg', 'Second leg',
-    'Picks worth a look', 'First single', 'Second single', '+115', '0u']) {
+  for (const text of ['Parlay of the day', 'about +150', '2.50 times your stake', 'First leg', 'Second leg',
+    'Picks worth a look', 'First single', 'Second single', '+115', 'No money on']) {
     assert.ok(section.innerHTML.includes(text), text);
   }
   assert.doesNotMatch(section.innerHTML, /Unrelated/);
@@ -74,11 +74,11 @@ test('Home mirrors only the selected date’s multiplier and research picks unde
   });
   await loadAllData({ includeHistory: false });
   ui.switchTab('home');
-  assert.match(section.innerHTML, /LOSS · Multiplier parlay/);
-  assert.match(section.innerHTML, /Original &lt;leg&gt; · -115 · loss/);
+  assert.match(section.innerHTML, /Original &lt;leg&gt; -115 \(lost\); Second leg -235 \(won\)<span>Parlay, posted/);
+  assert.match(section.innerHTML, /class="negative">Lost</);
 
   button.dataset.date = '2026-12-15';
   button.click();
-  assert.doesNotMatch(section.innerHTML, /First single|First leg|Pregame history/);
-  assert.match(section.innerHTML, /No Profit Desk research picks/);
+  assert.equal(section.hidden, true);
+  assert.doesNotMatch(section.innerHTML, /First single|First leg|posted for this day/);
 });

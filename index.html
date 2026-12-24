@@ -3,18 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PickLedger — Daily Sports Picks and Source Records</title>
-<meta name="description" content="PickLedger brings today’s sports picks, source records, consensus signals, and results into one clear daily board.">
-<meta property="og:title" content="PickLedger — Daily Sports Picks">
-<meta property="og:description" content="Today’s sports picks, source records, consensus signals, and results in one clear board.">
+<meta name="apple-mobile-web-app-title" content="PickLedger">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" href="%BASE_URL%favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png?v=2">
+<link rel="manifest" href="%BASE_URL%manifest.webmanifest">
+<title>PickLedger: daily sports picks and records</title>
+<meta name="description" content="Today’s picks for the NBA, NFL, NHL, MLB, college and tennis, with every source’s record and every result.">
+<meta property="og:title" content="PickLedger">
+<meta property="og:description" content="Today’s sports picks, with every source’s record and every result.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://harsh.bet/pickledger/">
+<meta property="og:image" content="https://harsh.bet/pickledger/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PickLedger app icon">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://harsh.bet/pickledger/">
-<link rel="icon" type="image/svg+xml" href="./favicon.svg">
-<link rel="shortcut icon" href="./favicon.svg">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="PickLedger">
-<meta name="theme-color" content="#047857">
+<meta name="theme-color" content="#131614">
 <script>
   /* Resolve the theme before first paint: an explicit saved choice wins, then the
      OS preference, and dark is the final fallback. Kept in sync with initTheme(). */
@@ -27,6 +34,9 @@
           : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     } catch (e) {
       document.documentElement.dataset.theme = 'dark';
+    }
+    if (document.documentElement.dataset.theme === 'light') {
+      document.querySelector('meta[name="theme-color"]').content = '#ffffff';
     }
   })();
 </script>
@@ -43,201 +53,123 @@
 
 <div class="container">
 
-  <header>
-    <a class="brand-home" href="#home" onclick="goHome(event)" aria-label="Go to PickLedger Home">
-      <span class="logo-title">PICKLEDGER</span>
-      <span class="logo-sub">Picks, sources and results</span>
+  <header class="site-header">
+    <a class="brand-home" href="#home" onclick="goHome(event)" aria-label="PickLedger home">
+      <img class="brand-mark" src="%BASE_URL%favicon.png" alt="" width="36" height="36">
+      <span class="logo-title">PickLedger</span>
     </a>
-    <div class="header-right">
-      <div class="header-controls">
-        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme" aria-pressed="false">
-          <span class="toggle-icon">&#127769;</span>
-          <div class="toggle-track"><div class="toggle-thumb"></div></div>
-          <span class="toggle-icon">&#9728;&#65039;</span>
-          <span class="toggle-label" id="theme-label">DARK</span>
-        </button>
-        <div class="pick-mode-segment" role="group" aria-label="Pick type">
-          <button type="button" class="pick-mode-btn active" data-pick-mode="team" aria-pressed="true" onclick="setPickMode('team')">Team</button>
-          <button type="button" class="pick-mode-btn" data-pick-mode="player" aria-pressed="false" onclick="setPickMode('player')">Player</button>
+    <div class="header-controls">
+      <button id="refresh-btn" class="refresh-btn" type="button" onclick="refreshAutoGrades()">Refresh</button>
+      <details class="options-menu" id="options-menu">
+        <summary>Options</summary>
+        <div class="options-panel">
+          <button class="theme-toggle" type="button" onclick="toggleTheme()" aria-pressed="false"><span>Dark mode</span><span class="option-state" id="theme-label">On</span></button>
+          <button id="scraped-mode-toggle" class="scraped-mode-toggle" type="button" onclick="toggleScrapedPicks()" aria-pressed="true"><span>Tips from other sites</span><span class="option-state" id="scraped-mode-label">On</span></button>
+          <button id="tennis-mode-toggle" class="tennis-mode-toggle" type="button" onclick="toggleTennisPicks()" aria-pressed="true"><span>Tennis</span><span class="option-state" id="tennis-mode-label">On</span></button>
+          <a href="./documentation/">Help</a>
         </div>
-        <button id="scraped-mode-toggle" class="scraped-mode-toggle" onclick="toggleScrapedPicks()" aria-label="Show or hide scraped feed picks" aria-pressed="false" title="Hide picks from scraped tipster feeds">
-          <svg class="scraped-feed-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M5 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" fill="currentColor"></path>
-            <path d="M4.5 11.5a8 8 0 0 1 8 8M4.5 5.5a14 14 0 0 1 14 14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
-          </svg>
-          <div class="mobile-toggle-track"><div class="mobile-toggle-thumb"></div></div>
-          <span class="toggle-label" id="scraped-mode-label">FEEDS ON</span>
-        </button>
-        <button id="tennis-mode-toggle" class="tennis-mode-toggle" onclick="toggleTennisPicks()" aria-label="Show or hide tennis picks" aria-pressed="false" title="Hide tennis picks from the board and rankings">
-          <svg class="tennis-sport-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="12" cy="12" r="8.25" stroke="currentColor" stroke-width="1.7"></circle>
-            <path d="M6.2 7.2c2.8 2.2 3.6 6.1 2.2 9.6M17.8 7.2c-2.8 2.2-3.6 6.1-2.2 9.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
-          </svg>
-          <div class="mobile-toggle-track"><div class="mobile-toggle-thumb"></div></div>
-          <span class="toggle-label" id="tennis-mode-label">TENNIS</span>
-        </button>
-        <button id="refresh-btn" class="refresh-btn" onclick="refreshAutoGrades()" aria-label="Check for new picks and final scores">Refresh</button>
-        <span id="sync-status" class="sync-status" role="status">Finding the latest picks...</span>
-
+      </details>
+    </div>
+    <div class="mode-row">
+      <div class="pick-mode-segment" role="group" aria-label="Which picks">
+        <button type="button" class="pick-mode-btn active" data-pick-mode="team" aria-pressed="true" onclick="setPickMode('team')">Team picks</button>
+        <button type="button" class="pick-mode-btn" data-pick-mode="player" aria-pressed="false" onclick="setPickMode('player')">Player props</button>
       </div>
+      <span id="sync-status" class="sync-status" role="status">Loading today’s picks…</span>
     </div>
   </header>
 
-  <div class="tabs">
+  <nav class="tabs" aria-label="Sections">
     <button class="tab active" onclick="switchTab('home')">Home</button>
-    <button class="tab" onclick="switchTab('search')">Find picks</button>
-    <button class="tab" onclick="switchTab('rankings')">Rankings</button>
+    <button class="tab" onclick="switchTab('search')">Search</button>
+    <button class="tab" onclick="switchTab('rankings')">Records</button>
     <button class="tab" onclick="switchTab('daily')">Best bets</button>
     <button class="tab" onclick="switchTab('profit')">Profit desk</button>
-    <a class="tab tab-docs" href="./documentation/">How it works</a>
-
-  </div>
+  </nav>
 
   <!-- HOME TAB -->
   <div id="tab-home" class="tab-content active">
-    <div class="home-shell">
-      <div class="home-hero">
-        <div class="home-hero-row">
-          <div class="home-hero-copy">
-            <div class="home-eyebrow" id="home-eyebrow">TODAY&rsquo;S PICKS</div>
-            <div class="home-title" id="home-title"></div>
-            <div class="home-sub" id="home-sub"></div>
-          </div>
-          <div class="home-hero-actions">
-            <div class="home-mode-segment" id="home-mode-segment" aria-label="Home result mode">
-              <button type="button" class="home-mode-btn active" data-home-mode="pending" onclick="setHomeResultMode('pending')">Open</button>
-              <button type="button" class="home-mode-btn" data-home-mode="all" onclick="setHomeResultMode('all')">All</button>
-              <button type="button" class="home-mode-btn" data-home-mode="settled" onclick="setHomeResultMode('settled')">Results</button>
-            </div>
-          </div>
+    <div class="home-hero">
+      <h1 class="home-title" id="home-title"></h1>
+      <p class="page-sub"><span id="home-sub"></span> <strong id="home-summary-grid"></strong></p>
+      <div class="home-controls">
+        <div class="home-mode-segment" id="home-mode-segment" role="group" aria-label="Open picks or results">
+          <button type="button" class="home-mode-btn active" data-home-mode="pending" onclick="setHomeResultMode('pending')">Open</button>
+          <button type="button" class="home-mode-btn" data-home-mode="all" onclick="setHomeResultMode('all')">All</button>
+          <button type="button" class="home-mode-btn" data-home-mode="settled" onclick="setHomeResultMode('settled')">Results</button>
         </div>
-        <div class="home-summary-grid" id="home-summary-grid"></div>
-      </div>
-
-      <section id="home-sport-prices" class="research-board sim-strip" aria-label="Price review by sport" hidden>
-        <div id="home-reviewed-winners"></div>
-        <details id="home-price-audit" class="price-audit">
-          <summary>Price review by sport</summary>
-          <div id="home-price-report"></div>
-        </details>
-      </section>
-      <section id="home-nfl-prices" class="research-board sim-strip" aria-labelledby="home-nfl-title" hidden></section>
-      <section id="home-nhl-prices" class="research-board sim-strip" aria-labelledby="home-nhl-title" hidden></section>
-      <section id="home-nhl-ml-prices" class="research-board sim-strip" aria-labelledby="home-nhl-ml-title" hidden></section>
-      <section id="home-nhl-totals-prices" class="research-board sim-strip" aria-labelledby="home-nhl-totals-title" hidden></section>
-      <section id="simulator-research" class="research-board sim-strip" aria-label="Simulator bets of the day"></section>
-      <section id="home-profit-desk" class="research-board sim-strip" aria-labelledby="home-profit-title" hidden></section>
-
-      <div class="home-filter-shell">
-        <div class="home-filter-head">
-          <div>
-            <div class="home-filter-title">Filter picks</div>
-            <div class="home-filter-sub">By sport, source or day.</div>
-          </div>
-          <div class="home-date-wrap" id="home-date-wrap">
-            <button
-              id="home-date-trigger"
-              class="home-date-trigger"
-              type="button"
-              onclick="toggleHomeDatePicker(event)"
-              aria-haspopup="dialog"
-              aria-expanded="false"
-            >
-              <span class="home-date-trigger-copy">
-                <span class="home-date-trigger-label">Pick Date</span>
-                <span class="home-date-trigger-value" id="home-date-trigger-value">Loading</span>
-              </span>
-              <span class="home-date-trigger-meta" id="home-date-trigger-meta">Today</span>
-              <span class="home-date-trigger-caret">&#9662;</span>
-            </button>
-            <div id="home-date-popover" class="home-date-popover" role="dialog" aria-label="Select board date"></div>
-          </div>
+        <div class="home-date-wrap" id="home-date-wrap">
+          <button id="home-date-trigger" class="home-date-trigger" type="button" onclick="toggleHomeDatePicker(event)" aria-haspopup="dialog" aria-expanded="false">Change day</button>
+          <div id="home-date-popover" class="home-date-popover" role="dialog" aria-label="Pick a day"></div>
         </div>
-        <div class="filter-bar" id="filter-bar"></div>
-        <div class="filter-bar decision-filter-bar" id="decision-filter-bar" role="group" aria-label="Bet, lean or pass"></div>
       </div>
-
-      <div id="source-status"></div>
-
-      <div class="panel home-feed-panel">
-        <div id="pick-feed" class="pick-feed"></div>
-      </div>
-      <section id="research-board" class="research-board" aria-label="Published research forecasts"></section>
+      <div class="filter-bar" id="filter-bar"></div>
     </div>
+
+    <section id="home-sport-prices" class="sim-strip" aria-label="Prices our models like" hidden><div id="home-reviewed-winners"></div></section>
+    <section id="home-nfl-prices" class="sim-strip" aria-labelledby="home-nfl-title" hidden></section>
+    <section id="home-nhl-prices" class="sim-strip" aria-labelledby="home-nhl-title" hidden></section>
+    <section id="home-nhl-ml-prices" class="sim-strip" aria-labelledby="home-nhl-ml-title" hidden></section>
+    <section id="home-nhl-totals-prices" class="sim-strip" aria-labelledby="home-nhl-totals-title" hidden></section>
+    <section id="simulator-research" class="sim-strip" aria-label="Simulator picks"></section>
+    <section id="home-profit-desk" class="sim-strip" aria-label="Picks from the Profit desk" hidden></section>
+
+    <div class="filter-bar decision-filter-bar" id="decision-filter-bar" role="group" aria-label="Kind of call"></div>
+    <div id="pick-feed" class="pick-feed"></div>
+    <section id="research-board" class="research-board" aria-label="Tips from other sites"></section>
+    <div id="source-status"></div>
   </div>
 
   <!-- SEARCH TAB -->
   <div id="tab-search" class="tab-content">
-    <div class="search-wrap">
-      <span class="search-icon">&#128269;</span>
-      <input type="text" class="search-input" id="search-input" aria-label="Search picks" placeholder="Find a team, matchup, or source in the selected date’s open picks..." autocomplete="off" oninput="renderSearch()">
-    </div>
-    <div class="search-meta" id="search-meta"></div>
-    <div class="search-results" id="search-results">
-      <div class="empty-state">Search for a team, matchup, or source in the selected date’s open picks</div>
-    </div>
+    <h1 class="page-title">Search</h1>
+    <input type="search" class="search-input" id="search-input" aria-label="Search open picks" placeholder="Team or source" autocomplete="off" oninput="renderSearch()">
+    <p class="page-sub" id="search-meta"></p>
+    <div class="search-results" id="search-results"></div>
   </div>
 
-  <!-- RANKINGS TAB -->
+  <!-- RECORDS TAB -->
   <div id="tab-rankings" class="tab-content">
+    <h1 class="page-title">Records</h1>
+    <div class="rank-filter-groups" id="rank-filter-groups"></div>
+    <dl class="record-list record-row">
+      <div><dt>Won</dt><dd id="stat-wins"></dd></div>
+      <div><dt>Lost</dt><dd id="stat-losses"></dd></div>
+      <div><dt>Pushed</dt><dd id="stat-pushes"></dd></div>
+      <div><dt>Win rate</dt><dd id="stat-acc"></dd></div>
+      <div><dt>Units</dt><dd id="stat-units"></dd></div>
+      <div><dt>Return</dt><dd id="stat-roi"></dd></div>
+      <div><dt>Still open</dt><dd id="stat-pending"></dd></div>
+    </dl>
+    <p class="page-sub" id="rank-scope-summary"></p>
+    <h2>By sport</h2>
+    <div class="table-scroll" id="sport-board"></div>
+    <h2 id="source-rankings-title">By source</h2>
+    <p class="page-sub">Best return first, among sources with at least 30 priced picks. Tap one for its last week.</p>
+    <div class="leaderboard" id="leaderboard"></div>
+    <section id="day-of-week-section">
+      <h2>By day of the week</h2>
+      <p class="page-sub">Green: at least 30 priced picks, 55% or better, and in profit. Gray: too few to say.</p>
+      <div class="table-scroll" id="dow-model-breakdown"></div>
+    </section>
+    <h2>How good are the models?</h2>
     <details class="method-note backtest-panel" id="model-backtests">
-      <summary>How accurate are the models?</summary>
-      <p>Lower scores mean the model's chances were closer to what happened. Each row compares our model, the sportsbook, and a tuned version of the model. Practice picks risk one unit when the tuned model beats the price.</p>
+      <summary>Compared with the sportsbook</summary>
+      <p>Lower scores mean the model’s chances were closer to what happened. Each row compares our model, the sportsbook, and a tuned version of the model.</p>
       <p id="backtest-status" role="status"></p>
       <div class="backtest-scroll" id="backtest-results"></div>
-      <p><a href="./data/backtests/walk_forward.json">Download scores by model version</a></p>
+      <p><a href="./data/backtests/walk_forward.json">Download the scores</a></p>
     </details>
     <details class="method-note backtest-panel" id="forecast-grades">
-      <summary>How close were player projections?</summary>
-      <p>Each row is a pregame projection against what really happened. The average miss is in that stat's own units, like yards or catches.</p>
+      <summary>Player projections against what happened</summary>
+      <p>The average miss is in that stat’s own units, like yards or catches.</p>
       <p id="grade-status" role="status"></p>
       <div class="backtest-scroll" id="grade-results"></div>
     </details>
-    <div class="section-title clean-title">Overall Stats</div>
-    <div class="stats-grid">
-      <div class="stat-box"><div class="stat-box-val" id="stat-picks">0</div><div class="stat-box-label">TOTAL PICKS</div></div>
-      <div class="stat-box"><div class="stat-box-val positive" id="stat-wins">0</div><div class="stat-box-label">WINS</div></div>
-      <div class="stat-box"><div class="stat-box-val negative" id="stat-losses">0</div><div class="stat-box-label">LOSSES</div></div>
-      <div class="stat-box"><div class="stat-box-val neutral" id="stat-pushes">0</div><div class="stat-box-label">PUSHES</div></div>
-      <div class="stat-box"><div class="stat-box-val" id="stat-pending" style="color:var(--accent3)">0</div><div class="stat-box-label">OPEN</div></div>
-      <div class="stat-box"><div class="stat-box-val" id="stat-acc">&mdash;</div><div class="stat-box-label">WIN RATE</div></div>
-      <div class="stat-box"><div class="stat-box-val" id="stat-units">&mdash;</div><div class="stat-box-label">NET UNITS</div></div>
-      <div class="stat-box"><div class="stat-box-val" id="stat-roi">&mdash;</div><div class="stat-box-label">ROI</div></div>
-    </div>
-    <div class="home-filter-shell rank-filter-shell">
-      <div class="home-filter-head">
-        <div>
-          <div class="home-filter-title">Filter Rankings</div>
-          <div class="home-filter-sub" id="rank-filter-sub">Pick a sport, then one or more sources. Everything below follows these filters.</div>
-        </div>
-        <div class="rank-scope-summary" id="rank-scope-summary"></div>
-      </div>
-      <div class="rank-filter-groups" id="rank-filter-groups"></div>
-    </div>
-    <div class="section-title clean-title">Profit by sport</div>
-    <details class="method-note">
-      <summary>How these numbers work</summary>
-      <p>Profit only counts picks that had a real sportsbook price. The win-loss record counts every pick.</p>
+    <details id="home-price-audit" class="method-note price-audit">
+      <summary>Bets at real prices, sport by sport</summary>
+      <div id="home-price-report"></div>
     </details>
-    <div class="sport-board" id="sport-board"><div class="empty-state" style="grid-column:1/-1">No decided picks yet</div></div>
-    <div class="rankings-section-bar">
-      <div>
-        <div class="section-title clean-title" id="source-rankings-title">Source Rankings</div>
-        <details class="method-note">
-          <summary>How these rankings work</summary>
-          <p class="section-subtitle" id="source-rankings-subtitle">How each source has done. Tap one for its record today, yesterday, this week and all time.</p>
-        </details>
-      </div>
-    </div>
-    <div class="leaderboard" id="leaderboard"><div class="empty-state" style="grid-column:1/-1">Waiting for results...</div></div>
-    <section id="day-of-week-section">
-      <h2 class="section-title">Record by day of the week</h2>
-      <details class="method-note">
-        <summary>How this table works</summary>
-        <p class="dow-subtitle" id="dow-subtitle">Win rate by weekday. Green means 3+ graded picks and 55% or better.</p>
-      </details>
-      <div id="dow-model-breakdown"></div>
-    </section>
   </div>
 
   <div id="tab-daily" class="tab-content">
@@ -249,11 +181,7 @@
     <div id="parlays-container"></div>
   </div>
 
-
-
-
 </div>
-
 
 <script type="module" src="./src/main.ts"></script>
 

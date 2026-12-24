@@ -28,7 +28,6 @@ def test_frontend_is_static_json_only():
     assert "./data/model_cache/index.json" in data
     assert "cannon_mlb_daily" not in data
     assert '<link rel="stylesheet" href="./src/styles/pickledger.css">' in html
-    assert "How each source has done." in html
     assert "sportytrader_cfb: 'SportyTraderCFB'" in data
     assert "sportsgambler_cfb: 'SportsGamblerCFB'" in data
     assert "sportytrader_nfl: 'SportyTraderNFL'" in data
@@ -48,8 +47,6 @@ def test_viewer_paints_latest_picks_before_history_archive():
     assert "await loadLatestCaches();" in data
     assert "void ensureHistory()" in data
     assert "./data/model_cache/latest.json" in data
-    assert "Finding the latest picks..." in html
-    assert "loading records" in main
     ready = main[main.index("document.addEventListener('DOMContentLoaded'") :]
     assert "onLatest:" in ready
     assert "onHistory:" in ready
@@ -82,7 +79,6 @@ def test_best_bets_filter_records_replay_settled_slates_at_the_footer():
     assert "function computeDailyFilterBuckets(" in main
     assert "buckets[key].filter(matchesDailyDecisionFilter)" in main
     assert "function pickResultChip(" in main
-    assert ".daily-bet-result.result-loss" in css
     assert "function dailyFilterRecordsHtml(" in main
     assert "localStorage.setItem(DAILY_FILTER_LEDGER_KEY" in main
     assert "function isTeamRankingWindowPick(" in (ROOT / "src" / "rankings.ts").read_text(encoding="utf-8")
@@ -101,7 +97,6 @@ def test_best_bets_filter_records_replay_settled_slates_at_the_footer():
     assert "daily-view-tab" in daily_render
     assert "dailyFilterRecordsHtml()" not in daily_render[daily_render.index("daily-view-nav") : daily_render.index("daily-active-content")]
     assert ".daily-filter-records" in css
-    assert ".daily-filter-record-line" in css
     assert "127.0.0.1:7374" not in main
 
 
@@ -134,9 +129,8 @@ def test_home_date_trigger_bootstraps_central_today_before_data_load():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     main = (ROOT / "src" / "main.ts").read_text(encoding="utf-8")
 
-    trigger_start = html.index('id="home-date-trigger-value"')
-    trigger = html[trigger_start:html.index("</span>", trigger_start)]
-    assert "April 19" not in trigger
+    # The page ships without a date in it, so nobody sees an old one first.
+    assert '<h1 class="home-title" id="home-title"></h1>' in html
 
     ready_handler = main[main.index("document.addEventListener('DOMContentLoaded'") :]
     bootstrap = ready_handler[:ready_handler.index("await loadAllData({")]
@@ -144,10 +138,8 @@ def test_home_date_trigger_bootstraps_central_today_before_data_load():
     assert "selectedDate = centralDateKey();" in bootstrap
     assert "lastCentralDate = selectedDate;" in bootstrap
     assert "if (!calendarMonth) calendarMonth = selectedDate.slice(0, 7);" in bootstrap
-    assert "document.getElementById('home-date-trigger-value')" in bootstrap
-    assert "document.getElementById('home-date-trigger-meta')" in bootstrap
+    assert "document.getElementById('home-title')" in bootstrap
     assert "dateLabel(selectedDate, true)" in bootstrap
-    assert "'Today | CT'" in bootstrap
 
 
 def test_admin_allowlist_is_runtime_configuration_only():
@@ -198,7 +190,6 @@ def test_frontend_player_mode_is_persisted_isolated_and_team_defaulted():
     assert "function isScrapedBucket(" in data
     assert 'id="scraped-mode-toggle"' in html
     assert "toggleScrapedPicks" in main
-    assert "hide-scraped" in css
 
     # Tennis toggle: same view-filter shape, so tennis volume can leave
     # home, rankings, search, and the shortlist together without deleting rows.
@@ -207,8 +198,6 @@ def test_frontend_player_mode_is_persisted_isolated_and_team_defaulted():
     assert "if (hideTennisPicks) picks = picks.filter(pick => !isTennisPick(pick))" in data
     assert 'id="tennis-mode-toggle"' in html
     assert "toggleTennisPicks" in main
-    assert "hide-tennis" in css
-    assert "NO TENNIS" in main
 
     assert "const activeFilters = new Set<string>()" in main
     assert "activeFilters.clear()" in main
@@ -217,16 +206,15 @@ def test_frontend_player_mode_is_persisted_isolated_and_team_defaulted():
     assert "function isOpenPick(" in main
     assert "pick.result === 'pending' && !isUnsupportedPendingPick(pick) && isPostedDecision(pick)" in main
     assert "function isPostedDecision(" in main
-    assert "dailyDecision(pick) === 'PASS'" in main
+    # A pass that has not been played yet reads "No bet", never as an open bet.
+    assert "PASS: 'No bet'" in main
     assert "getAllPicks().filter(isOpenPick)" in main
     assert "getResearchPicks().filter(isOpenPick)" in main
-    assert "UNTRACKED" in main
     assert "mlbLivePlayerStat(" in main
     assert "espnPlayerStat(" in main
     assert "PLAYER_PROPS_ML_FIRST_SNAPSHOT_AT" in data
     assert "isMlEraPlayerProp(pick)" in data
     assert ".pick-mode-segment" in css
-    assert "body.mobile-app-mode .pick-mode-segment" in css
     assert "@media (max-width: 700px)" in css
 
 
@@ -240,43 +228,16 @@ def test_research_details_use_generator_schema_fields_across_pick_views():
         assert f"pick.{field}" in main
     assert "function researchDetailsHtml(" in main
     assert "Quarter Kelly" in main
-    assert "Full Kelly" in main
-    assert "Key factors" in main
     assert "expandedResearchPickKeys" in main
     assert "data-research-pick-card" in main
-    assert "isPlayer ? '' : `<span class=\"home-feed-row-sport\"" in main
     assert "function bindResearchDetailCards(" in main
     assert "bindPickCards(results)" in main
     assert "function parlayCardHtml(" in main
-    assert "Show research details" in main
-    assert ".home-player-details" in css
     assert ".home-player-extra" in css
     assert ".home-feed-row.expanded .home-player-extra" in css
-    assert ".home-player-factors" in css
-    assert 'body[data-pick-mode="player"] .home-feed-row-pick' in css
-    player_pick_css = css[css.index('body[data-pick-mode="player"] .home-feed-row-pick'):]
-    assert "white-space: normal" in player_pick_css[:350]
-    assert "overflow: visible" in player_pick_css[:350]
-    assert 'body.mobile-app-mode[data-pick-mode="player"] .home-feed-row' in css
-
-
-def test_home_team_pick_text_expands_on_hover_focus_and_tap():
-    main = (ROOT / "src" / "main.ts").read_text(encoding="utf-8")
-    css = (ROOT / "src" / "styles" / "pickledger.css").read_text(encoding="utf-8")
-
-    assert 'data-home-pick-text role="button" tabindex="0" aria-expanded="false"' in main
-    assert "function bindHomePickTextExpansion(" in main
-    assert "row.classList.toggle('pick-text-expanded')" in main
-    assert "bindHomePickTextExpansion(container)" in main
-    assert "@media (hover: hover) and (pointer: fine)" in css
-    assert ".home-feed-row:hover .home-feed-row-pick" in css
-    assert ".home-feed-row:focus-visible .home-feed-row-pick" in css
-    assert ".home-feed-row-pick[data-home-pick-text]:focus-visible" in css
-    assert ".home-feed-row.pick-text-expanded .home-feed-row-pick" in css
-    expanded_css = css[css.index(".home-feed-row:hover .home-feed-row-pick"):]
-    assert "white-space: normal" in expanded_css[:500]
-    assert "overflow: visible" in expanded_css[:500]
-    assert "text-overflow: clip" in expanded_css[:500]
+    assert "'Hide details' : 'Details'" in main
+    # Picks wrap; they are never cut off with an ellipsis.
+    assert "text-overflow" not in css
 
 
 def test_header_brand_and_freshness_copy_are_friendly_and_accurate():
@@ -288,7 +249,6 @@ def test_header_brand_and_freshness_copy_are_friendly_and_accurate():
     assert 'class="brand-home" href="#home" onclick="goHome(event)"' in html
     assert "function goHome(" in main
     assert "function latestPayloadTimestamp(" in data
-    assert "Picks updated ${updatedAgoLabel(status.updatedAt)}" in main
     # The header keeps one consolidated status line; the old badge and
     # duplicate refresh line were removed in the declutter pass.
     assert "Models refresh each morning and again around 3:30 PM CT" not in html
@@ -325,7 +285,6 @@ def test_static_viewer_keeps_public_tabs_and_client_grading():
     assert "function centralDateKey(" in main
     assert "isOpenPick(pick) && pickDateKey(pick) === selectedDate" in main
     assert "window.setInterval(() => void refreshForCentralClock(), AUTO_REFRESH_MS)" in main
-    assert "Find a team, matchup, or source in the selected date’s open picks" in html
     assert "embeddedResult === 'pending' ? localResult : embeddedResult" in data
     assert "function isTrackedPick(" in data
     assert "decision === 'BET' || decision === 'LEAN'" in data
@@ -347,20 +306,17 @@ def test_static_viewer_keeps_public_tabs_and_client_grading():
     assert "home-decision-board" in css
     assert "rankingDecisionFilter" in main
     assert "function isPublishedDailyPick(" in main
-    assert "Tips from outside sites" in main
     assert "researchDecisionFilter" in main
     assert "function setResearchDecisionFilter(" in main
     assert "function setDailyDecisionFilter(" in main
     assert "DAILY_DECISION_FILTERS" in main
     assert "data-daily-decision" in main
-    assert "Best Bets decision filter" in main
     assert "football-model-records" not in html
     assert "function renderFootballRecords(" not in main
     assert "#football-model-records" not in css
     assert "function setDailyResearchDecisionFilter(" not in main
     assert "researchHistoryPicks" in main
     assert "dailyResearchPool(posted, pickProbability)" in main
-    assert "The record covers every graded tip" in main
 
 
 def test_rich_static_viewer_restores_consensus_table_and_scores():
@@ -370,7 +326,6 @@ def test_rich_static_viewer_restores_consensus_table_and_scores():
 
     assert "function canonicalTrendSignal(" in main
     assert "matching: !group.pass && new Set(group.picks.map(sourceName)).size >= 2" in main
-    assert ".trend-market.matching" in css
     assert "function renderDayOfWeekTable(comparablePicks: Pick[]): void" in main
     assert 'class="dow-table"' in main
     assert 'id="dow-overall-heatmap"' not in html
@@ -385,7 +340,7 @@ def test_source_rankings_expand_period_records_and_static_cards_do_not_fake_clic
     css = (ROOT / "src" / "styles" / "pickledger.css").read_text(encoding="utf-8")
 
     assert "function sourceRecordLines(" in main
-    for label in ("TODAY", "YESTERDAY", "LAST 7 DAYS", "ALL TIME"):
+    for label in ("Today", "Yesterday", "Last 7 days", "All time"):
         assert f"label: '{label}'" in main
     assert "function isSettledPick(" in main
     assert "const PLAYER_PROP_RANKING_START_DATE = '2026-06-23'" in (
@@ -399,12 +354,7 @@ def test_source_rankings_expand_period_records_and_static_cards_do_not_fake_clic
     assert 'data-source-card="${escapeHtml(item.source)}"' in main
     assert 'role="button" tabindex="0" aria-expanded="${expanded}"' in main
     assert "function bindSourceCards(" in main
-    assert "View period records" in main
     assert 'id="source-rankings-title"' in html
-    assert 'id="source-rankings-subtitle"' in html
-    assert 'id="dow-subtitle"' in html
-    assert "Tap one for its record today, yesterday, this week and all time." in html
-    assert ".source-expand-control" in css
     assert ".source-card.expanded .source-deep-dive" in css
     assert ".trend-game-card:hover" not in css
     assert ".search-card:hover" not in css
@@ -419,14 +369,15 @@ def test_profit_desk_is_its_own_precomputed_decision_first_tab():
     css = (ROOT / "src" / "styles" / "pickledger.css").read_text(encoding="utf-8")
     html = (ROOT / "index.html").read_text(encoding="utf-8")
 
-    for section in ("Live Card", "Almost made it", "How a pick earns a stake"):
+    for section in ("label: 'Bets'", "label: 'Just missed'", "label: 'Worth a look'", "When we put money on a pick"):
         assert section in main
+    # The engine's reason codes never reach the page as codes.
+    assert "const BLOCKER_WORDS" in main
     assert 'id="profit-container"' in html
     assert "type ProfitView = 'card' | 'watchlist' | 'research' | 'method'" in main
     # The research shortlist is a separate 0u view, never part of the live card.
     assert "function profitDeskResearchSection(" in main
-    assert "For reading only, no money on these" in main
-    assert "Research only" in main
+    assert "No money on these." in main
     assert "desk_research_shortlist?: ProfitDeskResearchShortlist" in data
     # Player-prop research rows render in the same 0u Research view.
     assert "desk_research_shortlist_props?: ProfitDeskResearchShortlist" in data
@@ -437,34 +388,14 @@ def test_profit_desk_is_its_own_precomputed_decision_first_tab():
     assert "getProfitDeskPayload(key)" in main
     assert "function profitDeskCandidateCard(" in main
     assert "function profitDeskMethodHtml(" in main
-    assert "Profit Desk Date" in main
     assert "function toggleProfitDatePicker(" in main
-    assert "role=\"tablist\" aria-label=\"Profit Desk views\"" in main
-    assert "Sit out" in main
-    assert "NO MONEY YET" in main
-    assert "No recommendation" in main
-    assert "so there's nothing to bet" in main
-    assert "Our careful guess" in main
-    assert "Expected profit" in main
-    assert "Chance it's a good bet" in main
-    assert "distinct dates" in main
-    assert "Past profit" in main
-    assert "LIVE STAKE" in main
-    assert "For reading only. No money on it." in main
-    assert "CLOSING LINE" in main
     assert "record.avgClv" in main
-    assert "Only picks with a proven record behind them." in main
     assert "./data/profit_desk/index.json" in data
     assert "./data/profit_desk/latest.json" in data
     assert "export interface ProfitDeskPayload" in data
     assert "export function getProfitDeskPayload(" in data
     assert "liveRecordToDate" in data
-    assert ".profit-decision" in css
     assert ".profit-candidate" in css
-    assert ".profit-candidate.tier-edge::before" in css
-    assert ".profit-shadow-stake.is-live" in css
-    assert ".profit-method-steps" in css
-    assert ".profit-sport-filter" in css
 
 
 def test_best_bets_shortlist_is_fully_restored_on_the_daily_tab():
@@ -476,26 +407,15 @@ def test_best_bets_shortlist_is_fully_restored_on_the_daily_tab():
     assert "type DailyView = 'featured' | 'picks' | 'consensus' | 'sources' | 'research'" in main
     assert "let dailyView: DailyView = 'featured'" in main
     assert "function renderDaily(" in main
-    assert "The Shortlist" in main
     assert "function dailyPickScore(" in main
-    assert "Best Bets Date" in main
-    assert "Featured Picks" in main
     assert "function isFeaturedPlayablePick(" in main
     assert "return isTeamRankingWindowPick(pick)" in main
     assert "const FEATURED_SOURCES = new Set([" in main
     assert "'MLB Total'" in main
     assert "'WNBA ML'" in main
     assert "FEATURED_JUICE_EXCEPTIONS" in main
-    assert "Sit this one out" in main
-    for section in ("Top Picks", "Consensus Signals", "Hot Sources", "Research Queue"):
-        assert section in main
-    assert "MODEL GREENLIGHT" in main
-    assert "PROBABILITY LEADER" in main
-    assert "PRICEY FAVORITE" in main
-    assert "Quick read, not a blind card." in main
-    assert ".daily-hero" in css
-    assert ".daily-view-shell" in css
-    assert ".daily-bet-card" in css
+    for section in ("Featured", "Top picks", "Sources agree", "Recent form", "Close calls"):
+        assert f"label: '{section}'" in main
 
 
 def test_profit_and_roi_exclude_missing_assumed_and_unverified_prices():
@@ -509,7 +429,6 @@ def test_profit_and_roi_exclude_missing_assumed_and_unverified_prices():
     assert "raw.market_priced === true && observedMarker" in data
     assert "if (pick.price_verified !== true) return 0" in data
     assert "const pricedPicks = picks.filter(pick => pick.price_verified === true" in main
-    assert "'No price'" in main
 
 
 def test_rankings_show_untracked_units_instead_of_zero_when_nothing_is_priced():
@@ -521,10 +440,6 @@ def test_rankings_show_untracked_units_instead_of_zero_when_nothing_is_priced():
     assert "function trackedUnits(" in main
     assert "return stats.priced ? signedUnits(stats.net) : '—'" in main
     assert "priced: pricedPicks.filter(isSettledPick).length" in main
-    assert "No profit shown yet: none of these had a real sportsbook price" in main
-    assert "'— (no priced picks)'" in main
-    assert "Profit only counts picks that had a real sportsbook price." in html
-    assert '<div class="stat-box-val" id="stat-units">&mdash;</div>' in html
 
 
 def test_parlays_tab_renders_card_level_filters_and_rankings():
@@ -547,26 +462,14 @@ def test_parlays_tab_renders_card_level_filters_and_rankings():
     assert ".filter(payload => !engineVersion || payload.engineVersion === engineVersion)" in main
     assert "dedupeParlayCards(historical.length ? historical : fallbackCards)" in main
     assert "function parlayRankingsPanel(" in main
-    assert "Parlay Rankings" in main
-    assert "Whole-card records" in main
-    assert "Team / Player" in main
-    assert "Switch to ${otherMode === 'team' ? 'Team' : 'Player'} mode for this slate" in main
     assert "ENGINE_VERSION = \"parlay_cards_v6_proven_legs\"" in builder
     assert "def _card_has_positive_ev(" in builder
     assert "ENGINE_CUTOVER_DATE = \"2026-07-01\"" in builder
-    assert "Records count each whole parlay slip once" in main
     assert "function parlayCardsForMode(" in main
     assert "function parlayCardPickMode(" in main
-    assert "Disciplined 2-leg slips from sources with proven trailing edge over market prices." in main
-    assert "Disciplined 2-leg slips from consensus-qualified, market-priced player props." in main
-    assert "Parlay Date" in main
-    assert "role=\"tablist\" aria-label=\"Parlay board filters\"" in main
     assert ".daily-view-nav" in css
-    assert ".daily-view-select-wrap" in css
     assert ".parlay-grid" in css
     assert ".parlay-card" in css
-    assert ".parlay-metrics" in css
-    assert ".parlay-leg-list" in css
 
 
 def test_soccer_consensus_keeps_lines_and_specialty_markets_distinct():
@@ -594,7 +497,6 @@ def test_player_mode_keeps_best_bets_available_and_prop_sources_separate():
     assert "dailyView = 'featured'" in main
     assert "profitView = 'card'" in main
     assert "parlayView = 'all'" in main
-    assert "Parlay filter" in main
     assert "const requestedDate = selectedDate || today" in main
     assert "getParlayCardsPayload(requestedDate)" in main
     assert "function playerRankingEpoch(" in main
@@ -617,15 +519,10 @@ def test_player_mode_keeps_best_bets_available_and_prop_sources_separate():
     assert "function addPickToRankingBuckets(" in main
     assert "scopedPicks.forEach(pick => addPickToRankingBuckets(bySource, pick))" in main
     assert "rankingBucketNames(pick).forEach(source =>" in main
-    assert "? 'Model Rankings' : 'Source Rankings'" in main
     assert "? 'Model' : 'Source'" in main
-    assert "home-player-model-stack" in main
-    assert "Models</strong>" in main
-    assert "activePickMode === 'player' ? 'Player Prop' : 'Team'" in main
     for source in ("NBAPlayerProps", "MLBPlayerProps", "WNBAPlayerProps"):
         assert source in data
     assert "playerProp && fallbackSource" in data
-    assert ".home-player-model-stack" in (ROOT / "src" / "styles" / "pickledger.css").read_text(encoding="utf-8")
 
 
 def test_mlb_walk_props_rank_as_their_own_model():
@@ -661,8 +558,6 @@ def test_home_filters_prioritize_primary_sports_and_use_more_menu():
     assert "isTeamCachePlayerProp(pick)" in data
     assert "'MLB NEW': 'MLB Model'" in data
     assert "'FIFA WC In-House': 'FIFA Model'" in data
-    assert "if (filter === 'NBA SUMMER') return 'SUMMER'" in main
-    assert "filter === 'FIFA WC' ? 'FIFA' : filter" in main
     assert "function toggleHomeFilter(" in main
     assert "activeFilters.has(pick.sport)" in main
     assert "activeFilters.has(sourceName(pick))" in main
@@ -672,10 +567,9 @@ def test_home_filters_prioritize_primary_sports_and_use_more_menu():
     assert "extraFilters.map(filterButton)" in main
     assert ".filter-more-wrap" in css
     assert ".filter-dropdown.open" in css
-    assert "body.mobile-app-mode .filter-more-wrap" in css
-    assert "position: static" in css[css.index("body.mobile-app-mode .filter-more-wrap"):][:120]
-    mobile_filter = css[css.index("body.mobile-app-mode .filter-bar"):]
-    assert "overflow: visible" in mobile_filter[:220]
+    # The bar scrolls sideways on phones, so the menu anchors to the page and isn't clipped by it.
+    phone = css[css.index("@media (max-width: 700px)"):]
+    assert ".filter-more-wrap { position: static; }" in phone
 
 
 def test_your_bets_subsystem_is_fully_removed():
@@ -698,15 +592,14 @@ def test_your_bets_subsystem_is_fully_removed():
     assert ".add-ledger-btn" not in css
 
 
-def test_phone_toggle_keeps_brand_visible_and_more_menu_unclipped():
-    css = (ROOT / "src" / "styles" / "pickledger.css").read_text(encoding="utf-8")
+def test_header_shows_the_name_and_keeps_switches_in_options():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
 
-    mobile_header = css[css.index("body.mobile-app-mode header {"):]
-    assert "grid-template-columns: minmax(0, 1fr)" in mobile_header[:260]
-    assert "body.mobile-app-mode .brand-home" in css
-    brand = css[css.index("body.mobile-app-mode .brand-home"):]
-    assert "width: max-content" in brand[:180]
-    assert "overflow: visible" in brand[:180]
+    header = html[html.index('<header class="site-header">'):html.index("</header>")]
+    assert '<span class="logo-title">PickLedger</span>' in header
+    options = header[header.index('id="options-menu"'):]
+    for control in ("theme-label", "scraped-mode-toggle", "tennis-mode-toggle"):
+        assert f'id="{control}"' in options
 
 
 def test_tab_ordering_prioritizes_home_start_time_and_actionable_picks_elsewhere():
@@ -1780,11 +1673,9 @@ def test_rankings_boards_and_overall_stats_follow_sport_source_and_decision_filt
 
     assert 'id="rank-filter-groups"' in html
     assert 'id="rank-scope-summary"' in html
-    assert "Filter Rankings" in html
-    # The filter sits between Overall Stats and the three boards it drives.
-    assert html.index("Overall Stats") < html.index('id="rank-filter-groups"')
-    assert html.index('id="rank-filter-groups"') < html.index("Profit by sport")
-    assert "Everything below follows these filters." in html
+    # The filters come first because they drive the totals and all three boards.
+    assert html.index('id="rank-filter-groups"') < html.index('id="stat-wins"')
+    assert html.index('id="stat-wins"') < html.index('id="sport-board"')
 
     # Rankings scope is its own state — sharing Home's Set would make every
     # Home tag silently rewrite the leaderboard.
@@ -1835,11 +1726,9 @@ def test_rankings_boards_and_overall_stats_follow_sport_source_and_decision_filt
     # pill; otherwise a newly added feed is invisible until its first game
     # finishes. Records stay settled-only either way.
     assert "item.stats.wins + item.stats.losses > 0" not in main
-    assert "AWAITING FIRST RESULT" in main
     assert "stats: statsFor(picks.filter(isSettledPick))" in main
     assert ".rank-filter-btn" in css
     assert ".rank-filter-btn.active" in css
-    assert ".rank-scope-summary" in css
 
 
 def test_fade_board_is_wired_and_conflict_aware():
@@ -1859,7 +1748,6 @@ def test_fade_board_is_wired_and_conflict_aware():
     assert "FADE_DAY_MAX_RATE = 0.45" in main
     assert "FADE_BLOCK_DAY_RATE = 0.55" in main
     assert "'fade'" in main
-    assert ".daily-fade-card" in css
 
 
 def test_home_game_cards_organize_picks_into_market_lanes():
@@ -1886,15 +1774,9 @@ def test_home_game_cards_organize_picks_into_market_lanes():
     for family in ("moneyline", "spread", "total", "team_total", "f5_side", "f5_total"):
         assert f"{family}: {{ key: '{family}'" in main
     assert "inning: { key: 'inning', label: 'Innings', order: 7, exclusive: false }" in main
-    assert "other: { key: 'other', label: 'Other Markets', order: 9, exclusive: false }" in main
 
     # The four agreement states, each labelled in words as well as colour.
     assert "type LaneTone = 'consensus' | 'split' | 'stack' | 'solo'" in main
-    assert "badge: `${sources} AGREE`" in main
-    assert "badge: `SPLIT ${counts.join('–')}`" in main
-    assert "`${picks.length} LINES`" in main
-    assert "badge: `1 SOURCE | ${sides.length} SIDES`" in main
-    assert "badge: `${sides.length} SELECTIONS`" in main
     # One source grading both sides is not a disagreement, and unrelated bets
     # are never "sides" at all — non-exclusive lanes resolve first.
     assert "if (!exclusive) return { tone: 'stack'" in main
@@ -1903,20 +1785,9 @@ def test_home_game_cards_organize_picks_into_market_lanes():
     # A side is a source's position, so distinct sources drive the split count.
     assert "function distinctSources(" in main
 
-    assert ".home-game-picks.home-market-lanes" in css
-    assert ".home-market-lane.tone-consensus::before" in css
-    assert ".home-market-lane.tone-split::before" in css
     assert ".home-lane-badge.tone-consensus" in css
-    assert ".home-lane-sides.count-2.is-versus" in css
-    assert ".home-lane-vs" in css
-    assert ".home-consensus-pill" in css
     # Lanes drop the redundant sport column, so the row grid is re-declared for
     # every layout instead of stranding the P/L in a column that is gone.
-    assert ".home-lane-side-rows .home-feed-row-sport { display: none; }" in css
-    assert ".home-lane-side-rows .home-feed-row { grid-template-columns: minmax(0, 1fr) auto auto; }" in css
-    assert "body.mobile-app-mode .home-lane-side-rows .home-feed-row" in css
-    assert 'body[data-theme="light"] .home-market-lane' in css
-    assert ".home-market-lane.is-wide" in css
 
 
 def _core_team_model_keys_from_guard() -> set[str]:
@@ -1990,7 +1861,6 @@ def test_external_feed_publish_still_refuses_a_day_without_team_models(tmp_path)
 
     assert module.write_merged_payload(feeds_only, cache_dir) is False
     assert not (cache_dir / "latest.json").exists()
-
 
 
 def test_external_feed_publish_promotes_team_models_without_scores24(tmp_path):

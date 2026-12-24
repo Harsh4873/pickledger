@@ -82,8 +82,9 @@ jobs:
           ! grep -q 'src/main.ts' dist/index.html
           test -n "$(find dist/assets -maxdepth 1 -name '*.css' -print -quit)"
           test -n "$(find dist/assets -maxdepth 1 -name '*.js' -print -quit)"
-          test -n "$(find dist/assets -maxdepth 1 -name 'apple-touch-icon-*.png' -print -quit)"
-          test -n "$(find dist/assets -maxdepth 1 -name 'favicon-*.svg' -print -quit)"
+          for icon in favicon.png apple-touch-icon.png icon-192.png icon-512.png icon-maskable-512.png social-card.png manifest.webmanifest; do
+            test -s "dist/${icon}"
+          done
           test -f dist/ipl/ipl_styles.css
           test -f dist/ipl/ipl_frontend.js
           for directory in model_cache player_props_cache parlay_cards profit_desk; do

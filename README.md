@@ -9,10 +9,10 @@ PickLedger is a public, automated sports-pick viewer deployed on GitHub Pages. T
 | Frontend | Vite + TypeScript, deployed by `.github/workflows/deploy-pages.yml` |
 | Model picks | Dated files in `data/model_cache/` |
 | Player props | Dated files in `data/player_props_cache/` |
-| Rankings | Calculated in the browser from committed, graded JSON |
+| Records | Calculated in the browser from committed, graded JSON |
 | Background grading | `.github/workflows/auto-grade.yml` + `scripts/auto_grade_picks.py` |
 | Certified team-model evidence | Daily shards and index in `data/calibration/team_prop_pregame_ledger/` |
-| Model backtests | Rankings → Model backtests, generated from `data/backtests/walk_forward.json` |
+| Model backtests | Records → How good are the models?, generated from `data/backtests/walk_forward.json` |
 | Simulator research | Frozen offers and source settlements in `data/simulator_research/ledger.json` |
 | Live refresh | Client-side ESPN scoreboard grading, stored locally until Actions commits an authoritative grade |
 

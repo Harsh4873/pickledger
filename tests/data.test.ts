@@ -836,7 +836,7 @@ test('Simulator research keeps voids and pushes out of the win-loss record', () 
     { ...pick, result: { outcome: 'win', units: 0.9091 } },
     { ...pick, result: { outcome: 'push', units: 0 } },
     { ...pick, result: { outcome: 'void', units: 0, reason: 'dnp' } },
-  ]), '1W–0L · 1 push · 1 void · 1 pending · +0.91u');
+  ]), '1–0–1, +0.91u, 1 void, 1 open');
 });
 
 test('a feed copied into models keeps the grade written to external_feeds', { concurrency: false }, async () => {

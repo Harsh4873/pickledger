@@ -37,10 +37,11 @@ function applyTheme(theme: Theme): void {
   if (theme === 'light') document.body.setAttribute('data-theme', 'light');
   else document.body.removeAttribute('data-theme');
 
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#ffffff' : '#131614');
   const label = document.getElementById('theme-label');
-  if (label) label.textContent = theme === 'light' ? 'LIGHT' : 'DARK';
+  if (label) label.textContent = theme === 'light' ? 'Off' : 'On';
   const toggle = document.querySelector('.theme-toggle');
-  if (toggle) toggle.setAttribute('aria-pressed', String(theme === 'light'));
+  if (toggle) toggle.setAttribute('aria-pressed', String(theme === 'dark'));
 }
 
 export function initTheme(): void {
