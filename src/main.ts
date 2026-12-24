@@ -4046,7 +4046,7 @@ function formatProfitGateValue(value: unknown): string {
   return String(value);
 }
 
-const PROFIT_RESEARCH_LABEL = 'FOR READING ONLY, NO MONEY ON THESE';
+const PROFIT_RESEARCH_LABEL = 'For reading only, no money on these';
 
 function profitDeskResearchRows(payload: ProfitDeskPayload | null): ProfitDeskResearchRow[] {
   const rows = payload?.desk_research_shortlist?.rows;

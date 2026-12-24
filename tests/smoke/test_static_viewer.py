@@ -309,12 +309,12 @@ def test_static_viewer_keeps_public_tabs_and_client_grading():
         assert f"id=\"tab-{tab}\"" in html
     assert 'id="tab-trends"' not in html
     assert ">TRENDS</button>" not in html
-    assert 'onclick="switchTab(\'daily\')">BEST BETS</button>' in html
+    assert 'onclick="switchTab(\'daily\')">Best bets</button>' in html
     # The standalone Parlays tab merged into Profit Desk (2026-07-19).
     assert ">PARLAYS</button>" not in html
-    assert 'onclick="switchTab(\'profit\')">PROFIT DESK</button>' in html
+    assert 'onclick="switchTab(\'profit\')">Profit desk</button>' in html
     assert ">YOUR BETS</button>" not in html
-    assert html.index(">BEST BETS</button>") < html.index(">PROFIT DESK</button>")
+    assert html.index(">Best bets</button>") < html.index(">Profit desk</button>")
     assert "async function refreshAutoGrades()" in main
     assert "async function gradeDate(" in main
     assert "site.api.espn.com" in main
@@ -425,8 +425,8 @@ def test_profit_desk_is_its_own_precomputed_decision_first_tab():
     assert "type ProfitView = 'card' | 'watchlist' | 'research' | 'method'" in main
     # The research shortlist is a separate 0u view, never part of the live card.
     assert "function profitDeskResearchSection(" in main
-    assert "FOR READING ONLY, NO MONEY ON THESE" in main
-    assert "NOT MODEL-APPROVED" in main
+    assert "For reading only, no money on these" in main
+    assert "Research only" in main
     assert "desk_research_shortlist?: ProfitDeskResearchShortlist" in data
     # Player-prop research rows render in the same 0u Research view.
     assert "desk_research_shortlist_props?: ProfitDeskResearchShortlist" in data
@@ -472,7 +472,7 @@ def test_best_bets_shortlist_is_fully_restored_on_the_daily_tab():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     css = (ROOT / "src" / "styles" / "pickledger.css").read_text(encoding="utf-8")
 
-    assert 'onclick="switchTab(\'daily\')">BEST BETS</button>' in html
+    assert 'onclick="switchTab(\'daily\')">Best bets</button>' in html
     assert "type DailyView = 'featured' | 'picks' | 'consensus' | 'sources' | 'research'" in main
     assert "let dailyView: DailyView = 'featured'" in main
     assert "function renderDaily(" in main
@@ -589,7 +589,7 @@ def test_player_mode_keeps_best_bets_available_and_prop_sources_separate():
 
     assert 'data-player-hidden-tab="trends"' not in html
     assert "function syncModeTabs(" not in main
-    assert 'onclick="switchTab(\'daily\')">BEST BETS</button>' in html
+    assert 'onclick="switchTab(\'daily\')">Best bets</button>' in html
     assert ">PARLAYS</button>" not in html
     assert "dailyView = 'featured'" in main
     assert "profitView = 'card'" in main
