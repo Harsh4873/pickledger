@@ -1093,14 +1093,19 @@ function renderSportFeedHtml(picks: Pick[], itemLabel: string): string {
     .sort((left, right) => compareGameStartAsc(left[1][0]?.[1] || [], right[1][0]?.[1] || []))
     .map(([sport, games]) => `
     <section class="home-feed-section">
-      <div class="home-feed-section-head"><div><div class="home-feed-section-title">${escapeHtml(sport)}</div><div class="home-feed-section-meta">${games.reduce((sum, game) => sum + game[1].length, 0)} ${itemLabel} | ${games.length} matchups</div></div></div>
+      <div class="home-feed-section-head"><div><div class="home-feed-section-title">${escapeHtml(sport)}</div><div class="home-feed-section-meta">${countOf(games.reduce((sum, game) => sum + game[1].length, 0), itemLabel)} in ${countOf(games.length, 'matchups')}</div></div></div>
       <div class="home-feed-grid">${games.map(([, gamePicks]) => renderGameCard(gamePicks)).join('')}</div>
     </section>`).join('');
 }
 
+function countOf(count: number, word: string): string {
+  if (count === 1) return `1 ${word.replace(/s$/, '')}`;
+  return `${count} ${word}`;
+}
+
 function homeDecisionSectionMeta(decision: string, count: number, itemLabel: string): string {
-  if (decision === 'PASS') return `${count} ${itemLabel} · no money on these`;
-  return `${count} ${itemLabel}`;
+  if (decision === 'PASS') return `${countOf(count, itemLabel)}, no money on these`;
+  return countOf(count, itemLabel);
 }
 
 let passBoardOpen = true;
@@ -1120,9 +1125,9 @@ function renderDecisionBoardHtml(picks: Pick[], itemLabel: string): string {
       return `<details class="home-decision-board home-decision-pass home-pass-fold" data-home-decision="PASS"${passBoardOpen ? ' open' : ''}>
       <summary class="home-decision-head">
         <div>
-          <div class="home-decision-kicker">FORECASTS · 0U</div>
-          <div class="home-decision-title">${sectionPicks.length} model predictions</div>
-          <div class="home-decision-meta">${held ? `${held} were bets from their source · ` : ''}tap to ${passBoardOpen ? 'hide' : 'show'}</div>
+          <div class="home-decision-kicker">Forecast only, no stake</div>
+          <div class="home-decision-title">${countOf(sectionPicks.length, 'model predictions')}</div>
+          <div class="home-decision-meta">${held ? `${held} were bets at their source. ` : ''}Tap to ${passBoardOpen ? 'hide' : 'show'}</div>
         </div>
         <div class="home-decision-count">${sectionPicks.length}</div>
       </summary>
@@ -1132,7 +1137,7 @@ function renderDecisionBoardHtml(picks: Pick[], itemLabel: string): string {
     return `<section class="home-decision-board home-decision-${decision.toLowerCase()}" data-home-decision="${decision}">
       <div class="home-decision-head">
         <div>
-          <div class="home-decision-kicker">${decision === 'BET' ? 'BETTING' : decision === 'LEAN' ? 'MODEL LEANS' : 'FORECASTS · 0U'}</div>
+          <div class="home-decision-kicker">${decision === 'BET' ? 'Staked pick' : decision === 'LEAN' ? 'Lean, no stake' : 'Forecast only, no stake'}</div>
           <div class="home-decision-title">${decision === 'BET' ? 'Bets' : decision === 'LEAN' ? 'Leans' : 'Model predictions'}</div>
           <div class="home-decision-meta">${escapeHtml(homeDecisionSectionMeta(decision, sectionPicks.length, itemLabel))}</div>
         </div>
@@ -1314,7 +1319,7 @@ function renderHome(): void {
   const triggerMeta = document.getElementById('home-date-trigger-meta');
   const itemLabel = activePickMode === 'player' ? 'props' : 'picks';
   const itemTitle = activePickMode === 'player' ? 'Props' : 'Picks';
-  if (eyebrow) eyebrow.textContent = activePickMode === 'player' ? 'PLAYER PROPS' : 'TEAM PICKS';
+  if (eyebrow) eyebrow.textContent = activePickMode === 'player' ? 'Player props' : 'Team picks';
   if (title) title.textContent = activePickMode === 'player'
     ? `${dateLabel(selectedDate, true)} Player Props`
     : `${dateLabel(selectedDate, true)} Picks`;
@@ -1332,10 +1337,10 @@ function renderHome(): void {
 
   const summary = document.getElementById('home-summary-grid');
   if (summary) summary.innerHTML = [
-    [stats.total, homeMode === 'pending' ? `Open ${itemTitle}` : itemTitle],
+    [stats.total, homeMode === 'pending' ? `Open ${itemTitle.toLowerCase()}` : itemTitle],
     [groups.size, 'Matchups'],
     [new Set(picks.map(sourceName)).size, 'Sources'],
-    [trackedUnits(stats), 'Net Units'],
+    [trackedUnits(stats), 'Net units'],
   ].map(([value, label]) => `<div class="home-summary-card"><div class="home-summary-value">${escapeHtml(value)}</div><div class="home-summary-label">${label}</div></div>`).join('');
 
   const popover = document.getElementById('home-date-popover');
@@ -1358,7 +1363,7 @@ function renderHome(): void {
         : homeDecisionFilter !== 'ALL' && datedPicks.length
           ? `No ${homeDecisionFilter} ${itemLabel} in this view. Choose ALL, BET, LEAN, or PASS above.`
           : 'No tracked picks match this selection. Check source status for missing updates, or choose another sport or date.';
-    feed.innerHTML = `<div class="pick-feed-empty"><div class="home-empty-kicker">${homeMode === 'pending' ? `OPEN ${itemLabel.toUpperCase()}` : homeMode === 'settled' ? 'RESULTS' : `ALL ${itemLabel.toUpperCase()}`} | ${escapeHtml(dateLabel(selectedDate).toUpperCase())}</div><div class="home-empty-title">No ${modeLabel} ${itemLabel} in this view</div><div class="home-empty-sub">${escapeHtml(explanation)}</div><div class="board-empty-actions">${selectedAll.length && homeMode === 'pending' ? '<button type="button" onclick="setHomeResultMode(\'settled\')">View results</button>' : ''}${homeDecisionFilter !== 'ALL' ? '<button type="button" onclick="setHomeDecisionFilter(\'ALL\')">Show all decisions</button>' : ''}${activeFilters.size ? '<button type="button" onclick="clearBoardFilters()">Clear filters</button>' : ''}${researchCount ? '<a href="#research-board">View research</a>' : ''}</div></div>`;
+    feed.innerHTML = `<div class="pick-feed-empty"><div class="home-empty-kicker">${homeMode === 'pending' ? `Open ${itemLabel}` : homeMode === 'settled' ? 'Results' : `All ${itemLabel}`} for ${escapeHtml(dateLabel(selectedDate))}</div><div class="home-empty-title">No ${modeLabel} ${itemLabel} in this view</div><div class="home-empty-sub">${escapeHtml(explanation)}</div><div class="board-empty-actions">${selectedAll.length && homeMode === 'pending' ? '<button type="button" onclick="setHomeResultMode(\'settled\')">View results</button>' : ''}${homeDecisionFilter !== 'ALL' ? '<button type="button" onclick="setHomeDecisionFilter(\'ALL\')">Show all decisions</button>' : ''}${activeFilters.size ? '<button type="button" onclick="clearBoardFilters()">Clear filters</button>' : ''}${researchCount ? '<a href="#research-board">View research</a>' : ''}</div></div>`;
     return;
   }
   feed.innerHTML = renderDecisionBoardHtml(picks, itemLabel);
@@ -1659,7 +1664,7 @@ function renderHomeSportPrices(): void {
     .map(p => reviewedWinner(p, now) ?? reviewedMlbTotal(p, now) ?? reviewedWnbaSpread(p, now)).filter(card => card != null).sort((a, b) => b.ev - a.ev) : [];
   winners.innerHTML = cards.length ? `
     <div class="sim-strip-head">
-      <div><div class="sim-strip-kicker">PREGAME · PRICE RESEARCH · 0U</div>
+      <div><div class="sim-strip-kicker">Checked against the price before tip-off, no stake</div>
         <h2>Pregame prices worth tracking</h2></div>
       <div class="sim-strip-record"><strong>${escapeHtml(dateLabel(selectedDate))}</strong><span>CFB · MLB · WNBA</span></div>
     </div>
@@ -1715,7 +1720,7 @@ function renderHomeNflPrices(): void {
   section.innerHTML = `
     <div class="sim-strip-head">
       <div>
-        <div class="sim-strip-kicker">NFL MODEL · PREGAME · 0U</div>
+        <div class="sim-strip-kicker">NFL model, before kickoff, no stake</div>
         <h2 id="home-nfl-title">NFL picks above break-even</h2>
       </div>
       <div class="sim-strip-record"><strong>${cards.length} of ${sides.length} forecasts</strong>
@@ -1790,7 +1795,7 @@ function renderHomeNhlTotals(upcoming: Pick[], now: number): void {
   section.innerHTML = `
     <div class="sim-strip-head">
       <div>
-        <div class="sim-strip-kicker">NHL · PRICE RESEARCH · 0U</div>
+        <div class="sim-strip-kicker">NHL, checked against the price, no stake</div>
         <h2 id="home-nhl-totals-title">NHL totals above break-even</h2>
       </div>
       <div class="sim-strip-record"><strong>${cards.length} of ${games.length} games</strong>
@@ -1863,7 +1868,7 @@ function renderNhlMarket(id: 'home-nhl' | 'home-nhl-ml', picks: Pick[], now: num
   section.innerHTML = `
     <div class="sim-strip-head">
       <div>
-        <div class="sim-strip-kicker">NHL · PRICE RESEARCH · 0U</div>
+        <div class="sim-strip-kicker">NHL, checked against the price, no stake</div>
         <h2 id="${id}-title">${moneyline ? 'NHL moneylines' : 'Puck lines'} above break-even</h2>
       </div>
       <div class="sim-strip-record"><strong>${cards.length} of ${picks.length} games</strong>
@@ -1951,7 +1956,7 @@ function renderSimulatorResearch(): void {
     : cardDate === selectedDate ? dateLabel(cardDate)
       : `Latest card · ${dateLabel(cardDate)}`;
   section.innerHTML = `<div class="sim-strip-head">
-      <div><div class="sim-strip-kicker">SIMULATOR${dateNote ? ` · ${escapeHtml(dateNote.toUpperCase())}` : ''}</div><h2>${heading}</h2></div>
+      <div><div class="sim-strip-kicker">Simulator${dateNote ? `, ${escapeHtml(dateNote)}` : ''}</div><h2>${heading}</h2></div>
       ${simulatorLedger ? `<div class="sim-strip-record"><span>Record</span><strong>${escapeHtml(simulatorRecord(filtered))}</strong></div>` : ''}
     </div>
     ${message ? `<p class="research-board-note">${message}</p>` : ''}
@@ -1992,7 +1997,7 @@ function renderResearchBoard(): void {
   const records = sourceRecordLines(history, selectedDate || centralDateKey());
   const groups = new Map<string, Pick[]>();
   picks.forEach(pick => groups.set(gameKey(pick), [...(groups.get(gameKey(pick)) || []), pick]));
-  container.innerHTML = `<div class="research-board-head"><div><div class="home-eyebrow">OTHER SITES</div><h2>Tips from outside sites</h2></div><span class="research-count">${picks.length} today · ${escapeHtml(record)} all-time</span></div>
+  container.innerHTML = `<div class="research-board-head"><div><div class="home-eyebrow">Other sites</div><h2>Tips from outside sites</h2></div><span class="research-count">${picks.length} today · ${escapeHtml(record)} all-time</span></div>
     <p class="research-board-note">Picks from Scores24, Forebet and other tip sites. We track how they do, but they never go into Best Bets or profit. The record covers every graded tip, not just today.</p>
     <div class="research-filter-row" role="group" aria-label="Research decision filter">
       ${RESEARCH_DECISION_FILTERS.map(filter => (
@@ -4066,22 +4071,24 @@ function profitDeskResearchPropSection(payload: ProfitDeskPayload | null, rows: 
 }
 
 function profitDeskResearchCard(row: ProfitDeskResearchRow): string {
-  const meta = [row.game, row.player, row.market, row.startTime ? formatStart(row.startTime) : ''].filter(Boolean).join(' • ');
+  const meta = [row.game, row.player, marketWords(row.market), row.startTime ? formatStart(row.startTime) : ''].filter(Boolean).join(', ');
   const baselineLabel = row.baselineKind === 'no_vig' ? 'Market no-vig' : 'Break-even (vig)';
   const edgePp = row.edgePp == null || !Number.isFinite(Number(row.edgePp)) ? '--' : `${Number(row.edgePp) >= 0 ? '+' : ''}${Number(row.edgePp).toFixed(1)} pp`;
-  const notes = Array.isArray(row.notes) ? row.notes.filter(Boolean) : [];
+  const notes = (Array.isArray(row.notes) ? row.notes.filter(Boolean) : [])
+    .map(note => String(note).split(/(?<=\.)\s+/).filter(part => !/\.json|staking_approvals/i.test(part)).join(' ').trim())
+    .filter(Boolean);
   const support = Array.isArray(row.variantsSupporting) && row.variantsSupporting.length
     ? `Variants agreeing: ${row.variantsSupporting.join(', ')}${row.variantsScored ? ` of ${row.variantsScored}` : ''}.`
     : '';
   if (support) notes.unshift(support);
   return `<article class="profit-candidate tier-watch profit-research" aria-label="${escapeHtml(row.pick || 'Research shortlist row')}">
     <div class="profit-candidate-head">
-      <div><div class="profit-candidate-kicker">${row.rank == null ? '' : `#${escapeHtml(row.rank)} • `}${escapeHtml(row.sport || 'SPORT')} • ${escapeHtml(row.source || row.sourceKey || 'IN-HOUSE MODEL')}</div><h3>${escapeHtml(row.pick || 'Unnamed row')}</h3><p>${escapeHtml(meta || 'Game details unavailable')}</p></div>
-      <div class="profit-shadow-stake"><span>RESEARCH</span><strong>0u</strong><small>NOT MODEL-APPROVED</small></div>
+      <div><div class="profit-candidate-kicker">${row.rank == null ? '' : `#${escapeHtml(row.rank)}, `}${escapeHtml(row.sport || 'Sport')}, ${escapeHtml(plainWords(row.source || row.sourceKey) || 'our own model')}</div><h3>${escapeHtml(row.pick || 'Unnamed row')}</h3><p>${escapeHtml(meta || 'Game details unavailable')}</p></div>
+      <div class="profit-shadow-stake"><span>Stake</span><strong>0u</strong><small>Research only</small></div>
     </div>
-    <div class="profit-research-label">${escapeHtml(row.label || PROFIT_RESEARCH_LABEL)}</div>
+    <div class="profit-research-label">${escapeHtml(plainWords(row.label) || PROFIT_RESEARCH_LABEL)}</div>
     ${(row.shadowLabel || row.researchLabel) ? `<div class="profit-research-label profit-research-shadow">${escapeHtml(row.shadowLabel || row.researchLabel || '')}${row.singleOnly || row.nhlShadow ? ' • SINGLE ONLY' : ''} • NEVER IN PARLAYS</div>` : ''}
-    <div class="profit-price-row"><span>${escapeHtml(formatAmericanOddsValue(row.oddsAmerican))} price</span><span>${escapeHtml(row.priceSource || 'observed price')}</span><span>${row.singleOnly ? 'Single only • never a filler leg' : 'Website decision ' + escapeHtml(row.websiteDecision || 'PASS')}</span></div>
+    <div class="profit-price-row"><span>${escapeHtml(formatAmericanOddsValue(row.oddsAmerican))} price</span><span>${escapeHtml(plainWords(bookName(row.priceSource) || row.priceSource) || 'observed price')}</span><span>${row.singleOnly ? 'Single only, never a filler leg' : 'Site call: ' + escapeHtml((row.websiteDecision || 'PASS').toLowerCase())}</span></div>
     <div class="profit-metric-grid">
       <div class="primary"><span>Model probability</span><strong>${escapeHtml(formatProbabilityValue(row.modelProbability))}</strong></div>
       <div><span>${escapeHtml(baselineLabel)}</span><strong>${escapeHtml(formatProbabilityValue(row.baselineProbability))}</strong></div>
@@ -4686,18 +4693,50 @@ function isTrackResearchCard(value: unknown): value is TrackResearchCard {
   return Boolean(value) && typeof value === 'object' && Array.isArray((value as TrackResearchCard).legs);
 }
 
+const MARKET_WORDS: Record<string, string> = {
+  h2h: 'moneyline',
+  moneyline: 'moneyline',
+  spread: 'spread',
+  spreads: 'spread',
+  total: 'total',
+  totals: 'total',
+};
+
+function plainWords(value?: string | null): string {
+  if (!value) return '';
+  const spaced = value
+    .replace(/[_-]+/g, ' ')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .trim();
+  if (spaced === spaced.toUpperCase() && spaced.length > 12) {
+    return spaced.charAt(0) + spaced.slice(1).toLowerCase();
+  }
+  return spaced;
+}
+
+function marketWords(market?: string | null): string {
+  if (!market) return '';
+  return MARKET_WORDS[market.toLowerCase()] || market;
+}
+
+function bookName(quoteSource?: string | null): string {
+  if (!quoteSource) return '';
+  const parts = quoteSource.split(':');
+  return (parts[parts.length - 1] || '').trim();
+}
+
 function trackLegHtml(leg: TrackResearchLeg): string {
+  const book = bookName(leg.quoteSource);
   const meta = [
     leg.sport,
-    formatAmericanOddsValue(leg.oddsAmerican),
-    leg.quoteSource ? `quote ${leg.quoteSource}` : '',
-    'quote basis comparison',
-    '0u',
-  ].filter(Boolean).join(' | ');
+    `${formatAmericanOddsValue(leg.oddsAmerican)}${book ? ` at ${book}` : ''}`,
+  ].filter(Boolean).join(', ');
   const screen = leg.viggedImpliedProbability == null
     ? ''
-    : `Vigged price screen ${formatProbabilityValue(leg.viggedImpliedProbability)} (not a win probability)`;
-  const sub = [leg.game, leg.market, leg.player, leg.team, leg.startTime ? formatStart(leg.startTime) : '', screen].filter(Boolean).join(' | ');
+    : `That price implies ${formatProbabilityValue(leg.viggedImpliedProbability)} with the book's cut still in it, so it is not a win chance.`;
+  const detail = [leg.game, marketWords(leg.market), leg.player, leg.team, leg.startTime ? formatStart(leg.startTime) : ''].filter(Boolean).join(', ');
+  const sub = [detail, screen].filter(Boolean).join(' ');
   return `<div class="parlay-leg">
     <div class="parlay-leg-main">${escapeHtml(leg.pick)}</div>
     <div class="parlay-leg-meta">${escapeHtml(meta)}</div>
@@ -4712,12 +4751,12 @@ function trackCardHtml(card: TrackResearchCard, label: string, audience: string)
     <div class="parlay-header">
       <div>
         <div class="parlay-title">${escapeHtml(label)}</div>
-        <div class="parlay-subtitle">${escapeHtml(audience)} | ${card.legs.length} legs | research</div>
+        <div class="parlay-subtitle">${escapeHtml(audience)}, ${card.legs.length} legs</div>
       </div>
-      <div class="parlay-meta"><strong>${escapeHtml(combinedText)}</strong><span>estimate | quote basis comparison | 0u</span></div>
+      <div class="parlay-meta"><strong>${escapeHtml(combinedText)}</strong><span>estimated combined price, no stake</span></div>
     </div>
     <div class="parlay-leg-list">${card.legs.map(trackLegHtml).join('')}</div>
-    <div class="parlay-warn">Combined price is an estimate from comparison quotes, not an executable parlay price. Not a placed ticket. Not verified edge.</div>
+    <div class="parlay-warn">That combined price is worked out from quoted prices, not a ticket a book would take, and no money is on it.</div>
   </article>`;
 }
 
@@ -4740,7 +4779,7 @@ function trackResearchSection(block: TrackResearchBlock, shapeId: TrackResearchS
   const label = TRACK_SHAPE_LABELS[shapeId];
   const audience = block.audiences?.[shapeId] || TRACK_SHAPE_AUDIENCES[shapeId];
   const note = block.notes?.[shapeId] || (shapeId === 'streak_candidate' ? 'Not a daily requirement.' : '');
-  const subtitle = [audience, note, 'Research'].filter(Boolean).join(' | ');
+  const subtitle = [audience, note].filter(Boolean).join('. ');
   return dailySection(label, subtitle, trackShapeBody(shapeId, items, label, audience), `${items.length}`);
 }
 
@@ -4793,7 +4832,7 @@ function renderHomeProfitDesk(): void {
   }
   section.hidden = false;
   section.innerHTML = `<div class="sim-strip-head">
-      <div><div class="sim-strip-kicker">RESEARCH · ${escapeHtml(dateLabel(selectedDate).toUpperCase())} · 0U</div>
+      <div><div class="sim-strip-kicker">Research for ${escapeHtml(dateLabel(selectedDate))}, no stake</div>
         <h2 id="home-profit-title">Profit Desk’s Pick of the Day</h2>
       </div>
     </div>

@@ -425,10 +425,9 @@
     align-items: center;
     gap: 8px;
     font-family: var(--sans);
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0.02em;
     color: var(--accent);
-    text-transform: uppercase;
   }
   .home-eyebrow::before {
     content: '';
@@ -547,9 +546,8 @@
   .home-summary-label {
     margin-top: 6px;
     font-family: var(--sans);
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.02em;
-    text-transform: uppercase;
     color: var(--muted);
   }
   .home-filter-shell {
@@ -933,9 +931,8 @@
   }
   .home-empty-kicker {
     font-family: var(--sans);
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.02em;
-    text-transform: uppercase;
     color: var(--accent);
   }
   .home-empty-title {
@@ -1188,7 +1185,7 @@
   }
   .home-decision-kicker {
     font-family: var(--sans);
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.02em;
     color: var(--muted);
   }
@@ -5565,8 +5562,8 @@ details.method-note p { margin: 8px 0 0; color: var(--muted); font-size: 12px; l
 .profit-control-kicker,
 .profit-section-kicker {
   color: var(--gold);
-  font: 800 9px/1.3 var(--sans);
-  letter-spacing: 0.02em;
+  font: 700 12px/1.3 var(--sans);
+  letter-spacing: 0;
 }
 .profit-decision.is-missing .profit-kicker { color: var(--danger); }
 .profit-decision-title {
@@ -5664,16 +5661,16 @@ details.method-note p { margin: 8px 0 0; color: var(--muted); font-size: 12px; l
 .profit-candidate.tier-value::before { background: var(--accent); }
 .profit-candidate.tier-watch::before { background: var(--gold); }
 .profit-candidate.tier-avoid::before { background: var(--danger); }
-.profit-research-label { margin-top: 10px; padding: 6px 9px; border: 1px dashed rgba(255,215,0,0.4); border-radius: 8px; color: var(--gold); font: 800 8px/1.4 var(--sans); letter-spacing: 0.02em; }
+.profit-research-label { margin-top: 10px; padding: 6px 9px; border: 1px dashed rgba(255,215,0,0.4); border-radius: 8px; color: var(--gold); font: 600 11px/1.4 var(--sans); letter-spacing: 0; }
 .profit-research-shadow { border-color: rgba(255,99,99,0.5); color: var(--danger); }
 .profit-candidate-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .profit-candidate-head > div:first-child { min-width: 0; }
-.profit-candidate-kicker { color: var(--accent3); font: 800 8px/1.4 var(--sans); letter-spacing: 0.02em; }
+.profit-candidate-kicker { color: var(--accent3); font: 700 12px/1.4 var(--sans); letter-spacing: 0; }
 .profit-candidate h3 { margin-top: 5px; color: var(--text); font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
-.profit-candidate-head p { margin-top: 5px; color: var(--muted); font: 8px/1.45 var(--sans); }
+.profit-candidate-head p { margin-top: 5px; color: var(--muted); font: 12px/1.45 var(--sans); }
 .profit-shadow-stake { flex: 0 0 74px; padding: 9px; border: 1px solid rgba(255,215,0,0.25); border-radius: 11px; background: rgba(255,215,0,0.06); text-align: center; }
 .profit-shadow-stake span,
-.profit-shadow-stake small { display: block; color: var(--gold); font: 800 7px var(--sans); letter-spacing: 0.02em; }
+.profit-shadow-stake small { display: block; color: var(--gold); font: 700 10px/1.3 var(--sans); letter-spacing: 0; }
 .profit-shadow-stake strong { display: block; margin: 3px 0; color: var(--text); font: 28px/1 var(--display); font-weight: 750; }
 .profit-shadow-stake.is-live { border-color: rgba(var(--win-rgb),0.35); background: rgba(var(--win-rgb),0.08); }
 .profit-shadow-stake.is-live span,
@@ -5715,7 +5712,7 @@ details.method-note p { margin: 8px 0 0; color: var(--muted); font-size: 12px; l
 .profit-blockers li span { display: block; }
 .profit-blockers li strong { color: var(--text); font-size: 10px; }
 .profit-blockers li span { margin-top: 2px; color: var(--muted); font-size: 9px; }
-.profit-shadow-warning { margin-top: 10px; color: var(--gold); font: 800 7px/1.4 var(--sans); letter-spacing: 0.02em; text-transform: uppercase; }
+.profit-shadow-warning { margin-top: 10px; color: var(--gold); font: 500 11px/1.45 var(--sans); letter-spacing: 0; }
 .profit-empty { display: flex; flex-direction: column; gap: 6px; padding: 30px; border: 1px dashed var(--border); border-radius: 14px; text-align: center; }
 .profit-empty strong { color: var(--text); font-size: 14px; }
 .profit-empty span { color: var(--muted); font-size: 11px; line-height: 1.5; }
@@ -6240,7 +6237,7 @@ body:is([data-theme="light"], :not([data-theme="light"])) .home-game-card.has-te
 /* Simulator bets of the day. */
 body:is([data-theme="light"], :not([data-theme="light"])) .sim-strip { margin: 0 0 18px; padding: 20px 22px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); box-shadow: none; }
 .sim-strip-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
-.sim-strip-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
+.sim-strip-kicker { font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
 .sim-strip h2 { margin-top: 4px; font-family: var(--sans); font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
 .sim-strip-record { display: grid; justify-items: end; gap: 2px; text-align: right; }
 .sim-strip-record span { font-size: 12px; color: var(--muted); }
