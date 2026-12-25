@@ -5,11 +5,13 @@ Kalshi is an exchange: people trade a yes/no contract with each other, so the
 middle of a tight bid and ask is the crowd's chance with no bookmaker margin in
 it. This script saves that chance for every upcoming game line and player line,
 puts DraftKings' price for the same line beside it when there is one, and keeps
-two records:
+three records:
 
 * ``record.json``: how often lines called X% happened, by band.
 * ``good.json``: every line where DraftKings paid more than the fair price, with
   the fair price at the start of the game and the result.
+* ``alts.json``: the night's three alternate player lines, picked for how little
+  DraftKings overcharges, and how each one came out.
 
 ``latest.json`` holds the lines. A game that has started keeps its last pregame
 price until its results are read, then it leaves the file.
@@ -56,6 +58,13 @@ GOOD_RETURN = 0.01
 # Past this the two feeds are almost certainly describing different lines.
 MISMATCH_RETURN = 0.15
 BANDS = (0.5, 0.6, 0.7, 0.8, 0.9, 0.97)
+
+# The nightly alternate lines. Three a night, priced from -250 to -350, is the
+# rule that was tested on November 11 to December 23, 2026, so it stays fixed.
+ALT_ODDS = (-350, -250)
+ALT_COUNT = 3
+ALT_STATS = {"points", "rebounds", "assists", "threes"}
+ALT_LEAD = timedelta(minutes=100)
 
 SPORTS: dict[str, dict[str, Any]] = {
     "NBA": {
@@ -506,6 +515,40 @@ def update_good(ledger: list[dict[str, Any]], games: Iterable[dict[str, Any]], n
                 row["last_fair"] = round(latest, 4)
 
 
+def alt_lines(games: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The best-priced overs in the range: one a player, the ones DraftKings overcharges least for first."""
+    found = []
+    for game in games:
+        for player, row in each_line(game):
+            odds = (row.get("dk") or [None])[0]
+            if not player or row["stat"] not in ALT_STATS or odds is None or not ALT_ODDS[0] <= odds <= ALT_ODDS[1]:
+                continue
+            value = expected_return(row["fair"], odds)
+            # Prices this far apart are two feeds describing different lines.
+            if value >= MISMATCH_RETURN or abs(1 / payout(odds) - row["fair"]) > 0.12:
+                continue
+            found.append({
+                "sport": game["sport"], "event": game["id"], "t": row["t"], "start": game["start"],
+                "game": f"{game['away']['name']} at {game['home']['name']}", "player": player["name"], "espn": player.get("espn"),
+                "stat": row["stat"], "line": row["line"], "book": "DraftKings", "odds": odds, "fair": row["fair"], "value": round(value, 4),
+            })
+    found.sort(key=lambda row: (-row["value"], -row["fair"], row["t"]))
+    seen: set[str] = set()
+    return [row for row in found if not (row["player"] in seen or seen.add(row["player"]))][:ALT_COUNT]
+
+
+def post_alts(ledger: list[dict[str, Any]], games: Iterable[dict[str, Any]], now: datetime) -> int:
+    """Post the day's lines once, from about an hour and a half before its first NBA game."""
+    local = lambda moment: moment.astimezone(CHICAGO).date().isoformat()  # noqa: E731
+    today = local(now)
+    slate = [game for game in games if game["sport"] == "NBA" and local(instant(game["start"])) == today]
+    if not slate or now < min(instant(game["start"]) for game in slate) - ALT_LEAD or any(row["date"] == today for row in ledger):
+        return 0
+    rows = alt_lines(game for game in slate if instant(game["start"]) > now and "at" not in game)
+    ledger.extend({"date": today, "posted": stamp(now), **row} for row in rows)
+    return len(rows)
+
+
 def band_of(chance: float) -> int | None:
     """Index of the band a favorite's chance falls in, or None past the last edge."""
     if not BANDS[0] <= chance < BANDS[-1]:
@@ -526,7 +569,10 @@ def add_to_record(record: dict[str, Any], group: str, chance: float, happened: b
     rows[band][2] += int(happened)
 
 
-def settle(game: dict[str, Any], results: dict[str, bool], winner: bool | None, record: dict[str, Any], ledger: list[dict[str, Any]]) -> bool:
+def settle(
+    game: dict[str, Any], results: dict[str, bool], winner: bool | None, record: dict[str, Any],
+    ledger: list[dict[str, Any]], alts: Iterable[dict[str, Any]] = (),
+) -> bool:
     """Read a finished game's lines into the record. False while most results are missing."""
     rows = list(each_line(game))
     outcome: dict[str, bool] = {}
@@ -549,6 +595,12 @@ def settle(game: dict[str, Any], results: dict[str, bool], winner: bool | None, 
             else:
                 won = happened == (side == "yes")
                 row["result"], row["units"] = ("win", round(payout(row["odds"]) - 1, 4)) if won else ("loss", -1.0)
+    for row in alts:
+        if row["event"] == game["id"] and "result" not in row:
+            happened = outcome.get(row["t"])
+            row["result"], row["units"] = (
+                ("void", 0.0) if happened is None else ("win", round(payout(row["odds"]) - 1, 4)) if happened else ("loss", -1.0)
+            )
     day = instant(game["start"]).astimezone(CHICAGO).date().isoformat()
     record["from"] = min(record.get("from") or day, day)
     record["through"] = max(record.get("through") or day, day)
@@ -669,6 +721,7 @@ def run(get: GetJson, now: datetime, out: Path = OUT_DIR, odds_key: str = "") ->
     latest = read_json(out / "latest.json", {})
     record = read_json(out / "record.json", {})
     ledger = read_json(out / "good.json", [])
+    alts = read_json(out / "alts.json", [])
     # The free plan covers one read a day.
     today = now.astimezone(CHICAGO).date().isoformat()
     use_key = odds_key if odds_key and latest.get("other_books") != today and now.astimezone(CHICAGO).hour >= 16 else ""
@@ -676,11 +729,12 @@ def run(get: GetJson, now: datetime, out: Path = OUT_DIR, odds_key: str = "") ->
     fresh = collect(get, now, odds_key=use_key, missed=missed)
     games = merge(latest.get("games") or [], fresh, now, missed, latest.get("captured_at") or "")
     update_good(ledger, (game for game in games if instant(game["start"]) > now and "at" not in game), now)
+    post_alts(alts, games, now)
     waiting = [game for game in games if instant(game["start"]) + SETTLE_AFTER < now]
     done: set[str] = set()
     if waiting:
         results, home_won = settled_results(get, waiting)
-        done = {game["id"] for game in waiting if settle(game, results, home_won.get(game["id"]), record, ledger)}
+        done = {game["id"] for game in waiting if settle(game, results, home_won.get(game["id"]), record, ledger, alts)}
     games = [game for game in games if game["id"] not in done]
     write_json(out / "latest.json", {
         "captured_at": stamp(now), "source": "Kalshi", "other_books": today if use_key else latest.get("other_books"), "games": games,
@@ -688,7 +742,8 @@ def run(get: GetJson, now: datetime, out: Path = OUT_DIR, odds_key: str = "") ->
     if done:
         write_json(out / "record.json", record)
     write_json(out / "good.json", ledger)
-    return {"games": len(games), "lines": sum(1 for game in games for _ in each_line(game)), "settled": len(done), "good": len(ledger)}
+    write_json(out / "alts.json", alts)
+    return {"games": len(games), "lines": sum(1 for game in games for _ in each_line(game)), "settled": len(done), "good": len(ledger), "alts": len(alts)}
 
 
 def main() -> int:

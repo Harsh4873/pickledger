@@ -25,6 +25,7 @@ OPEN = {
     "KXNBATOTAL": [market("KXNBATOTAL", "227", .47, .49, "Over 226.5 points", 226.5)],
     "KXNBAPTS": [
         market("KXNBAPTS", "OKCSGILGEOUSALEXANDER2-25", .80, .82, "Shai Gilgeous-Alexander: 25+", 24.5),
+        market("KXNBAPTS", "OKCSGILGEOUSALEXANDER2-28", .73, .75, "Shai Gilgeous-Alexander: 28+", 27.5),
         market("KXNBAPTS", "OKCSGILGEOUSALEXANDER2-32", .51, .53, "Shai Gilgeous-Alexander: 32+", 31.5),
         market("KXNBAPTS", "MINJDOE1-10", .20, .40, "Jon Doe: 10+", 9.5),
         market("KXNBAPTS", "MINJDOE1-15", 0, .05, "Jon Doe: 15+", 14.5),
@@ -64,7 +65,7 @@ def feed(settled: dict[str, list[dict]] | None = None):
             return {"athletes": [{"id": "4278073", "displayName": "Shai Gilgeous-Alexander"}] if "/25/" in url else []}
         if "propBets" in url:
             return {"items": [
-                prop("Points Milestones", "4278073", 25.0, "-489"),
+                prop("Points Milestones", "4278073", 25.0, "-489"), prop("Points Milestones", "4278073", 28.0, "-320"),
                 prop("Total Points", "4278073", 31.5, "+105"), prop("Total Points", "4278073", 31.5, "-135"),
             ], "pageCount": 1}
         raise AssertionError(url)
@@ -94,7 +95,7 @@ def test_player_lines_need_a_real_two_sided_quote():
     assert [player["name"] for player in game["players"]] == ["Shai Gilgeous-Alexander"]
     player = game["players"][0]
     assert (player["team"], player["espn"]) == ("OKC", "4278073")
-    assert [(row["line"], row["fair"], row["dk"]) for row in player["lines"]] == [(24.5, .81, [-489, None]), (31.5, .52, [105, -135])]
+    assert [(row["line"], row["fair"], row["dk"]) for row in player["lines"]] == [(24.5, .81, [-489, None]), (27.5, .74, [-320, None]), (31.5, .52, [105, -135])]
 
 
 def test_a_rung_that_pays_more_than_a_harder_one_is_dropped():
@@ -122,10 +123,35 @@ def test_a_run_logs_freezes_and_settles(tmp_path):
     assert [(row["result"], row["units"], row["last_fair"]) for row in ledger] == [("loss", -1.0, .52)]
     record = json.loads((tmp_path / "record.json").read_text())
     assert record["from"] == record["through"] == "2026-12-25"
-    # 81% hit, 52% missed, both counted from the favorite's side.
+    # 81% hit, 74% and 52% missed, all counted from the favorite's side.
     assert record["groups"]["NBA players"][3] == [1, .81, 1] and record["groups"]["NBA players"][0] == [1, .52, 0]
     # Winner 61.5% hit, Minnesota +1.5 at 66% hit, over 226.5 at 48% missed (52% under hit), -4.5 at 50% hit.
     assert [band[2] for band in record["groups"]["NBA games"][:2]] == [2, 2]
+
+
+def test_the_nightly_lines_post_once_and_settle(tmp_path):
+    assert fp.run(feed(), NOW, tmp_path)["alts"] == 0, "two hours before the first game"
+    assert fp.run(feed(), NOW + timedelta(minutes=30), tmp_path)["alts"] == 1
+    assert fp.run(feed(), NOW + timedelta(minutes=60), tmp_path)["alts"] == 1
+    row = json.loads((tmp_path / "alts.json").read_text())[0]
+    assert (row["date"], row["player"], row["line"], row["odds"], row["fair"]) == ("2026-12-25", "Shai Gilgeous-Alexander", 27.5, -320, .74)
+    settled = {series: [{**line, "result": "yes"} for line in rows] for series, rows in OPEN.items()}
+    fp.run(feed(settled), NOW + timedelta(hours=9), tmp_path)
+    row = json.loads((tmp_path / "alts.json").read_text())[0]
+    assert (row["result"], row["units"]) == ("win", .3125)
+
+
+def test_nightly_lines_take_one_a_player_best_price_first():
+    def line(fair: float, odds: int, stat: str = "points") -> dict:
+        return {"stat": stat, "line": 9.5, "fair": fair, "gap": .005, "t": f"{stat}{fair}", "dk": [odds, None]}
+
+    players = [{"name": f"P{index}", "team": "OKC", "lines": [line(.74, -300 - 10 * index), line(.72, -349, "rebounds")]} for index in range(5)]
+    # Too steep, too short, a stat the rule leaves out, and a price from another line.
+    players.append({"name": "Out", "team": "OKC", "lines": [line(.80, -351), line(.72, -249), line(.76, -300, "steals"), line(.60, -300, "assists")]})
+    game = {"id": "NBA-X", "sport": "NBA", "start": "2026-12-26T01:00:00Z", "away": {"name": "A"}, "home": {"name": "B"}, "lines": [], "players": players}
+    rows = fp.alt_lines([game])
+    assert [row["player"] for row in rows] == ["P0", "P1", "P2"]
+    assert {row["stat"] for row in rows} == {"points"}
 
 
 def test_a_missing_result_waits_instead_of_guessing(tmp_path):

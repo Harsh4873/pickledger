@@ -173,19 +173,6 @@ export function goodNow(sides: readonly FairSide[]): FairSide[] {
     .sort((a, b) => b.prices[0].value - a.prices[0].value);
 }
 
-/** Likely bets, the ones a sportsbook overcharges least for first, one per player or game. */
-export function saferLines(sides: readonly FairSide[], limit = 10): FairSide[] {
-  const seen = new Set<string>();
-  return sides
-    .filter(side => side.chance >= 0.78 && side.chance <= 0.92 && side.prices.length > 0)
-    .sort((a, b) => b.prices[0].value - a.prices[0].value || b.chance - a.chance)
-    .filter(side => {
-      const who = `${side.game.id}|${side.player?.name ?? ''}`;
-      return seen.has(who) ? false : Boolean(seen.add(who));
-    })
-    .slice(0, limit);
-}
-
 /** What DraftKings charges by how likely the bet is, as the middle cost in each group. */
 export function chargeByChance(sides: readonly FairSide[]): Array<{ label: string; cost: number; count: number }> {
   const groups: Array<[string, number, number]> = [
@@ -283,4 +270,53 @@ export function fairForPick(games: readonly FairGame[], pick: PickToPrice): Fair
   const handicap = Number(/[+-]\d+(?:\.\d+)?/.exec(text)?.[0] ?? NaN);
   if (pick.family !== 'spread' || !Number.isFinite(handicap)) return null;
   return side(null, game.lines.find(row => row.kind === 'spread' && row.line === (home ? handicap : -handicap)), home);
+}
+
+/** One of the night's alternate player lines, as it was posted. */
+export interface AltLine {
+  date: string; posted: string; sport: string; event: string; start: string; game: string;
+  player: string; espn?: string | null; stat: string; line: number; book: string; odds: number; fair: number; value: number;
+  result?: 'win' | 'loss' | 'void'; units?: number;
+}
+
+/**
+ * The same rule run on 40 nights of past games, November 11 to December 23, 2026: three NBA player lines a night, one a
+ * player, at the prices DraftKings had hours before tip.
+ */
+export const ALT_TEST = { wins: 94, losses: 26, units: 5.9 } as const;
+export const ALT_ODDS = { steepest: -350, shortest: -250 } as const;
+const ALT_COUNT = 3;
+const ALT_STATS = ['points', 'rebounds', 'assists', 'threes'];
+
+export function altTitle(row: Pick<AltLine, 'player' | 'line' | 'stat'>): string {
+  return `${row.player} ${Math.ceil(row.line)}+ ${row.stat}`;
+}
+
+export function altRecord(rows: readonly AltLine[]): { wins: number; losses: number; open: number; units: number } {
+  return {
+    wins: rows.filter(row => row.result === 'win').length,
+    losses: rows.filter(row => row.result === 'loss').length,
+    open: rows.filter(row => !row.result).length,
+    units: Math.round(10 * rows.reduce((sum, row) => sum + (row.units ?? 0), 0)) / 10,
+  };
+}
+
+/** The posted days, newest first, each by start time. */
+export function altDays(rows: readonly AltLine[]): Array<{ date: string; rows: AltLine[] }> {
+  return [...new Set(rows.map(row => row.date))].sort().reverse()
+    .map(date => ({ date, rows: rows.filter(row => row.date === date).sort((a, b) => a.start.localeCompare(b.start) || b.fair - a.fair) }));
+}
+
+/** What the rule would pick right now, best priced first. */
+export function altsNow(games: readonly FairGame[], limit = ALT_COUNT): FairSide[] {
+  const seen = new Set<string>();
+  const price = (side: FairSide) => side.prices.find(item => item.book === 'DraftKings');
+  return fairSides(games.filter(game => game.sport === 'NBA' && !game.at))
+    .filter(side => {
+      const odds = price(side)?.odds;
+      return side.yes && side.player && ALT_STATS.includes(side.row.stat ?? '') && odds !== undefined && odds >= ALT_ODDS.steepest && odds <= ALT_ODDS.shortest;
+    })
+    .sort((a, b) => price(b)!.value - price(a)!.value || b.chance - a.chance)
+    .filter(side => (seen.has(side.player!.name) ? false : Boolean(seen.add(side.player!.name))))
+    .slice(0, limit);
 }

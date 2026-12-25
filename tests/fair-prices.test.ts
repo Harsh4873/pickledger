@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  betValue, chanceText, chargeByChance, fairForPick, fairOdds, fairSides, goodNow, priceWord, recordRows, saferLines, searchFair, upcoming, valueText,
-  type FairGame,
+  altDays, altRecord, altsNow, altTitle, betValue, chanceText, chargeByChance, fairForPick, fairOdds, fairSides, goodNow, priceWord, recordRows, searchFair,
+  upcoming, valueText, type AltLine, type FairGame,
 } from '../src/fair-prices.ts';
 import { checkAnswer } from '../src/fair-page.ts';
 
@@ -61,13 +61,29 @@ test('a price for another bet is never shown beside a line', () => {
   assert.deepEqual(over.prices, []);
 });
 
-test('likely lines come cheapest first, one per player', () => {
-  const lines = [
-    { stat: 'points', line: 9.5, fair: 0.85, gap: 0.01, dk: [-900, null] as [number, null] },
-    { stat: 'rebounds', line: 3.5, fair: 0.86, gap: 0.01, dk: [-620, null] as [number, null] },
+test('alternate lines stay in the price range, best priced first, one a player', () => {
+  const line = (fair: number, odds: number, stat = 'points') => ({ stat, line: 19.5, fair, gap: 0.005, dk: [odds, null] as [number, null] });
+  const players = [
+    { name: 'Steep', team: 'OKC', lines: [line(0.8, -360)] },
+    { name: 'Short', team: 'OKC', lines: [line(0.72, -240)] },
+    { name: 'A', team: 'OKC', lines: [line(0.72, -300), line(0.74, -300, 'rebounds')] },
+    { name: 'B', team: 'OKC', lines: [line(0.735, -300)] },
+    { name: 'C', team: 'OKC', lines: [line(0.76, -290, 'steals')] },
   ];
-  const sides = fairSides([{ ...game, lines: [], players: [{ name: 'A', team: 'OKC', lines }, { name: 'B', team: 'OKC', lines: [lines[0]] }] }]);
-  assert.deepEqual(saferLines(sides).map(side => side.title), ['A 4+ rebounds', 'B 10+ points']);
+  const now = altsNow([{ ...game, lines: [], players }]);
+  assert.deepEqual(now.map(side => side.title), ['A 20+ rebounds', 'B 20+ points']);
+  assert.equal(altsNow([{ ...game, sport: 'NFL', lines: [], players }]).length, 0);
+});
+
+test('the nightly record counts hits, misses and what is still open', () => {
+  const row = (date: string, result?: 'win' | 'loss' | 'void', units?: number): AltLine => ({
+    date, posted: `${date}T23:00:00Z`, sport: 'NBA', event: 'x', start: `${date}T23:30:00Z`, game: 'A at B', player: 'Nikola Jokić', stat: 'points', line: 19.5,
+    book: 'DraftKings', odds: -300, fair: 0.73, value: -0.02, result, units,
+  });
+  const rows = [row('2026-12-25', 'win', 0.3333), row('2026-12-25', 'loss', -1), row('2026-12-26'), row('2026-12-26', 'void', 0)];
+  assert.deepEqual(altRecord(rows), { wins: 1, losses: 1, open: 1, units: -0.7 });
+  assert.deepEqual(altDays(rows).map(day => [day.date, day.rows.length]), [['2026-12-26', 2], ['2026-12-25', 2]]);
+  assert.equal(altTitle(rows[0]), 'Nikola Jokić 20+ points');
 });
 
 test('published picks find their own line, side and price', () => {

@@ -1,7 +1,8 @@
 /** The Fair prices tab: look a bet up, see what it is worth, and check it against your own book's price. */
 import {
-  betValue, chanceText, chargeByChance, fairOdds, fairSides, gameTitle, goodNow, loadFairFile, moneyText, plainName, priceWord, recordRows, saferLines, searchFair, signedOdds, upcoming, valueText,
-  type FairFile, type FairGame, type FairLine, type FairPlayer, type FairRecord, type FairSide, type GoodPrice,
+  ALT_ODDS, ALT_TEST, altDays, altRecord, altsNow, altTitle, betValue, chanceText, chargeByChance, fairOdds, fairSides, gameTitle, goodNow, loadFairFile, moneyText,
+  plainName, priceWord, recordRows, searchFair, signedOdds, upcoming, valueText,
+  type AltLine, type FairFile, type FairGame, type FairLine, type FairPlayer, type FairRecord, type FairSide, type GoodPrice,
 } from './fair-prices';
 import { findTeam, headshotUrl, teamInitials } from './teams';
 
@@ -12,6 +13,7 @@ const SPORT_WORDS: Record<string, string> = { NBA: 'NBA', NFL: 'NFL', NHL: 'NHL'
 let file: FairFile | null = null;
 let record: FairRecord | null = null;
 let ledger: GoodPrice[] = [];
+let alts: AltLine[] = [];
 let loadedAt = 0;
 let loading: Promise<void> | null = null;
 let sport = 'ALL';
@@ -29,12 +31,14 @@ export async function refreshFairPrices(force = false): Promise<void> {
   if (loading) return loading;
   if (!force && Date.now() - loadedAt < REFRESH_MS) return;
   loading = (async () => {
-    const [latest, record_, good] = await Promise.all([
-      loadFairFile<FairFile>('latest.json'), record ? Promise.resolve(record) : loadFairFile<FairRecord>('record.json'), loadFairFile<GoodPrice[]>('good.json'),
+    const [latest, record_, good, nightly] = await Promise.all([
+      loadFairFile<FairFile>('latest.json'), record ? Promise.resolve(record) : loadFairFile<FairRecord>('record.json'),
+      loadFairFile<GoodPrice[]>('good.json'), loadFairFile<AltLine[]>('alts.json'),
     ]);
     if (latest) file = latest;
     record = record_;
     ledger = Array.isArray(good) ? good : ledger;
+    alts = Array.isArray(nightly) ? nightly : alts;
     loadedAt = Date.now();
   })().finally(() => { loading = null; });
   return loading;
@@ -187,22 +191,62 @@ function chargeBody(sides: FairSide[]): string {
   return section('What DraftKings is charging', 'The middle cost of its prices on this page, by how likely the bet is to hit.', `<dl class="fair-bars">${rows.map(row => `<div><dt>${row.label}</dt><dd><span class="fair-bar" style="width:${Math.max(1, Math.round(100 * Math.max(0, row.cost) / top))}%"></span><span>${moneyText(100 * Math.max(0, row.cost))} per $100</span></dd></div>`).join('')}</dl>`);
 }
 
+function dayText(value?: string): string {
+  return value ? new Date(`${value}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+}
+
 function recordBody(): string {
   const rows = recordRows(record);
   if (!rows.length) return '';
-  const day = (value?: string): string => value ? new Date(`${value}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
-  return section('How often these are right', `Every line’s last price before the game, ${day(record?.from)} to ${day(record?.through)}.`, `<table class="plain-table"><thead><tr><th scope="col">Chance shown</th><th scope="col">Average</th><th scope="col">Happened</th><th scope="col">Lines</th></tr></thead><tbody>${rows.map(row => `<tr><th scope="row">${row.label}</th><td>${(100 * row.said).toFixed(1)}%</td><td>${(100 * row.happened).toFixed(1)}%</td><td>${row.count.toLocaleString('en-US')}</td></tr>`).join('')}</tbody></table>`);
+  return section('How often these are right', `Every line’s last price before the game, ${dayText(record?.from)} to ${dayText(record?.through)}.`, `<table class="plain-table"><thead><tr><th scope="col">Chance shown</th><th scope="col">Average</th><th scope="col">Happened</th><th scope="col">Lines</th></tr></thead><tbody>${rows.map(row => `<tr><th scope="row">${row.label}</th><td>${(100 * row.said).toFixed(1)}%</td><td>${(100 * row.happened).toFixed(1)}%</td><td>${row.count.toLocaleString('en-US')}</td></tr>`).join('')}</tbody></table>`);
+}
+
+function centralDate(value: number): string {
+  return new Date(value).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+}
+
+function altRow(row: AltLine): string {
+  const url = headshotUrl(row.sport, row.espn);
+  const initials = esc(teamInitials(row.player));
+  const outcome = row.result === 'win' ? `<span class="tone-win">Hit</span>` : row.result === 'loss' ? '<span class="tone-loss">Missed</span>'
+    : row.result === 'void' ? '<span class="neutral">Didn’t play</span>' : `<span class="neutral">${Math.round(row.fair * 100)}% to hit</span>`;
+  return `<article class="sim-card">
+    ${url ? `<span class="player-face"><img src="${esc(url)}" alt="" loading="lazy" data-fallback="${initials}"></span>` : `<span class="player-face is-initials" aria-hidden="true">${initials}</span>`}
+    <div class="sim-card-copy"><h3 class="sim-card-title">${esc(altTitle(row))}</h3><p class="sim-card-meta">${esc(row.game)}, ${esc(clock(row.start))}</p></div>
+    <div class="sim-card-side"><strong>${signedOdds(row.odds)}</strong>${outcome}</div>
+  </article>`;
+}
+
+/** The night's three alternate lines with the rule's record, for this tab and for Home. */
+export function altSection(full = true): string {
+  const days = altDays(alts);
+  const today = days.find(day => day.date === centralDate(Date.now()));
+  const games = currentFairGames();
+  const waiting = today ? [] : altsNow(games);
+  if (!today && !waiting.length && !full) return '';
+  const { wins, losses, units } = altRecord(alts);
+  const settled = wins + losses;
+  const live = settled ? ` Since ${dayText(days.at(-1)!.date)} it’s ${wins}\u2013${losses}, ${units >= 0 ? '+' : ''}${units.toFixed(1)} units.` : '';
+  const note = `Three NBA player lines a night, never steeper than ${ALT_ODDS.steepest}, picked for how little DraftKings overcharges. On past games from Nov 11 to Dec 23 this went ${ALT_TEST.wins}\u2013${ALT_TEST.losses}.${live} Expect about 3 in 4.`;
+  const rows = today ? today.rows.map(altRow).join('') : waiting.map(listRow).join('');
+  const pending = today ? '' : waiting.length ? '<p class="page-sub">The best three right now. The list locks in about an hour and a half before the day’s first game.</p>' : '<p class="research-empty">No NBA lines in range yet. They usually show up the morning of a game.</p>';
+  const posted = new Set((today?.rows ?? []).map(altTitle));
+  const more = full ? altsNow(games, 12).filter(side => !posted.has(side.title) && !waiting.some(row => row.title === side.title)).slice(0, 8) : [];
+  const past = full ? days.filter(day => day !== today).slice(0, 7) : [];
+  return section(today ? 'Alt lines tonight' : 'Alt lines', note, `${pending}<div class="sim-strip-grid">${rows}</div>
+    ${more.length ? `<details class="research-reason sim-strip-more" data-fair-game="alts-more"><summary>${more.length} more in the same price range</summary><div class="sim-strip-grid">${more.map(listRow).join('')}</div></details>` : ''}
+    ${past.length ? `<details class="research-reason sim-strip-more" data-fair-game="alts-past"><summary>Past nights</summary>${past.map(day => `<h3 class="fair-players-title">${dayText(day.date)}</h3><div class="sim-strip-grid">${day.rows.map(altRow).join('')}</div>`).join('')}</details>` : ''}
+    ${full ? '' : '<p class="sim-strip-more"><button type="button" class="link-btn" onclick="switchTab(\'fair\')">More alt lines and fair prices</button></p>'}`);
 }
 
 function homeBody(games: FairGame[]): string {
   const sides = fairSides(games);
   const good = goodNow(sides);
-  const safer = saferLines(sides);
   const checked = sides.reduce((sum, side) => sum + side.prices.length, 0).toLocaleString('en-US');
   return [
-    section('Good prices now', `${good.length ? `${good.length} of the ${checked} sportsbook prices checked pay more than the bet is worth.` : `None of the ${checked} sportsbook prices checked pays more than the bet is worth. Most days have few or none.`}${goodRecord()}`,
+    sport === 'ALL' || sport === 'NBA' ? altSection() : '',
+    section('Good prices now', `${good.length ? `${good.length} of the ${checked} sportsbook prices checked ${good.length === 1 ? 'pays' : 'pay'} more than the bet is worth.` : `None of the ${checked} sportsbook prices checked pays more than the bet is worth. Most days have few or none.`}${goodRecord()}`,
       good.length ? `<div class="sim-strip-grid">${good.slice(0, 8).map(listRow).join('')}</div>` : ''),
-    safer.length ? section('Likely to hit', 'These hit about 8 or 9 times in 10, cheapest at DraftKings first. They still lose money over time unless your book matches the fair price on the right.', `<div class="sim-strip-grid">${safer.map(listRow).join('')}</div>`) : '',
     section('Games', '', `<div class="fair-games">${games.map(gameRow).join('')}</div>`),
     chargeBody(sides),
     recordBody(),
