@@ -9,6 +9,8 @@ import nflFitReview from '../data/backtests/nfl_retrain.json' with { type: 'json
 import nbaFitReview from '../data/backtests/nba_margin.json' with { type: 'json' };
 import { marketLabel, priceReview, reviewedMlbTotal, reviewedWinner, reviewedWnbaSpread, reviewStatus, type MarketReview } from './sport-prices';
 import { initModelBacktests } from './backtests';
+import { betValue, fairForPick, fairOdds, fairSides, gameTitle, goodNow, priceWord, signedOdds, valueText, type FairSide } from './fair-prices';
+import { currentFairGames, initFairPrices, refreshFairPrices, renderFairPrices } from './fair-page';
 import { gradeablePickText } from './grading';
 import { initMobileMode, initPickMode, initSettingsUI, initTheme, type PickMode } from './settings';
 import {
@@ -1269,6 +1271,7 @@ function renderHome(): void {
   renderFilters();
   renderSourceStatus();
   renderResearchBoard();
+  renderHomeFair();
   renderSimulatorResearch();
   renderHomeProfitDesk();
   renderHomeSportPrices();
@@ -1614,13 +1617,14 @@ function renderPriceReview(): void {
 }
 
 /** One line in a list of picks: who, when, the price, and what happened. */
-function stripRow(row: { visual?: string; title: string; meta: string; note?: string; price: string; status?: string; tone?: string; more?: string }): string {
+function stripRow(row: { visual?: string; title: string; meta: string; note?: string; price: string; status?: string; tone?: string; more?: string; fair?: string }): string {
   return `<article class="sim-card">
     ${row.visual ?? ''}
     <div class="sim-card-copy">
       <h3 class="sim-card-title">${escapeHtml(row.title)}</h3>
       <p class="sim-card-meta">${escapeHtml(row.meta)}</p>
       ${row.note ? `<p class="sim-card-note">${escapeHtml(row.note)}</p>` : ''}
+      ${row.fair ?? ''}
       ${row.more ? `<details class="research-reason"><summary>Details</summary>${row.more}</details>` : ''}
     </div>
     <div class="sim-card-side"><strong>${escapeHtml(row.price)}</strong>${row.status ? `<span class="tone-${row.tone ?? 'open'}">${escapeHtml(row.status)}</span>` : ''}</div>
@@ -1705,6 +1709,7 @@ function renderHomeNflPrices(): void {
         title: pickSelectionText(pick),
         meta: gameAndTime(pick.matchup, pick.start_time),
         note: `${pct(probability)} to ${pick.source === 'NFL ML' ? 'win' : 'cover'}. The price needs ${pct(required)}.`,
+        fair: fairNoteHtml(pick),
         price: formatAmericanOddsValue(odds),
         more: `<p>${escapeHtml(provider)} price from ${escapeHtml(stamp)}.</p><p>In past seasons this model made money at pregame prices and lost at closing prices, so we only track it.</p>`,
       });
@@ -1902,6 +1907,7 @@ function renderSimulatorResearch(): void {
         title: pick.title,
         meta: `${sportName(simulatorSport(pick))}, ${gameAndTime(pick.matchup, pick.tip)}`,
         price: pick.odds > 0 ? `+${pick.odds}` : String(pick.odds),
+        fair: pick.result || isSimulatorProp(pick) ? '' : fairNoteFor({ sport: simulatorSport(pick), matchup: pick.matchup, pick: pick.title, odds: pick.odds, market: 'spread' }),
         status: status.label,
         tone: status.tone,
         more: `<p>${escapeHtml(pick.projectionLabel)}. ${(pick.modelProbability * 100).toFixed(1)}% to hit. ${escapeHtml(simulatorGradeLabel(pick.grade))}.</p>${pick.evidence ? `<p>${escapeHtml(pick.evidence)}</p>` : ''}<p>${escapeHtml(bookLabel(pick.book))} price, posted ${escapeHtml(formatStart(pick.posted_at))}. ${saved}</p>`,
@@ -2425,6 +2431,47 @@ function quarterKellyLabel(pick: Pick): string {
   return `${Number(recommended.toFixed(1))}u suggested`;
 }
 
+/** What this pick's price costs against the exchange's chance for the same line, while the game is still to start. */
+function fairNoteHtml(pick: Pick): string {
+  const games = currentFairGames();
+  const teams = games.length && (pick.result ?? 'pending') === 'pending' ? gameTeams(pick) : null;
+  if (!teams) return '';
+  const selection = pickSelectionText(pick);
+  const side = fairForPick(games, {
+    sport: pick.sport, away: teams.awayLabel, home: teams.homeLabel, family: marketFamilyFor(pick, selection).key, selection,
+    player: String(pick.player || pick.player_name || '').trim() || undefined, stat: String(pick.stat_key || pick.stat || pick.market || ''),
+  });
+  if (!side) return '';
+  const fair = signedOdds(fairOdds(side.chance));
+  if (pick.odds == null) return `<p class="fair-note neutral">Fair price: ${fair}.</p>`;
+  const value = betValue(side.chance, pick.odds);
+  const at = signedOdds(pick.odds);
+  return priceWord(value) === 'good' ? `<p class="fair-note positive">Good price: ${at} for a bet worth ${fair}.</p>`
+    : priceWord(value) === 'fair' ? `<p class="fair-note neutral">${at} is about fair.</p>`
+      : `<p class="fair-note negative">${at} ${valueText(value).replace(/^C/, 'c')}. The fair price is ${fair}.</p>`;
+}
+
+/** The same check for a row that isn't a published pick: a Simulator bet, a Profit desk row or a parlay leg. */
+function fairNoteFor(row: { sport: unknown; matchup: unknown; pick: unknown; odds: unknown; market?: unknown; player?: unknown }): string {
+  return fairNoteHtml({
+    sport: String(row.sport || ''), matchup: String(row.matchup || '').replace(' at ', ' @ '), pick: String(row.pick || ''), odds: Number(row.odds) || null,
+    market: String(row.market || ''), player: String(row.player || ''), result: 'pending',
+  } as unknown as Pick);
+}
+
+/** Good prices on the Home tab, only when there are some. */
+function renderHomeFair(): void {
+  const container = document.getElementById('home-fair');
+  if (!container) return;
+  const good = goodNow(fairSides(currentFairGames())).slice(0, 3);
+  container.hidden = !good.length || (selectedDate !== centralDateKey());
+  if (container.hidden) { container.innerHTML = ''; return; }
+  container.innerHTML = `${stripHead('Good prices now', 'A sportsbook is paying more for these than they’re worth.')}<div class="sim-strip-grid">${good.map(side => stripRow({
+    title: side.title, meta: gameAndTime(gameTitle(side.game), side.game.start), price: signedOdds(side.prices[0].odds), status: side.prices[0].book,
+    note: `${valueText(side.prices[0].value)}. The fair price is ${signedOdds(fairOdds(side.chance))}.`,
+  })).join('')}</div><p class="sim-strip-more"><button type="button" class="link-btn" onclick="switchTab('fair')">All fair prices</button></p>`;
+}
+
 function renderPickRow(pick: Pick): string {
   const decision = String(pick.decision || '').trim().toUpperCase();
   const isPlayer = activePickMode === 'player';
@@ -2445,7 +2492,7 @@ function renderPickRow(pick: Pick): string {
   const tone = !settled ? staked ? 'is-staked' : 'neutral' : pick.result === 'win' ? 'positive' : pick.result === 'loss' ? 'negative' : 'neutral';
   const price = pick.odds != null || pick.line_source === 'reference' ? formatOdds(pick) : '';
   return `<div class="home-feed-row result-${pick.result}${isPlayer ? ' player-row' : ''}${hasResearch ? ' is-expandable' : ''}${expanded ? ' expanded' : ''}"${researchAttrs}>
-    <div class="home-feed-row-body">${pickWhoHtml(pick)}<div class="home-feed-row-pick">${escapeHtml(pickSelectionText(pick))}</div><div class="home-feed-row-meta">${escapeHtml([sourceLabel(sourceName(pick)), forecast, quarterKellyLabel(pick)].filter(Boolean).join(', '))}</div>${heldCallHtml(pick)}${researchDetailsHtml(pick, expanded)}</div>
+    <div class="home-feed-row-body">${pickWhoHtml(pick)}<div class="home-feed-row-pick">${escapeHtml(pickSelectionText(pick))}</div><div class="home-feed-row-meta">${escapeHtml([sourceLabel(sourceName(pick)), forecast, quarterKellyLabel(pick)].filter(Boolean).join(', '))}</div>${fairNoteHtml(pick)}${heldCallHtml(pick)}${researchDetailsHtml(pick, expanded)}</div>
     <div class="home-feed-row-side"><span class="home-feed-row-price">${escapeHtml(price)}</span>${outcome ? `<span class="home-feed-row-pl ${tone}">${escapeHtml(outcome)}</span>` : ''}</div>
   </div>`;
 }
@@ -3790,6 +3837,7 @@ function profitDeskResearchCard(row: ProfitDeskResearchRow): string {
     meta: [sportName(row.sport || ''), row.player && !title.includes(row.player) ? row.player : '', gameAndTime(game, row.startTime)].filter(Boolean).join(', '),
     note: `Our model says ${model}. ${row.baselineKind === 'no_vig' ? `The book’s price implies ${baseline}.` : `The price needs ${baseline}.`}`,
     price: formatAmericanOddsValue(row.oddsAmerican),
+    fair: fairNoteFor({ sport: row.sport, matchup: game, pick: row.pick, odds: row.oddsAmerican, player: row.player }),
     more: `<p>${source ? `From our ${escapeHtml(source)}. ` : ''}${book ? `${escapeHtml(plainWords(book))} price. ` : ''}No money on it.</p>${notes.length ? `<p>${notes.map(note => escapeHtml(note)).join(' ')}</p>` : ''}`,
   });
 }
@@ -4378,6 +4426,7 @@ function trackLegHtml(leg: TrackResearchLeg): string {
     title: withoutMatchup(String(leg.pick)),
     meta: [sportName(leg.sport || ''), leg.player && !String(leg.pick).includes(leg.player) ? leg.player : '', gameAndTime(game, leg.startTime)].filter(Boolean).join(', '),
     price: formatAmericanOddsValue(leg.oddsAmerican),
+    fair: fairNoteFor({ sport: leg.sport, matchup: game, pick: leg.pick, odds: leg.oddsAmerican, market: leg.market, player: leg.player }),
     status: book,
     tone: 'open',
   });
@@ -4520,6 +4569,10 @@ function switchTab(name: string): void {
 
 function renderTab(name: string): void {
   if (name === 'home') renderHome();
+  if (name === 'fair') {
+    renderFairPrices();
+    void refreshFairPrices().then(renderFairPrices);
+  }
   if (name === 'rankings' && rankingsDirty) {
     renderRankings();
     rankingsDirty = false;
@@ -5143,6 +5196,7 @@ async function refreshAutoGrades(): Promise<void> {
   if (button) button.disabled = true;
   try {
     void refreshSimulatorResearch();
+    void refreshFairPrices(true).then(render);
     await loadAllData({ onHistory: () => { updateSyncStatus(); render(); } });
     updateSyncStatus();
     render();
@@ -5368,6 +5422,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const title = document.getElementById('home-title');
   if (title) title.textContent = dateLabel(selectedDate, true);
   void refreshSimulatorResearch();
+  initFairPrices(() => { if (homeTabActive()) renderHomeFair(); });
+  void refreshFairPrices().then(render);
   await loadAllData({
     onLatest: () => {
       lastCentralDate = centralDateKey();

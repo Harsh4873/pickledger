@@ -322,6 +322,50 @@ a.home-score-chip:hover { text-decoration: underline; }
 .parlay-card .sim-card { border-top: 1px solid var(--line); border-bottom: 0; }
 .parlay-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 16px; }
 
+/* Fair prices */
+.container:has(#tab-fair.active) .pick-mode-segment { display: none; }
+.fair-stamp { margin-bottom: 16px; font-size: 14px; }
+.fair-stamp.is-old { color: var(--warn); }
+.link-btn { min-height: 36px; padding: 0; border: 0; background: none; color: var(--accent); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.fair-row .sim-card-side strong { font-size: 18px; }
+.fair-games { margin-top: 10px; border-top: 1px solid var(--line); }
+.fair-game { border-bottom: 1px solid var(--line); }
+.fair-game > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 0; font-weight: 600; list-style: none; }
+.fair-game > summary::-webkit-details-marker { display: none; }
+.fair-when { flex: none; color: var(--muted); font-size: 14px; font-weight: 400; }
+.fair-game > .fair-lazy { padding-bottom: 20px; }
+.fair-player { border-top: 1px solid var(--line); }
+.fair-player > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 500; list-style: none; }
+.fair-player > summary::-webkit-details-marker { display: none; }
+.fair-player .player-face { width: 30px; height: 30px; }
+.fair-players-title { margin: 22px 0 8px; }
+.fair-table { max-width: 560px; margin-top: 18px; table-layout: fixed; }
+.fair-table caption { padding-bottom: 4px; font-weight: 600; text-align: left; }
+.fair-table th:first-child:not(:nth-last-child(2)) { width: 22%; }
+.fair-table thead th:not([scope="row"]):not(:first-child:nth-last-child(3)), .fair-table td { padding: 0; text-align: center; }
+.fair-table thead th { padding-bottom: 6px; vertical-align: bottom; overflow-wrap: anywhere; white-space: normal; }
+.fair-table tbody th { vertical-align: middle; font-variant-numeric: tabular-nums; }
+.fair-cell { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 8px; width: 100%; min-height: 48px; padding: 7px 4px; border: 0; background: none; color: var(--muted); font-size: 14px; line-height: 1.35; }
+.fair-cell strong { color: var(--text); font-size: 16px; font-weight: 600; }
+.fair-cell > span:last-child:not(:nth-child(2)) { flex-basis: 100%; }
+.fair-cell .fair-handicap { flex-basis: 100%; }
+.fair-cell:hover, .fair-cell[aria-pressed="true"] { background: var(--panel); }
+.fair-check-line td { padding: 0 0 6px; text-align: left; white-space: normal; }
+.fair-check { margin-top: 8px; padding: 14px 16px; border-radius: 8px; background: var(--panel); font-size: 15px; }
+.fair-check-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.fair-check-row label { margin-right: 4px; }
+.fair-check-row input { width: 92px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--page); font-size: 17px; font-variant-numeric: tabular-nums; }
+.fair-sign { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; }
+.fair-sign button { width: 44px; min-height: 42px; border: 0; background: var(--page); font-size: 19px; }
+.fair-sign button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.fair-answer { min-height: 24px; margin-top: 10px; font-weight: 500; }
+.fair-bars { max-width: 560px; margin-top: 12px; font-size: 15px; }
+.fair-bars > div { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: center; gap: 12px; padding: 6px 0; }
+.fair-bars dt { color: var(--muted); }
+.fair-bars dd { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fair-bar { flex: 0 1 auto; min-width: 3px; height: 12px; border-radius: 0 4px 4px 0; background: var(--loss); }
+.fair-note { font-size: 14px; line-height: 1.45; }
+
 /* Search */
 .search-input { width: 100%; max-width: 560px; min-height: 48px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--page); }
 .search-results { margin-top: 12px; }

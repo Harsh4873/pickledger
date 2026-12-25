@@ -1,0 +1,64 @@
+name: Fair Prices
+
+on:
+  schedule:
+    # Twice an hour from 8 AM to 11:30 PM Central, off the busy top of the hour.
+    - cron: '7,37 14-23 * * *'
+    - cron: '7,37 0-5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  # Writes only data/fair_prices, so it never waits behind a model refresh.
+  group: fair-prices
+  cancel-in-progress: false
+
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            scripts
+            data/fair_prices
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests==2.32.3
+
+      - name: Read prices
+        env:
+          # Optional. Adds Fliff's and Novig's game lines once a day.
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: python3 scripts/fair_prices.py
+
+      - name: Publish prices
+        run: |
+          git config user.name "${GITHUB_ACTOR}"
+          git config user.email "${GITHUB_ACTOR_ID}+${GITHUB_ACTOR}@users.noreply.github.com"
+          git add data/fair_prices
+          if git diff --cached --quiet; then
+            echo "Prices are unchanged."
+            exit 0
+          fi
+          git commit -m "chore(prices): update fair prices"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            # Another job moved main. This one owns its folder, so replaying it cannot conflict.
+            git fetch origin main
+            git rebase origin/main
+          done
+          echo "::error::Unable to publish fair prices after 5 attempts."
+          exit 1

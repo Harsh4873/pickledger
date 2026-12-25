@@ -81,6 +81,7 @@
 
   <nav class="tabs" aria-label="Sections">
     <button class="tab active" onclick="switchTab('home')">Home</button>
+    <button class="tab" onclick="switchTab('fair')">Fair prices</button>
     <button class="tab" onclick="switchTab('search')">Search</button>
     <button class="tab" onclick="switchTab('rankings')">Records</button>
     <button class="tab" onclick="switchTab('daily')">Best bets</button>
@@ -106,6 +107,7 @@
       <div class="filter-bar" id="filter-bar"></div>
     </div>
 
+    <section id="home-fair" class="sim-strip" aria-label="Good prices now" hidden></section>
     <section id="home-sport-prices" class="sim-strip" aria-label="Prices our models like" hidden><div id="home-reviewed-winners"></div></section>
     <section id="home-nfl-prices" class="sim-strip" aria-labelledby="home-nfl-title" hidden></section>
     <section id="home-nhl-prices" class="sim-strip" aria-labelledby="home-nhl-title" hidden></section>
@@ -118,6 +120,16 @@
     <div id="pick-feed" class="pick-feed"></div>
     <section id="research-board" class="research-board" aria-label="Tips from other sites"></section>
     <div id="source-status"></div>
+  </div>
+
+  <!-- FAIR PRICES TAB -->
+  <div id="tab-fair" class="tab-content">
+    <h1 class="page-title">Fair prices</h1>
+    <p class="page-sub">What a bet is worth with no sportsbook cut, from Kalshi, where people bet against each other. Look your bet up. If your book pays more than the price here, it’s a good bet. If it pays less, skip it.</p>
+    <p class="page-sub fair-stamp" id="fair-stamp" role="status"></p>
+    <input type="search" class="search-input" id="fair-search" aria-label="Find a player or team" placeholder="Player or team" autocomplete="off">
+    <div class="research-filter-row" id="fair-sports" role="group" aria-label="Sport"></div>
+    <div id="fair-body"></div>
   </div>
 
   <!-- SEARCH TAB -->

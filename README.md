@@ -14,6 +14,7 @@ PickLedger is a public, automated sports-pick viewer deployed on GitHub Pages. T
 | Certified team-model evidence | Daily shards and index in `data/calibration/team_prop_pregame_ledger/` |
 | Model backtests | Records → How good are the models?, generated from `data/backtests/walk_forward.json` |
 | Simulator research | Frozen offers and source settlements in `data/simulator_research/ledger.json` |
+| Fair prices | Kalshi quotes read twice an hour by `.github/workflows/fair-prices.yml` into `data/fair_prices/` |
 | Live refresh | Client-side ESPN scoreboard grading, stored locally until Actions commits an authoritative grade |
 
 ## Published Picks and Research
@@ -37,6 +38,19 @@ the provider. A stale feed remains on its original date until a successful
 refresh; it must never be relabeled as today's picks. Failed model refreshes
 retain already published same-day rows while health checks continue reporting
 the failure.
+
+## Fair prices
+
+`scripts/fair_prices.py` reads Kalshi's public order books for the NBA, NFL, NHL and college games in the next day and a
+half. The middle of a bid and ask no more than six cents apart is a line's fair chance. DraftKings' price for the same
+line sits beside it when ESPN's feed has one.
+
+- `latest.json` holds the lines. The page reads it from the repository, so a new price needs no deploy.
+- `record.json` counts how often lines at each chance happened, from the last price before the game. Its first counts
+  come from Kalshi's own price history for NBA lines from November 11 to December 23, 2026.
+- `good.json` logs every price that beat fair, the fair price at game time, and the result.
+
+An optional `ODDS_API_KEY` secret adds Fliff's and Novig's game lines once a day, within The Odds API's free plan.
 
 ## Local Checks
 
