@@ -57,8 +57,9 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
   };
   const picks = [
     { ...base, pick: 'KC ML (CIN @ KC)' },
-    { ...base, pick: 'CIN +3.5 (CIN @ KC)', market: 'spread', line: 3.5, market_line: 3.5,
+    { ...base, pick: 'CIN +3.5 (CIN @ BUF)', matchup: 'CIN @ BUF', market: 'spread', line: 3.5, market_line: 3.5,
       odds: 105, opposite_odds: -125, probability: 0.52, market_break_even_probability: 100 / 205 },
+    { ...base, pick: 'BUF ML (CIN @ BUF)', matchup: 'CIN @ BUF' },
     { ...base, pick: 'Below price', probability: 0.59, decision: 'PASS', start_time: date + 'T20:00:00Z' },
     { ...base, pick: 'Changed price', odds: -165 },
     { ...base, pick: 'Assumed price', odds_source: 'assumed' },
@@ -84,7 +85,7 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
   ];
   const puck = {
     date, sport: 'NHL', market: 'spread', decision: 'PASS', units: 0, start_time: date + 'T18:00:00Z',
-    away_team: 'Philadelphia Flyers', home_team: 'Boston Bruins', matchup: 'PHI @ BOS', pick: 'Boston Bruins +1.5',
+    away_team: 'Philadelphia Flyers', home_team: 'New York Rangers', matchup: 'PHI @ NYR', pick: 'New York Rangers +1.5',
     line: 1.5, market_line: 1.5, odds: -220, opposite_odds: 180, probability: .60, side: 'home',
     odds_source: 'draftkings', price_verified: true, market_priced: true,
     market_retrieved_at: quote, market_odds_captured_at: quote,
@@ -122,7 +123,7 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
     { ...total, pick: 'Graded', result: 'loss' },
     { ...total, pick: 'Team total', team: 'PHI', market: 'team_total',
       total_price: { ...total.total_price, market: 'team_total', team: 'PHI' } },
-    { ...total, pick: 'Over 6', direction: 'over', line: 6, market_line: 6, odds: 120,
+    { ...total, pick: 'Over 6', matchup: 'MIN @ DAL', direction: 'over', line: 6, market_line: 6, odds: 120,
       probability: .45, push_probability: .1, total_price: { ...total.total_price, direction: 'over',
         line: 6, odds: 120, probability: .45, push_probability: .1, worst_odds: 112 } },
     winner,
@@ -204,6 +205,8 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
   assert.equal(nhl.innerHTML.match(/<article/g)?.length, 1);
   assert.ok(getTeamPicks().some(row => row.pick === puck.pick && row.decision === 'PASS' && row.units === 0));
   assert.match(section.innerHTML, /CIN \+3\.5<[\s\S]*\+105<[\s\S]*KC ML<[\s\S]*-150</);
+  assert.match(section.innerHTML, /Left out BUF ML because our NFL model has CIN \+3\.5\. We only back one side of a game\./);
+  assert.equal(section.innerHTML.match(/<article/g)?.length, 2);
   assert.match(section.innerHTML, /61\.0% to win\. The price needs 60\.0%\./);
   assert.doesNotMatch(section.innerHTML, /Below|Changed|Assumed|Already|Other market|Stale/);
   now = Date.parse(date + 'T18:00:00Z');
@@ -213,7 +216,7 @@ test('Home separates NHL prices from cover forecasts and ranks only verified NFL
   assert.match(nhl.innerHTML, /None today has a better chance/);
   assert.match(ml.innerHTML, /None today has a better chance/);
   assert.match(totals.innerHTML, /None today clears the price check/);
-  assert.doesNotMatch(section.innerHTML, /CIN|KC/);
+  assert.doesNotMatch(section.innerHTML, /CIN|KC|BUF/);
   button.dataset.date = '2026-12-20';
   button.click();
   assert.equal(section.hidden, true);

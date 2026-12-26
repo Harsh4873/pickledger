@@ -1,8 +1,9 @@
 /** The Fair prices tab: look a bet up, see what it is worth, and check it against your own book's price. */
 import {
-  ALT_ODDS, ALT_TEST, altsNow, altTitle, betValue, chanceText, chargeByChance, fairOdds, fairSides, FREE_TEST, gameTitle, goodNow, loadFairFile, moneyText,
+  ALT_ODDS, ALT_TEST, altsNow, altTitle, betValue, chanceText, chargeByChance, fairOdds, fairSides, FREE_TEST, freeNow, freeWorth, gameTitle, goodNow, loadFairFile, moneyText,
   nightlyDays, nightlyRecord, plainName, priceWord, recordRows, searchFair, signedOdds, SPREAD_TEST, spreadTitle, TEST_PICKS, upcoming, valueText,
   type AltLine, type AltSpread, type FairFile, type FairGame, type FairLine, type FairPlayer, type FairRecord, type FairSide, type FreeBet, type GoodPrice, type NightlyBet,
+  type PickToPrice,
 } from './fair-prices';
 import { findTeam, headshotUrl, teamInitials } from './teams';
 
@@ -24,9 +25,27 @@ let query = '';
 let checking = '';
 let sign: '-' | '+' = '-';
 let typed = '';
+/** Whether a line is the other side of a pick that stands somewhere else on the site. */
+let crossed: (side: FairSide) => boolean = () => false;
+
+export function setCrossed(check: (side: FairSide) => boolean): void {
+  crossed = check;
+}
 
 export function currentFairGames(): FairGame[] {
   return upcoming(file);
+}
+
+/** What a day's nightly lists back, in the words the rest of the site uses for a pick. */
+export function nightlyBacking(date: string): Record<'spreads' | 'free' | 'alts', PickToPrice[]> {
+  const day = <T extends NightlyBet>(rows: readonly T[]): T[] => rows.filter(row => row.date === date);
+  const teams = (game: string): { away: string; home: string } => { const [away = '', home = ''] = game.split(' at '); return { away, home }; };
+  const open = date === centralDate(Date.now()) ? file?.spreads ?? [] : [];
+  return {
+    spreads: [...day(spreads), ...open].map(row => ({ sport: row.sport, ...teams(row.game), family: 'spread', selection: spreadTitle(row) })),
+    free: day(freeBets).filter(row => row.team).map(row => ({ sport: row.sport, ...teams(row.game), family: 'moneyline', selection: row.title })),
+    alts: day(alts).map(row => ({ sport: row.sport, ...teams(row.game), family: 'player', selection: altTitle(row), player: row.player, stat: row.stat })),
+  };
 }
 
 export async function refreshFairPrices(force = false): Promise<void> {
@@ -98,9 +117,10 @@ export function checkAnswer(chance: number, text: string): string {
   const value = betValue(chance, odds);
   const fair = signedOdds(fairOdds(chance));
   const word = priceWord(value);
-  if (word === 'good') return `Good price. ${valueText(value)}.`;
-  if (word === 'fair') return `About fair. You’d need better than ${fair} to come out ahead.`;
-  return `Skip it. ${valueText(value)}. You’d need ${fair} or better.`;
+  const own = word === 'good' ? `Good price. ${valueText(value)}.`
+    : word === 'fair' ? `About fair. You’d need better than ${fair} to come out ahead.`
+      : `Skip it with your own money. ${valueText(value)}. You’d need ${fair} or better.`;
+  return `${own} A $10 free bet that pays only the winnings is worth about ${moneyText(10 * freeWorth(chance, odds))} here.`;
 }
 
 function checkForm(side: FairSide): string {
@@ -114,7 +134,7 @@ function checkForm(side: FairSide): string {
   </div>`;
 }
 
-function listRow(side: FairSide): string {
+function listRow(side: FairSide, note = ''): string {
   const best = side.prices[0];
   const open = checking === sideKey(side);
   const word = best ? priceWord(best.value) : 'fair';
@@ -123,7 +143,7 @@ function listRow(side: FairSide): string {
     <div class="sim-card-copy">
       <h3 class="sim-card-title">${esc(side.title)}</h3>
       <p class="sim-card-meta">${esc(gameTitle(side.game))}, ${esc(startText(side.game))}</p>
-      ${best ? `<p class="sim-card-note"><span class="${word === 'good' ? 'positive' : word === 'skip' ? 'negative' : 'neutral'}">${esc(best.book)} ${signedOdds(best.odds)}: ${valueText(best.value).replace(/^[A-Z]/, letter => letter.toLowerCase())}</span></p>` : ''}
+      ${note ? `<p class="sim-card-note">${esc(note)}</p>` : best ? `<p class="sim-card-note"><span class="${word === 'good' ? 'positive' : word === 'skip' ? 'negative' : 'neutral'}">${esc(best.book)} ${signedOdds(best.odds)}: ${valueText(best.value).replace(/^[A-Z]/, letter => letter.toLowerCase())}</span></p>` : ''}
       <button type="button" class="link-btn" data-fair-side="${esc(sideKey(side))}" aria-expanded="${open}">Check my book’s price</button>
       ${open ? checkForm(side) : ''}
     </div>
@@ -267,14 +287,26 @@ function spreadSection(full: boolean): string {
   return section(locked.length || open.length ? 'Alt spreads tonight' : 'Alt spreads', note, `${empty}${locked.length ? `<div class="sim-strip-grid">${locked.map(spreadCard).join('')}</div>` : ''}${pending}${full ? pastNights(spreads, 'spreads', spreadCard) + testLink(SPREAD_TEST) : ''}`);
 }
 
+/** Other underdogs, for anyone with more than one free bet to use. These aren't posted or graded. */
+function freeMore(): string {
+  const posted = tonight(freeBets).map(row => row.title);
+  const rows = freeNow(currentFairGames()).filter(side => !posted.includes(side.title) && !crossed(side));
+  if (!rows.length) return '';
+  const note = ({ chance, prices: [best] }: FairSide): string => `${best.book} ${signedOdds(best.odds)}. A $10 free bet is worth about ${moneyText(10 * freeWorth(chance, best.odds))}.`;
+  return `<details class="research-reason sim-strip-more" data-fair-game="free-more"><summary>${rows.length} more underdogs if you have extra free bets</summary>
+    <p class="page-sub">The longest prices that are still close to fair. Most of them lose, so spread your free bets out. We don’t grade these.</p>
+    <div class="sim-strip-grid">${rows.map(side => listRow(side, note(side))).join('')}</div></details>`;
+}
+
 function freeSection(full: boolean): string {
   const rows = tonight(freeBets);
-  if (!rows.length && !full) return '';
+  const more = freeMore();
+  if (!rows.length && !more && !full) return '';
   const { wins, losses } = nightlyRecord(freeBets);
   const back = freeBets.reduce((sum, row) => sum + (row.units ?? 0), 0);
   const live = wins + losses >= 5 ? ` Since ${dayText(nightlyDays(freeBets).at(-1)?.date)} it’s ${wins}\u2013${losses}, and $10 a day has brought back ${moneyText(10 * back)}.` : '';
   const note = `For a free bet that pays only the winnings, take a long price. Past player lines from +300 to +400 turned $10 into about ${moneyText(10 * FREE_TEST.long)} on average. A -300 favorite turned it into about ${moneyText(10 * FREE_TEST.favorite)}.${live} If your stake comes back too, use it on an alt line instead.`;
-  return section(rows.length ? 'Free bet today' : 'Free bet', note, `${rows.length ? `<div class="sim-strip-grid">${rows.map(freeCard).join('')}</div>` : '<p class="research-empty">Today’s isn’t out yet. It posts about an hour and a half before the first game.</p>'}${full ? pastNights(freeBets, 'free', freeCard) : ''}`);
+  return section(rows.length ? 'Free bet today' : 'Free bet', note, `${rows.length ? `<div class="sim-strip-grid">${rows.map(freeCard).join('')}</div>` : '<p class="research-empty">Today’s isn’t out yet. It posts about an hour and a half before the first game.</p>'}${more}${full ? pastNights(freeBets, 'free', freeCard) : ''}`);
 }
 
 /** The night's three alternate player lines with the rule's record. */
@@ -284,12 +316,12 @@ function altSection(full: boolean): string {
   const waiting = posted.length ? [] : altsNow(games);
   if (!posted.length && !waiting.length && !full) return '';
   const note = `Three NBA player lines a night, never steeper than ${ALT_ODDS.steepest}, picked for how little DraftKings overcharges. On past games from Nov 11 to Dec 23 this went ${testText(ALT_TEST)}. It was the best of ${ALT_TEST.tried} rules tried on them, so expect about 3 in 4, which is break-even.${liveRecord(alts)}`;
-  const rows = posted.length ? posted.map(altCard).join('') : waiting.map(listRow).join('');
+  const rows = posted.length ? posted.map(altCard).join('') : waiting.map(side => listRow(side)).join('');
   const pending = posted.length ? '' : waiting.length ? '<p class="page-sub">The best three right now. The list locks about an hour and a half before the day’s first game.</p>' : '<p class="research-empty">No NBA lines in range yet. They usually show up the morning of a game.</p>';
   const shown = new Set([...posted.map(altTitle), ...waiting.map(row => row.title)]);
   const more = full ? altsNow(games, 12).filter(side => !shown.has(side.title)).slice(0, 8) : [];
   return section(posted.length ? 'Alt player lines tonight' : 'Alt player lines', note, `${pending}<div class="sim-strip-grid">${rows}</div>
-    ${more.length ? `<details class="research-reason sim-strip-more" data-fair-game="alts-more"><summary>${more.length} more in the same price range</summary><div class="sim-strip-grid">${more.map(listRow).join('')}</div></details>` : ''}
+    ${more.length ? `<details class="research-reason sim-strip-more" data-fair-game="alts-more"><summary>${more.length} more in the same price range</summary><div class="sim-strip-grid">${more.map(side => listRow(side)).join('')}</div></details>` : ''}
     ${full ? pastNights(alts, 'alts', altCard) + testLink(ALT_TEST) : ''}`);
 }
 
@@ -301,12 +333,12 @@ export function nightlySections(full = true): string {
 
 function homeBody(games: FairGame[]): string {
   const sides = fairSides(games);
-  const good = goodNow(sides);
+  const good = goodNow(sides).filter(side => !crossed(side));
   const checked = sides.reduce((sum, side) => sum + side.prices.length, 0).toLocaleString('en-US');
   return [
     sport === 'ALL' || sport === 'NBA' ? nightlySections() : '',
     section('Good prices now', `${good.length ? `${good.length} of the ${checked} sportsbook prices checked ${good.length === 1 ? 'pays' : 'pay'} more than the bet is worth.` : `None of the ${checked} sportsbook prices checked pays more than the bet is worth. Most days have few or none.`}${goodRecord()}`,
-      good.length ? `<div class="sim-strip-grid">${good.slice(0, 8).map(listRow).join('')}</div>` : ''),
+      good.length ? `<div class="sim-strip-grid">${good.slice(0, 8).map(side => listRow(side)).join('')}</div>` : ''),
     section('Games', '', `<div class="fair-games">${games.map(gameRow).join('')}</div>`),
     chargeBody(sides),
     recordBody(),

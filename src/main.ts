@@ -9,8 +9,9 @@ import nflFitReview from '../data/backtests/nfl_retrain.json' with { type: 'json
 import nbaFitReview from '../data/backtests/nba_margin.json' with { type: 'json' };
 import { marketLabel, priceReview, reviewedMlbTotal, reviewedWinner, reviewedWnbaSpread, reviewStatus, type MarketReview } from './sport-prices';
 import { initModelBacktests } from './backtests';
-import { betValue, fairForPick, fairOdds, fairSides, gameTitle, goodNow, priceWord, signedOdds, valueText, type FairSide } from './fair-prices';
-import { currentFairGames, initFairPrices, nightlySections, refreshFairPrices, renderFairPrices } from './fair-page';
+import { betValue, fairForPick, fairOdds, fairSides, gameTitle, goodNow, priceWord, signedOdds, valueText, type FairSide, type PickToPrice } from './fair-prices';
+import { currentFairGames, initFairPrices, nightlyBacking, nightlySections, refreshFairPrices, renderFairPrices, setCrossed } from './fair-page';
+import { claimOf, leftOutText, sideBook, type Claim, type Taken } from './one-side';
 import { gradeablePickText } from './grading';
 import { initMobileMode, initPickMode, initSettingsUI, initTheme, type PickMode } from './settings';
 import {
@@ -1020,9 +1021,56 @@ function datedModePicks(): Pick[] {
   });
 }
 
+/** The sides that already stand for the day, and the leans on the other side of one. */
+let homeSides = sideBook();
+let overruled = new Map<string, Taken>();
+let nightlyStanding = '';
+
+/** Strongest list first: money, the alt spread, Simulator, the free bet, the alt player lines, then our own leans. */
+function settleHomeSides(date = selectedDate): void {
+  homeSides = sideBook();
+  overruled = new Map();
+  const nightly = nightlyBacking(date);
+  nightlyStanding = JSON.stringify(nightly);
+  if (date < centralDateKey()) return;
+  const open = [...getTeamPicks(), ...(activePickMode === 'player' ? getAllPicks() : [])].filter(pick => pickDateKey(pick) === date && isOpenPick(pick));
+  open.filter(pick => dailyDecision(pick) === 'BET' && Number(pick.units) > 0).forEach(pick => homeSides.take(pickClaim(pick), 'our bet list'));
+  nightly.spreads.forEach(row => homeSides.take(claimOf(row), 'the alt spread list'));
+  (simulatorLedger?.picks ?? []).filter(pick => pick.date === date && !pick.result && !isSimulatorProp(pick))
+    .forEach(pick => homeSides.take(rowClaim({ sport: simulatorSport(pick), matchup: pick.matchup, pick: pick.title, market: 'spread' }), 'Simulator'));
+  nightly.free.forEach(row => homeSides.take(claimOf(row), 'the free bet'));
+  nightly.alts.forEach(row => homeSides.take(claimOf(row), 'the alt player list'));
+  open.filter(pick => dailyDecision(pick) === 'LEAN' || (dailyDecision(pick) === 'BET' && !(Number(pick.units) > 0))).forEach(pick => {
+    const other = homeSides.take(pickClaim(pick), 'another of our models');
+    if (other) overruled.set(pick.id, other);
+  });
+}
+
+/** The board's call: a lean on the other side of a pick that stands is only a prediction. */
+function boardDecision(pick: Pick): string {
+  return overruled.has(pick.id) ? 'PASS' : dailyDecision(pick);
+}
+
+/** Drops the rows on the other side of a pick that stands, and says which ones went. */
+function oneSide<T>(rows: readonly T[], claim: (row: T) => Claim | null, from: string): { rows: T[]; note: string } {
+  const left: Array<{ title: string; by: Taken }> = [];
+  const kept = rows.filter(row => {
+    const mine = claim(row);
+    const by = homeSides.take(mine, from);
+    if (by && mine) left.push({ title: mine.title, by });
+    return !by;
+  });
+  return { rows: kept, note: left.length ? `<p class="strip-none">${escapeHtml(leftOutText(left))}</p>` : '' };
+}
+
+function fairSideClaim(side: FairSide): Claim | null {
+  const family = side.player ? 'player' : side.row.kind === 'winner' ? 'moneyline' : side.row.kind ?? '';
+  return claimOf({ sport: side.game.sport, away: side.game.away.name, home: side.game.home.name, family, selection: side.title, player: side.player?.name, stat: side.row.stat });
+}
+
 function matchesHomeDecision(pick: Pick): boolean {
   if (homeDecisionFilter === 'ALL') return isPostedDecision(pick);
-  return dailyDecision(pick) === homeDecisionFilter;
+  return boardDecision(pick) === homeDecisionFilter;
 }
 
 function boardPicks(): Pick[] {
@@ -1041,7 +1089,7 @@ function homeDecisionCounts(picks: Pick[]): Record<HomeDecisionFilter, number> {
   let lean = 0;
   let pass = 0;
   picks.forEach(pick => {
-    const decision = dailyDecision(pick);
+    const decision = boardDecision(pick);
     if (decision === 'BET') bet += 1;
     else if (decision === 'LEAN') lean += 1;
     else if (decision === 'PASS') pass += 1;
@@ -1102,13 +1150,13 @@ let passBoardOpen = true;
 
 function renderDecisionBoardHtml(picks: Pick[], itemLabel: string): string {
   const tiers: Array<'BET' | 'LEAN' | 'PASS'> = homeDecisionFilter === 'ALL'
-    ? (['BET', 'LEAN', 'PASS'] as const).filter(decision => picks.some(pick => dailyDecision(pick) === decision))
+    ? (['BET', 'LEAN', 'PASS'] as const).filter(decision => picks.some(pick => boardDecision(pick) === decision))
     : homeDecisionFilter === 'BET' || homeDecisionFilter === 'LEAN' || homeDecisionFilter === 'PASS'
       ? [homeDecisionFilter]
       : [];
   const titles = { BET: 'Bets', LEAN: 'Leans', PASS: 'Model predictions' };
   return tiers.map(decision => {
-    const sectionPicks = picks.filter(pick => dailyDecision(pick) === decision);
+    const sectionPicks = picks.filter(pick => boardDecision(pick) === decision);
     if (!sectionPicks.length) return '';
     const record = activePickMode === 'player' && decision === 'PASS' && sectionPicks.some(pick => pick.sport === 'NBA') ? ` ${LEAN_RECORDS.NBA_PROPS}` : '';
     const meta = escapeHtml(homeDecisionSectionMeta(decision, sectionPicks.length, itemLabel) + record);
@@ -1272,12 +1320,13 @@ function renderHome(): void {
   renderFilters();
   renderSourceStatus();
   renderResearchBoard();
-  renderHomeFair();
+  settleHomeSides();
   renderSimulatorResearch();
-  renderHomeProfitDesk();
   renderHomeSportPrices();
   renderHomeNflPrices();
   renderHomeNhlPrices();
+  renderHomeProfitDesk();
+  renderHomeFair();
   const datedPicks = datedModePicks();
   renderDecisionFilters(datedPicks);
   const picks = boardPicks();
@@ -1667,9 +1716,10 @@ function renderHomeSportPrices(): void {
   const winners = document.getElementById('home-reviewed-winners');
   if (!section || !winners) return;
   const now = Date.now();
-  const cards = activePickMode === 'team' && homeMode !== 'settled' ? getTeamPicks().filter(p => p.date === selectedDate && isOpenPick(p))
-    .map(p => reviewedWinner(p, now) ?? reviewedMlbTotal(p, now) ?? reviewedWnbaSpread(p, now)).filter(card => card != null).sort((a, b) => b.ev - a.ev) : [];
-  section.hidden = !cards.length;
+  const { rows: cards, note } = oneSide(activePickMode === 'team' && homeMode !== 'settled' ? getTeamPicks().filter(p => p.date === selectedDate && isOpenPick(p))
+    .map(p => reviewedWinner(p, now) ?? reviewedMlbTotal(p, now) ?? reviewedWnbaSpread(p, now)).filter(card => card != null).sort((a, b) => b.ev - a.ev) : [],
+  card => pickClaim(card.pick), 'our price list');
+  section.hidden = !cards.length && !note;
   winners.innerHTML = cards.length ? `${stripHead('Prices our models like', `College football, MLB and WNBA picks where the model gives a better chance than the price needs. No money on these. ${LEAN_RECORDS.CFB}`)}
     <div class="sim-strip-grid">${cards.map(({ pick, history, odds, probability, required, quote, limit, ev }) => {
       const day = centralDateKey(new Date(quote));
@@ -1684,7 +1734,7 @@ function renderHomeSportPrices(): void {
           <p>${escapeHtml(book)} price from ${day === selectedDate ? '' : `${escapeHtml(dateLabel(day))}, `}${escapeHtml(formatStart(quote))}. It was also good when the price first came out.</p>
           <p>Run over past prices, picks like this went ${history.wins}\u2013${history.losses}, ${signedUnits(history.net)} at one unit each. That doesn’t prove it will keep working.</p>`,
       });
-    }).join('')}</div>` : '';
+    }).join('')}</div>${note}` : note;
 }
 
 function renderHomeNflPrices(): void {
@@ -1701,7 +1751,7 @@ function renderHomeNflPrices(): void {
     return;
   }
 
-  const cards = sides.flatMap(pick => {
+  const { rows: cards, note } = oneSide(sides.flatMap(pick => {
     const { odds, probability } = pick;
     if (dailyDecision(pick) !== 'LEAN' || !pick.price_verified || odds == null || Math.abs(odds) < 100
       || probability == null || pick.market_priced !== true) return [];
@@ -1716,7 +1766,7 @@ function renderHomeNflPrices(): void {
     const quoteDate = centralDateKey(new Date(quote));
     const stamp = (quoteDate === selectedDate ? '' : `${dateLabel(quoteDate)}, `) + formatStart(quote);
     return [{ pick, odds, probability, required, provider, stamp, gap: 100 * (probability - required) }];
-  }).sort((a, b) => b.gap - a.gap);
+  }).sort((a, b) => b.gap - a.gap), card => pickClaim(card.pick), 'our NFL model');
   section.innerHTML = cards.length ? `${stripHead('NFL sides our model likes', `The model gives these a better chance than the price needs. No money on these. ${LEAN_RECORDS.NFL}`, 'home-nfl-title')}
     <div class="sim-strip-grid">${cards.map(({ pick, odds, probability, required, provider, stamp }) => {
       const team = pickedTeam(pick);
@@ -1729,8 +1779,8 @@ function renderHomeNflPrices(): void {
         price: formatAmericanOddsValue(odds),
         more: `<p>${escapeHtml(provider)} price from ${escapeHtml(stamp)}.</p><p>In past seasons this model made money at pregame prices and lost at closing prices, so we only track it.</p>`,
       });
-    }).join('')}</div>`
-    : `<p class="strip-none" id="home-nfl-title"><strong>NFL</strong> No side today has a better chance than its price needs.</p>`;
+    }).join('')}</div>${note}`
+    : note || `<p class="strip-none" id="home-nfl-title"><strong>NFL</strong> No side today has a better chance than its price needs.</p>`;
 }
 
 function nhlQuoteStamp(pick: Pick, now: number): string | null {
@@ -1774,11 +1824,11 @@ function renderHomeNhlTotals(upcoming: Pick[], now: number): void {
     section.innerHTML = '';
     return;
   }
-  const cards = games.flatMap(pick => {
+  const { rows: cards, note } = oneSide(games.flatMap(pick => {
     const offer = nhlTotalOffer(pick);
     const stamp = nhlQuoteStamp(pick, now);
     return offer?.shortlisted && stamp ? [{ pick, stamp, ...offer }] : [];
-  }).sort((a, b) => b.ev - a.ev);
+  }).sort((a, b) => b.ev - a.ev), card => pickClaim(card.pick), 'our NHL model');
   section.innerHTML = cards.length ? `${stripHead('NHL totals our model likes', `At least 5% expected return at -125 or better. No money on these. ${LEAN_RECORDS.NHL}`, 'home-nhl-totals-title')}
     <div class="sim-strip-grid">${cards.map(({ pick, stamp, ev, probability, required, push, limit }) => stripRow({
       title: `${pick.direction === 'over' ? 'Over' : 'Under'} ${pick.line}`,
@@ -1786,8 +1836,8 @@ function renderHomeNhlTotals(upcoming: Pick[], now: number): void {
       note: `${pct(probability)} to win${push ? ', pushes left out' : ''}. Good down to ${formatAmericanOddsValue(limit)}.`,
       price: formatOdds(pick),
       more: `<p>At this price it needs ${pct(required)} to break even, so the model expects ${formatEvValue(ev)} on the bet.</p><p>DraftKings price from ${escapeHtml(stamp)}.</p>`,
-    })).join('')}</div>`
-    : '<p class="strip-none" id="home-nhl-totals-title"><strong>NHL totals</strong> None today clears the price check.</p>';
+    })).join('')}</div>${note}`
+    : note || '<p class="strip-none" id="home-nhl-totals-title"><strong>NHL totals</strong> None today clears the price check.</p>';
 }
 
 function nhlPriceCard(pick: Pick, now: number) {
@@ -1836,8 +1886,9 @@ function renderNhlMarket(id: 'home-nhl' | 'home-nhl-ml', picks: Pick[], now: num
     section.innerHTML = '';
     return;
   }
-  const cards = picks.map(pick => nhlPriceCard(pick, now))
-    .filter(card => card != null).sort((a, b) => b.ev - a.ev);
+  const { rows: cards, note } = oneSide(picks.map(pick => nhlPriceCard(pick, now))
+    .filter(card => card != null).sort((a, b) => b.ev - a.ev),
+  card => rowClaim({ sport: 'NHL', matchup: card.pick.matchup, pick: `${card.team} ${card.label}`, market: moneyline ? 'moneyline' : 'spread' }), 'our NHL model');
   const name = moneyline ? 'NHL moneylines' : 'NHL puck lines';
   section.innerHTML = cards.length ? `${stripHead(`${name} our model likes`, `The model gives these a better chance than the price needs. No money on these. ${LEAN_RECORDS.NHL}`, `${id}-title`)}
     <div class="sim-strip-grid">${cards.map(({pick, team, label, limit, odds, probability, required, stamp, opposite, ev}) => stripRow({
@@ -1847,8 +1898,8 @@ function renderNhlMarket(id: 'home-nhl' | 'home-nhl-ml', picks: Pick[], now: num
       note: `${pct(probability)} to ${moneyline ? 'win' : 'cover'}. ${limit == null ? `The price needs ${pct(required)}.` : `Good down to ${formatAmericanOddsValue(limit)}.`}`,
       price: formatAmericanOddsValue(odds),
       more: `<p>${opposite ? 'The model thinks the other side is likelier, but this price pays enough to make up for it. ' : ''}At this price it needs ${pct(required)} to break even, so the model expects ${ev < 0.001 ? 'under 0.1%' : formatEvValue(ev)} on the bet.</p><p>${pick.odds_source === 'draftkings' ? 'DraftKings' : 'Odds'} price from ${escapeHtml(stamp)}. This model has a short track record.</p>`,
-    })).join('')}</div>`
-    : `<p class="strip-none" id="${id}-title"><strong>${name}</strong> None today has a better chance than its price needs.</p>`;
+    })).join('')}</div>${note}`
+    : note || `<p class="strip-none" id="${id}-title"><strong>${name}</strong> None today has a better chance than its price needs.</p>`;
 }
 
 let simulatorLedger: SimulatorLedger | null = null;
@@ -1858,8 +1909,12 @@ async function refreshSimulatorResearch(): Promise<void> {
   const data = await fetchJsonWithTimeout<SimulatorLedger>('./data/simulator_research/ledger.json', 'no-cache');
   simulatorFetchFailed = !Array.isArray(data?.picks);
   if (!simulatorFetchFailed) simulatorLedger = data;
-  renderSimulatorResearch();
-  renderFilters();
+  // Its sides decide which leans can show, so the whole tab follows it.
+  if (homeTabActive()) renderHome();
+  else {
+    renderSimulatorResearch();
+    renderFilters();
+  }
 }
 
 function simulatorModePicks(): SimulatorPick[] {
@@ -2448,23 +2503,33 @@ function renderGameCard(picks: Pick[]): string {
 // tracked flat records elsewhere stay on their own units.
 function quarterKellyLabel(pick: Pick): string {
   if (pick.result !== 'pending') return '';
-  const decision = String(pick.decision || '').trim().toUpperCase();
+  const decision = boardDecision(pick);
   if (decision !== 'BET' && decision !== 'LEAN') return '';
   const recommended = Number(pick.recommended_units ?? (pick.quarter_kelly != null ? Number(pick.quarter_kelly) * 100 : NaN));
   if (!Number.isFinite(recommended) || recommended <= 0) return '';
   return `${Number(recommended.toFixed(1))}u suggested`;
 }
 
+function pickToPrice(pick: Pick): PickToPrice | null {
+  const teams = gameTeams(pick);
+  if (!teams) return null;
+  const selection = pickSelectionText(pick);
+  return {
+    sport: pick.sport, away: teams.awayLabel, home: teams.homeLabel, family: marketFamilyFor(pick, selection).key, selection,
+    player: String(pick.player || pick.player_name || '').trim() || undefined, stat: String(pick.stat_key || pick.stat || pick.market || ''),
+  };
+}
+
+function pickClaim(pick: Pick): Claim | null {
+  const priced = pickToPrice(pick);
+  return priced && claimOf(priced);
+}
+
 /** What this pick's price costs against the exchange's chance for the same line, while the game is still to start. */
 function fairNoteHtml(pick: Pick): string {
   const games = currentFairGames();
-  const teams = games.length && (pick.result ?? 'pending') === 'pending' ? gameTeams(pick) : null;
-  if (!teams) return '';
-  const selection = pickSelectionText(pick);
-  const side = fairForPick(games, {
-    sport: pick.sport, away: teams.awayLabel, home: teams.homeLabel, family: marketFamilyFor(pick, selection).key, selection,
-    player: String(pick.player || pick.player_name || '').trim() || undefined, stat: String(pick.stat_key || pick.stat || pick.market || ''),
-  });
+  const priced = games.length && (pick.result ?? 'pending') === 'pending' ? pickToPrice(pick) : null;
+  const side = priced && fairForPick(games, priced);
   if (!side) return '';
   const fair = signedOdds(fairOdds(side.chance));
   if (pick.odds == null) return `<p class="fair-note neutral">Fair price: ${fair}.</p>`;
@@ -2475,12 +2540,22 @@ function fairNoteHtml(pick: Pick): string {
       : `<p class="fair-note negative">${at} ${valueText(value).replace(/^C/, 'c')}. The fair price is ${fair}.</p>`;
 }
 
-/** The same check for a row that isn't a published pick: a Simulator bet, a Profit desk row or a parlay leg. */
-function fairNoteFor(row: { sport: unknown; matchup: unknown; pick: unknown; odds: unknown; market?: unknown; player?: unknown }): string {
-  return fairNoteHtml({
+/** A row that isn't a published pick: a Simulator bet, a Profit desk row or a parlay leg. */
+interface LooseRow { sport: unknown; matchup: unknown; pick: unknown; odds?: unknown; market?: unknown; player?: unknown }
+
+function rowPick(row: LooseRow): Pick {
+  return {
     sport: String(row.sport || ''), matchup: String(row.matchup || '').replace(' at ', ' @ '), pick: String(row.pick || ''), odds: Number(row.odds) || null,
     market: String(row.market || ''), player: String(row.player || ''), result: 'pending',
-  } as unknown as Pick);
+  } as unknown as Pick;
+}
+
+function fairNoteFor(row: LooseRow): string {
+  return fairNoteHtml(rowPick(row));
+}
+
+function rowClaim(row: LooseRow): Claim | null {
+  return pickClaim(rowPick(row));
 }
 
 /** The night's alt lines on the Home tab, and any good prices. */
@@ -2489,7 +2564,7 @@ function renderHomeFair(): void {
   if (lines) lines.innerHTML = selectedDate === centralDateKey() ? nightlySections(false) : '';
   const container = document.getElementById('home-fair');
   if (!container) return;
-  const good = goodNow(fairSides(currentFairGames())).slice(0, 3);
+  const good = goodNow(fairSides(currentFairGames())).filter(side => !homeSides.against(fairSideClaim(side))).slice(0, 3);
   container.hidden = !good.length || (selectedDate !== centralDateKey());
   if (container.hidden) { container.innerHTML = ''; return; }
   container.innerHTML = `${stripHead('Good prices now', 'A sportsbook is paying more for these than they’re worth.')}<div class="sim-strip-grid">${good.map(side => stripRow({
@@ -2499,7 +2574,8 @@ function renderHomeFair(): void {
 }
 
 function renderPickRow(pick: Pick): string {
-  const decision = String(pick.decision || '').trim().toUpperCase();
+  const decision = boardDecision(pick);
+  const other = overruled.get(pick.id);
   const isPlayer = activePickMode === 'player';
   const probability = pickProbability(pick);
   const forecast = probability == null ? '' :
@@ -2522,7 +2598,7 @@ function renderPickRow(pick: Pick): string {
   const text = pickSelectionText(pick);
   const selection = who && text.toLowerCase().startsWith(`${player.toLowerCase()} `) ? text.slice(player.length + 1) : text;
   return `<div class="home-feed-row result-${pick.result}${isPlayer ? ' player-row' : ''}${hasResearch ? ' is-expandable' : ''}${expanded ? ' expanded' : ''}"${researchAttrs}>
-    <div class="home-feed-row-body">${who}<div class="home-feed-row-pick">${escapeHtml(selection)}</div><div class="home-feed-row-meta">${escapeHtml([sourceLabel(sourceName(pick)), forecast, quarterKellyLabel(pick)].filter(Boolean).join(', '))}</div>${fairNoteHtml(pick)}${heldCallHtml(pick)}${researchDetailsHtml(pick, expanded)}</div>
+    <div class="home-feed-row-body">${who}<div class="home-feed-row-pick">${escapeHtml(selection)}</div><div class="home-feed-row-meta">${escapeHtml([sourceLabel(sourceName(pick)), forecast, quarterKellyLabel(pick)].filter(Boolean).join(', '))}</div>${fairNoteHtml(pick)}${other ? `<div class="held-call">${escapeHtml(`${other.from[0].toUpperCase()}${other.from.slice(1)} has ${other.title}. We only back one side of a game, so this isn’t a lean.`)}</div>` : heldCallHtml(pick)}${researchDetailsHtml(pick, expanded)}</div>
     <div class="home-feed-row-side"><span class="home-feed-row-price">${escapeHtml(price)}</span>${outcome ? `<span class="home-feed-row-pl ${tone}">${escapeHtml(outcome)}</span>` : ''}</div>
   </div>`;
 }
@@ -4515,12 +4591,15 @@ function renderHomeProfitDesk(): void {
   const block = getParlayCardsPayload(selectedDate)?.trackResearch;
   const multiplier = block?.shapes?.multiplier_parlay;
   const payload = getProfitDeskPayload(selectedDate);
-  const rows = profitDeskResearchRows(payload);
+  const { rows, note } = oneSide(profitDeskResearchRows(payload), row => rowClaim({ sport: row.sport, matchup: row.game, pick: withoutMatchup(String(row.pick || '')), player: row.player }), 'our list of likely picks');
   const history = homeResearchHistory();
-  const parlay = block && Array.isArray(multiplier) && multiplier.length
-    ? trackResearchSection(block, 'multiplier_parlay')
-    : '';
-  const picks = rows.length ? profitDeskResearchSection(payload, rows) : '';
+  // One leg on the other side of a pick that stands takes the parlay with it.
+  const legs = Array.isArray(multiplier) ? multiplier.flatMap(card => 'legs' in card ? card.legs : [card]) : [];
+  const crossed = legs.map(leg => rowClaim({ sport: leg.sport, matchup: leg.game, pick: withoutMatchup(leg.pick), market: leg.market, player: leg.player }))
+    .flatMap(claim => { const by = homeSides.against(claim); return claim && by ? [{ title: `the parlay with ${claim.title}`, by }] : []; });
+  const parlay = !block || !legs.length ? '' : crossed.length ? `<p class="strip-none">${escapeHtml(leftOutText(crossed.slice(0, 1)))}</p>`
+    : trackResearchSection(block, 'multiplier_parlay');
+  const picks = `${rows.length ? profitDeskResearchSection(payload, rows) : ''}${note}`;
   const loading = !parlay && !picks && !history && isPickHistoryLoading();
   section.hidden = !parlay && !picks && !history && !loading;
   section.innerHTML = loading ? '<p class="research-empty">Loading the Profit desk…</p>' : `${picks}${parlay}${history}`;
@@ -4600,6 +4679,7 @@ function switchTab(name: string): void {
 function renderTab(name: string): void {
   if (name === 'home') renderHome();
   if (name === 'fair') {
+    settleHomeSides(centralDateKey());
     renderFairPrices();
     void refreshFairPrices().then(renderFairPrices);
   }
@@ -5452,7 +5532,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   const title = document.getElementById('home-title');
   if (title) title.textContent = dateLabel(selectedDate, true);
   void refreshSimulatorResearch();
-  initFairPrices(() => { if (homeTabActive()) renderHomeFair(); });
+  setCrossed(side => homeSides.against(fairSideClaim(side)) != null);
+  initFairPrices(() => {
+    if (!homeTabActive()) return;
+    if (JSON.stringify(nightlyBacking(selectedDate)) === nightlyStanding) renderHomeFair();
+    else renderHome();
+  });
   void refreshFairPrices().then(render);
   await loadAllData({
     onLatest: () => {

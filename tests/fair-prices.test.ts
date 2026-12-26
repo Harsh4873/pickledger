@@ -157,8 +157,8 @@ test('the record adds sports together and hides thin bands', () => {
 });
 
 test('the price box answers in plain words', () => {
-  assert.equal(checkAnswer(0.5, '-120'), 'Skip it. Costs $8.30 per $100. You’d need +100 or better.');
-  assert.equal(checkAnswer(0.5, '+110'), 'Good price. Pays $5 more per $100 than it should.');
+  assert.equal(checkAnswer(0.5, '-120'), 'Skip it with your own money. Costs $8.30 per $100. You’d need +100 or better. A $10 free bet that pays only the winnings is worth about $4.20 here.');
+  assert.equal(checkAnswer(0.5, '+110'), 'Good price. Pays $5 more per $100 than it should. A $10 free bet that pays only the winnings is worth about $5.50 here.');
   assert.equal(checkAnswer(0.5, '+'), '');
   assert.equal(checkAnswer(0.5, '-50'), '');
 });

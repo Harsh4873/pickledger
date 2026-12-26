@@ -54,10 +54,14 @@ EVENT = {
 }
 
 
-def feed(settled: dict[str, list[dict]] | None = None, reads: list[dict] | None = None):
+def feed(settled: dict[str, list[dict]] | None = None, reads: list[dict] | None = None, picks: list[dict] | None = None, models: list[dict] | None = None):
     def get(url: str, **params):
         if url == fp.SIMULATOR_READS:
             return {"rows": reads or []}
+        if url == fp.SIMULATOR_PICKS:
+            return {"picks": picks or []}
+        if url == fp.MODEL_PICKS:
+            return {"models": {"nba": {"picks": models or []}}}
         if url.endswith("/markets"):
             rows = (settled or {}) if params["status"] == "settled" else OPEN
             return {"markets": rows.get(params["series_ticker"], []), "cursor": ""}
@@ -228,6 +232,64 @@ def test_a_free_bet_goes_on_the_most_traded_long_shot_at_an_ordinary_price():
     game["players"] = []
     pick = fp.free_bet([game])
     assert (pick["title"], pick["odds"], pick["yes"], pick["t"], pick["team"]) == ("Thunder to win", 330, False, "winner", "Thunder")
+
+
+def simulator_pick(event: str, side: str, date: str = "2026-12-25", kind: str = "spread") -> dict:
+    return {"date": date, "eventId": event, "title": "x", "settle": {"kind": kind, "side": side}}
+
+
+def test_the_free_bet_is_never_the_other_side_of_a_posted_pick():
+    game = spread_game()
+    game["lines"].append({"kind": "winner", "fair": .78, "gap": .005, "dk": [-450, 330], "_traded": 900.0})
+    game["players"] = [{"name": "Nikola Jokić", "team": "DEN", "lines": [{"stat": "points", "line": 14.5, "fair": .78, "gap": .01, "t": "P", "dk": [-450, 340], "_traded": 50.0}]}]
+    assert fp.free_bet([game])["title"] == "Thunder to win"
+    assert fp.free_bet([game], {"NBA-1": False})["title"] == "Thunder to win", "same side"
+    under = fp.free_bet([game], {"NBA-1": True})
+    assert (under["player"], under["yes"]) == ("Nikola Jokić", False), "the home side is taken, so the next best one"
+    assert fp.free_bet([game], {"NBA-1": True}, [("nikola jokic", "points")]) is None, "his over is on tonight's list"
+
+
+def test_the_sides_already_posted_are_read_from_both_sites():
+    picks = [simulator_pick("1", "home"), simulator_pick("2", "away"), simulator_pick("3", "home", date="2026-12-24"), simulator_pick("4", "over", kind="player_prop")]
+    assert fp.simulator_sides(feed(picks=picks), MIDNIGHT) == {"1": True, "2": False}
+
+    def lean(home: str, away: str, team: str, **extra) -> dict:
+        return {"sport": "NBA", "date": "2026-12-25", "decision": "LEAN", "market": "h2h", "home_team": home, "away_team": away, "team": team, **extra}
+
+    models = [
+        lean("Timberwolves", "Thunder", "Thunder"), lean("Timberwolves", "Thunder", "Timberwolves", decision="BET"),
+        lean("GS", "DEN", "GS", espn_event_id="2", market="spread"), lean("GS", "DEN", "DEN", espn_event_id="3", decision="PASS"),
+        lean("GS", "DEN", "DEN", espn_event_id="4", market="totals"),
+    ]
+    games = [spread_game("1"), {**spread_game("2"), "home": {"name": "Warriors", "code": "GSW"}}, *(
+        {**spread_game(event), "home": {"name": "Suns", "code": "PHX"}} for event in ("3", "4"))]
+    assert fp.model_sides(feed(models=models), games, MIDNIGHT) == {"NBA-1": True, "NBA-2": True}, "a bet outranks a lean; no side from a pass or a total"
+
+    def down(url: str, **params):
+        raise RuntimeError("offline")
+
+    assert fp.simulator_sides(down, MIDNIGHT) == {} and fp.model_sides(down, games, MIDNIGHT) == {}
+
+
+def test_an_alternate_spread_never_leaves_the_side_simulator_posted():
+    games, reads = [spread_game("1")], {"1": read("1", .6)}
+    assert len(fp.spread_lines(games, reads, MIDNIGHT, {"1": True})) == 1
+    assert fp.spread_lines(games, reads, MIDNIGHT, {"1": False}) == []
+    assert len(fp.spread_lines(games, reads, MIDNIGHT, {"2": False})) == 1
+
+
+def test_a_run_keeps_the_free_bet_on_the_side_that_is_already_posted(tmp_path):
+    half_past = NOW + timedelta(minutes=30)
+    # Oklahoma City is the only long shot in this feed once it pays +330.
+    winner = EVENT["competitions"][0]["odds"][0]["moneyline"]["away"]["close"]
+    before = winner["odds"]
+    winner["odds"] = "+330"
+    OPEN["KXNBAGAME"], quotes = [market("KXNBAGAME", "OKC", .21, .22, "Oklahoma City"), market("KXNBAGAME", "MIN", .78, .79, "Minnesota")], OPEN["KXNBAGAME"]
+    try:
+        assert fp.run(feed(picks=[simulator_pick("401909100", "home")]), half_past, tmp_path / "against")["free"] == 0
+        assert fp.run(feed(picks=[simulator_pick("401909100", "away")]), half_past, tmp_path / "with")["free"] == 1
+    finally:
+        winner["odds"], OPEN["KXNBAGAME"] = before, quotes
 
 
 def test_the_free_bet_posts_once_a_day_and_a_loss_costs_nothing():

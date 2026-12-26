@@ -173,6 +173,24 @@ export function upcoming(file: FairFile | null, now = Date.now()): FairGame[] {
   return (file?.games ?? []).filter(game => Date.parse(game.start) > now);
 }
 
+/** The shortest and longest prices that get a real share of a winnings-only free bet back. */
+const FREE_RANGE = [150, 500] as const;
+const FREE_COST = -0.12;
+
+/** What $1 of a free bet that pays only its winnings is worth at this chance and price. */
+export function freeWorth(chance: number, odds: number): number {
+  return chance * (payout(odds) - 1);
+}
+
+/** The underdogs a winnings-only free bet is worth most on right now, best first. A game has one underdog, so never both teams. */
+export function freeNow(games: readonly FairGame[], limit = 8): FairSide[] {
+  const worth = (side: FairSide): number => freeWorth(side.chance, side.prices[0].odds);
+  return fairSides(games.filter(game => !game.at).map(game => ({ ...game, lines: game.lines.filter(row => row.kind === 'winner'), players: [] })))
+    .filter(({ prices: [best] }) => best && best.odds >= FREE_RANGE[0] && best.odds <= FREE_RANGE[1] && best.value >= FREE_COST)
+    .sort((a, b) => worth(b) - worth(a))
+    .slice(0, limit);
+}
+
 /** A book pays more than fair, even at the worse end of the exchange's own quote. */
 export function goodNow(sides: readonly FairSide[]): FairSide[] {
   return sides
@@ -241,10 +259,17 @@ export interface PickToPrice {
   stat?: string;
 }
 
-function sameTeam(sport: string, label: string, name: string): boolean {
-  const [left, right] = [findTeam(sport, label), findTeam(sport, name)];
+/** The stat a pick is on, in this file's words, whatever its feed calls it. */
+export function statName(stat: unknown): string {
+  const plain = plainName(stat);
+  return PICK_STATS[plain.replace(/ /g, '')] ?? plain;
+}
+
+/** "Northwestern" and "Northwestern Wildcats" are one team, and so are "CIN" and "Bengals". */
+export function sameTeam(sport: string, first: string, second: string): boolean {
+  const [left, right] = [findTeam(sport, first), findTeam(sport, second)];
   if (left && right) return left.abbr === right.abbr;
-  const [long, short] = [plainName(label), plainName(name)];
+  const [short, long] = [plainName(first), plainName(second)].sort((a, b) => a.length - b.length);
   return Boolean(short) && (long === short || long.startsWith(`${short} `));
 }
 
@@ -262,9 +287,8 @@ export function fairForPick(games: readonly FairGame[], pick: PickToPrice): Fair
     const line = Number(/\b(?:over|under)\s+(\d+(?:\.\d+)?)/i.exec(text)?.[1] ?? NaN);
     if (over === null || !Number.isFinite(line)) return null;
     if (!pick.player) return side(null, game.lines.find(row => row.kind === 'total' && row.line === line), over);
-    const stat = PICK_STATS[plainName(pick.stat).replace(/ /g, '')];
     const player = game.players.find(row => plainName(row.name) === plainName(pick.player));
-    return player && stat ? side(player, player.lines.find(row => row.stat === stat && row.line === line), over) : null;
+    return player ? side(player, player.lines.find(row => row.stat === statName(pick.stat) && row.line === line), over) : null;
   }
   const words = ` ${plainName(text)} `;
   const backs = (which: 'away' | 'home'): boolean => {
