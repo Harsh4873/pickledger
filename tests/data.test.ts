@@ -583,10 +583,13 @@ test('player source status distinguishes abstention, missing data, failure and s
   };
   const abstained = await publish({ ok: true, games: 5, picks: [], abstained: true, candidate_count: 1445 });
   assert.equal(abstained.state, 'empty');
-  assert.match(abstained.detail, /did not clear/);
+  assert.equal(abstained.held, true);
+  assert.match(abstained.detail, /None posted\. No prop rule has made money/);
   assert.equal((await publish({ ok: true, games: 5, picks: [], abstained: true })).state, 'error');
   assert.equal((await publish({ ok: false, games: 5, picks: [] })).state, 'error');
-  assert.equal((await publish({ ok: true, games: 0, picks: [] })).detail, 'No games scheduled for this date.');
+  const idle = await publish({ ok: true, games: 0, picks: [] });
+  assert.equal(idle.detail, 'No games scheduled for this date.');
+  assert.equal(idle.held, undefined);
   assert.equal(getPlayerSourceStatuses('2026-09-15')[0].state, 'stale');
   assert.equal(getPlayerSourceStatuses(date).find(source => source.key === 'wnba_player_props')?.state, 'missing');
   assert.equal(getPlayerSourceStatuses(date).find(source => source.key === 'nfl_player_props')?.state, 'missing');

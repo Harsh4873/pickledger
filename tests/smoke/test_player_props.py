@@ -1380,6 +1380,31 @@ def test_allstar_slate_is_not_a_rateable_props_game():
     assert "empty slate is healthy" in str(result.get("note") or "")
 
 
+def test_an_x_plus_price_from_another_market_is_dropped():
+    """2+ rebounds at -142 can't sit beside over 6.5 at -141; 5+ at -300 can."""
+    from player_props.basketball import _basketball_market_index
+
+    class Feed:
+        def basketball_espn_prop_bets(self, league, event_id, provider_id="100"):
+            return {"items": [
+                *_market_pair(1, "Total Rebounds", 6.5, -141, 112),
+                _basketball_milestone(1, "Rebounds Milestones", 2, -142),
+                _basketball_milestone(1, "Rebounds Milestones", 5, -300),
+                _basketball_milestone(1, "Rebounds Milestones", 10, 420),
+                *_market_pair(2, "Total Points", 24.5, -110, -110),
+                _basketball_milestone(2, "Points Milestones", 20, -286),
+                _basketball_milestone(3, "Rebounds Milestones", 2, -142),
+            ]}
+
+    index = _basketball_market_index(Feed(), "nba", {"id": "9"})
+    lines = lambda player, stat: sorted(row["line"] for row in index[player][stat] if row["market_format"] == "milestone")
+    assert lines("1", "totalRebounds") == [4.5, 9.5]
+    assert [row["line"] for row in index["1"]["totalRebounds"] if row["market_format"] == "total"] == [6.5]
+    assert lines("2", "points") == [19.5]
+    # Nothing to compare it with, so it stays.
+    assert lines("3", "totalRebounds") == [1.5]
+
+
 def test_real_games_are_still_counted_alongside_an_allstar_event():
     """The exclusion must be surgical — a genuine game still counts."""
     from player_props.basketball import _basketball_schedule

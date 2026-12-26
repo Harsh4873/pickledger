@@ -87,6 +87,8 @@ export interface SourceStatus {
   researchCount: number;
   state: 'ready' | 'empty' | 'stale' | 'error' | 'missing';
   detail: string;
+  /** The model scored props for this day and none of its rules has passed its test, so nothing was posted. */
+  held?: boolean;
 }
 
 interface CacheManifest {
@@ -1665,10 +1667,9 @@ export function getPlayerSourceStatuses(date: string): SourceStatus[] {
       const evaluated = Math.max(Number(bucket.candidate_count) || 0, Number(bucket.scored_count) || 0,
         Number(bucket.consensus_rejected_count) || 0);
       const games = Array.isArray(bucket.games) ? bucket.games.length : Number(bucket.games) || 0;
-      if (status.researchCount > 0) {
-        status.detail = `${status.researchCount} research projections published as PASS; none cleared the consensus publication gate.`;
-      } else if (bucket.abstained === true && evaluated > 0) {
-        status.detail = 'Refresh completed; evaluated candidates did not clear the publication rules.';
+      if (status.researchCount > 0 || (bucket.abstained === true && evaluated > 0)) {
+        status.held = true;
+        status.detail = 'None posted. No prop rule has made money on days it wasn’t picked from.';
       } else if (games > 0) {
         status.state = 'error';
         status.detail = bucket.football_baseline === true && bucket.note

@@ -289,7 +289,56 @@ def _basketball_market_index(
                 "market_format": "total",
             }
         )
-    return {player_id: dict(by_stat) for player_id, by_stat in markets.items()}
+    return {
+        player_id: {stat_key: _without_mismatched_milestones(rows) for stat_key, rows in by_stat.items()}
+        for player_id, by_stat in markets.items()
+    }
+
+
+# Measured on ten NBA dates from Nov 8 to Dec 26, 2026: honest gaps reach 0.19, and the wrong rebound prices start at 0.36.
+MILESTONE_GAP_LIMIT = 0.25
+
+
+def _poisson_at_least(mean: float, count: int) -> float:
+    term = math.exp(-mean)
+    below = 0.0
+    for outcome in range(count):
+        below += term
+        term *= mean / (outcome + 1)
+    return 1.0 - below
+
+
+def _without_mismatched_milestones(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Drop "X+" prices that can't be for the same stat as the player's over/under.
+
+    Until December 2026 ESPN's rebound "X+" rows carried some other market's price: 2+ rebounds at -142 for a player
+    whose over 6.5 was -141. Read as rebounds, those looked like free money.
+    """
+    totals = [row for row in rows if row["market_format"] == "total"]
+    milestones = [row for row in rows if row["market_format"] == "milestone"]
+    if not totals or not milestones:
+        return rows
+
+    def over_chance(row: dict[str, Any]) -> float:
+        over = american_implied_probability(row["over_odds"]) or 0.5
+        under = american_implied_probability(row["under_odds"]) or 0.5
+        return over / (over + under)
+
+    main = min(totals, key=lambda row: abs(over_chance(row) - 0.5))
+    chance, needed = over_chance(main), int(math.floor(main["line"])) + 1
+    low, high = 0.01, 100.0
+    for _ in range(40):
+        middle = (low + high) / 2
+        if _poisson_at_least(middle, needed) < chance:
+            low = middle
+        else:
+            high = middle
+    return [
+        row for row in rows
+        if row["market_format"] != "milestone" or row["threshold"] >= needed
+        or _poisson_at_least(high, int(math.ceil(row["threshold"]))) - (american_implied_probability(row["over_odds"]) or 0.0)
+        <= MILESTONE_GAP_LIMIT
+    ]
 
 
 def _best_basketball_market(

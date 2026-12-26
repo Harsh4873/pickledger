@@ -1110,7 +1110,8 @@ function renderDecisionBoardHtml(picks: Pick[], itemLabel: string): string {
   return tiers.map(decision => {
     const sectionPicks = picks.filter(pick => dailyDecision(pick) === decision);
     if (!sectionPicks.length) return '';
-    const meta = escapeHtml(homeDecisionSectionMeta(decision, sectionPicks.length, itemLabel));
+    const record = activePickMode === 'player' && decision === 'PASS' && sectionPicks.some(pick => pick.sport === 'NBA') ? ` ${LEAN_RECORDS.NBA_PROPS}` : '';
+    const meta = escapeHtml(homeDecisionSectionMeta(decision, sectionPicks.length, itemLabel) + record);
     // Keep research forecasts visible even on a mixed slate.
     if (decision === 'PASS' && tiers.length > 1) {
       return `<details class="home-decision-board home-decision-pass home-pass-fold" data-home-decision="PASS"${passBoardOpen ? ' open' : ''}>
@@ -1326,8 +1327,13 @@ function renderHome(): void {
   if (!feed) return;
   if (!picks.length) {
     const finished = selectedAll.length > 0 && homeMode === 'pending';
-    const heading = homeMode === 'settled' ? 'No results yet' : finished ? 'Every game has finished' : `No ${itemLabel} here`;
-    const explanation = finished
+    const held = activePickMode === 'player' && homeMode !== 'settled' && !selectedAll.length
+      && getPlayerSourceStatuses(selectedDate).some(source => source.held && (!activeFilters.size || activeFilters.has(source.sport)));
+    const heading = homeMode === 'settled' ? 'No results yet' : finished ? 'Every game has finished'
+      : held ? 'No props from our model' : `No ${itemLabel} here`;
+    const explanation = held
+      ? 'It only posts one when its rule has made money on days it wasn’t picked from, and right now none has. The alt player lines are picked by price instead.'
+      : finished
       ? 'Open Results to see how they did.'
       : homeDecisionFilter !== 'ALL' && datedPicks.length
         ? `Nothing for this day is marked “${callWord(homeDecisionFilter)}”.`
@@ -1646,6 +1652,9 @@ const LEAN_RECORDS = {
   CFB: 'Through Dec 25, our college football leans went 43\u201348 and lost 9.9 units.',
   NFL: 'Through Dec 25, this model’s leans went 13\u201319 and lost 7.6 units, so leave these alone.',
   NHL: 'Through Dec 25, this model’s leans went 251\u2013307 and lost 9.7 units, so leave these alone.',
+  // The 25 projections listed a day, not leans: Oct 20 to Dec 25, listed before the game. Leaves out "X+" rebound prices
+  // from before Dec 3, when ESPN's feed carried another market's price. At one unit each they lost 5.3.
+  NBA_PROPS: 'Through Dec 25, NBA ones like these went 303\u2013180 (63%). The model said 67%, and their prices needed 63%, so there’s no profit in them.',
 } as const;
 
 function renderHomeSportPrices(): void {
@@ -1880,6 +1889,9 @@ function simulatorStatus(pick: SimulatorPick): { label: string; tone: string } {
     : { label: '', tone: 'open' };
 }
 
+/** The last day Simulator posted player props. They were graded to the end and hadn’t beaten their prices. */
+const SIMULATOR_PROPS_ENDED = '2026-12-25';
+
 function renderSimulatorResearch(): void {
   const section = document.getElementById('simulator-research');
   if (!section) return;
@@ -1889,9 +1901,10 @@ function renderSimulatorResearch(): void {
   if (section.hidden) return;
   // The selected date's card, or the most recent card before it so the
   // strip never sits empty while Simulator has yet to post today.
+  const ended = activePickMode === 'player' && selectedDate >= SIMULATOR_PROPS_ENDED && !filtered.some(pick => pick.date === selectedDate);
   const cardDate = filtered.some(pick => pick.date === selectedDate)
     ? selectedDate
-    : filtered.map(pick => pick.date).filter(date => date <= selectedDate).sort().at(-1) || '';
+    : ended ? '' : filtered.map(pick => pick.date).filter(date => date <= selectedDate).sort().at(-1) || '';
   const dated = filtered.filter(pick => pick.date === cardDate)
     .sort((left, right) => left.tip.localeCompare(right.tip) || left.title.localeCompare(right.title));
   const records = [
@@ -1899,10 +1912,11 @@ function renderSimulatorResearch(): void {
     ['Saved here before the game', filtered.filter(pick => pick.ingestion === 'pregame')],
     ['Added afterwards from Simulator’s history', filtered.filter(pick => pick.source_origin === 'retrospective')],
   ] as const;
-  const heading = activePickMode === 'player' ? 'Simulator props of the day' : 'Simulator bets of the day';
+  const heading = ended ? 'Simulator props' : activePickMode === 'player' ? 'Simulator props of the day' : 'Simulator bets of the day';
   const message = simulatorFetchFailed ? 'Couldn’t load the Simulator picks.' : '';
-  const empty = !simulatorLedger && !simulatorFetchFailed ? 'Loading Simulator picks…' : message ? '' : 'No Simulator picks yet.';
-  const dateNote = !cardDate || cardDate === selectedDate ? '' : `From ${dateLabel(cardDate)}, the latest it has posted. `;
+  const empty = !simulatorLedger && !simulatorFetchFailed ? 'Loading Simulator picks…' : message || ended ? '' : 'No Simulator picks yet.';
+  const dateNote = ended ? `It stopped posting player props on ${dateLabel(SIMULATOR_PROPS_ENDED)} because they weren’t beating their prices. `
+    : !cardDate || cardDate === selectedDate ? '' : `From ${dateLabel(cardDate)}, the latest it has posted. `;
   section.innerHTML = `${stripHead(heading, `${dateNote}${simulatorLedger ? `Record: ${simulatorRecord(filtered)}.` : ''}`)}
     ${message ? `<p class="research-board-note">${message}</p>` : ''}
     <div class="sim-strip-grid">${dated.length ? dated.map(pick => {
@@ -1919,7 +1933,7 @@ function renderSimulatorResearch(): void {
         tone: status.tone,
         more: `<p>${escapeHtml(pick.projectionLabel)}. ${(pick.modelProbability * 100).toFixed(1)}% to hit. ${escapeHtml(simulatorGradeLabel(pick.grade))}.</p>${pick.evidence ? `<p>${escapeHtml(pick.evidence)}</p>` : ''}<p>${escapeHtml(bookLabel(pick.book))} price, posted ${escapeHtml(formatStart(pick.posted_at))}. ${saved}</p>`,
       });
-    }).join('') : `<p class="research-empty">${empty}</p>`}</div>
+    }).join('') : empty ? `<p class="research-empty">${empty}</p>` : ''}</div>
     ${simulatorLedger ? `<details class="research-reason sim-strip-more"><summary>How these are graded</summary><p>Each pick counts as one unit at the price it was posted with. PickLedger tracks them; it doesn’t bet them.</p><dl class="record-list">${records.map(([label, picks]) =>
       `<div><dt>${label}</dt><dd>${simulatorRecord(picks)}</dd></div>`).join('')}</dl></details>` : ''}`;
 }
@@ -2179,7 +2193,15 @@ function teamMarketSlot(pick: Pick): MarketSlot {
   };
 }
 
+const STAT_NAMES: Record<string, string> = {
+  points: 'Points', totalRebounds: 'Rebounds', assists: 'Assists', three_pointers_made: 'Threes', steals: 'Steals', blocks: 'Blocks',
+  points_rebounds: 'Points + rebounds', points_assists: 'Points + assists', points_rebounds_assists: 'Points + rebounds + assists',
+  rebounds_assists: 'Rebounds + assists', steals_blocks: 'Steals + blocks',
+};
+
 function playerStatLabel(pick: Pick): string {
+  const named = STAT_NAMES[String(pick.stat_key || '')];
+  if (named) return named;
   const fromKey = humanizeMarketToken(pick.stat_key);
   if (fromKey && !/^player props?$/i.test(fromKey)) return fromKey;
   const player = String(pick.player || pick.player_name || '').trim();
@@ -2332,7 +2354,8 @@ function marketSideHtml(side: MarketSide, showHead: boolean): string {
 }
 
 function marketGroupHtml(group: MarketGroup, showHead: boolean): string {
-  return `${showHead ? `<div class="home-lane-group-title">${escapeHtml(group.label)}${group.badge ? `<span class="home-lane-badge tone-${group.tone}">${escapeHtml(group.badge)}</span>` : ''}</div>` : ''}${group.sides.map(side => marketSideHtml(side, group.showSides && group.sides.length > 1 && group.exclusive)).join('')}`;
+  // One pick already names its player.
+  return `${showHead && (group.badge || group.pickCount > 1) ? `<div class="home-lane-group-title">${escapeHtml(group.label)}${group.badge ? `<span class="home-lane-badge tone-${group.tone}">${escapeHtml(group.badge)}</span>` : ''}</div>` : ''}${group.sides.map(side => marketSideHtml(side, group.showSides && group.sides.length > 1 && group.exclusive)).join('')}`;
 }
 
 function marketLaneHtml(lane: MarketLane): string {
@@ -2500,8 +2523,12 @@ function renderPickRow(pick: Pick): string {
       : staked ? `${pick.units}u bet` : decision === 'LEAN' ? 'Lean' : '';
   const tone = !settled ? staked ? 'is-staked' : 'neutral' : pick.result === 'win' ? 'positive' : pick.result === 'loss' ? 'negative' : 'neutral';
   const price = pick.odds != null || pick.line_source === 'reference' ? formatOdds(pick) : '';
+  const who = pickWhoHtml(pick);
+  const player = String(pick.player || pick.player_name || '').trim();
+  const text = pickSelectionText(pick);
+  const selection = who && text.toLowerCase().startsWith(`${player.toLowerCase()} `) ? text.slice(player.length + 1) : text;
   return `<div class="home-feed-row result-${pick.result}${isPlayer ? ' player-row' : ''}${hasResearch ? ' is-expandable' : ''}${expanded ? ' expanded' : ''}"${researchAttrs}>
-    <div class="home-feed-row-body">${pickWhoHtml(pick)}<div class="home-feed-row-pick">${escapeHtml(pickSelectionText(pick))}</div><div class="home-feed-row-meta">${escapeHtml([sourceLabel(sourceName(pick)), forecast, quarterKellyLabel(pick)].filter(Boolean).join(', '))}</div>${fairNoteHtml(pick)}${heldCallHtml(pick)}${researchDetailsHtml(pick, expanded)}</div>
+    <div class="home-feed-row-body">${who}<div class="home-feed-row-pick">${escapeHtml(selection)}</div><div class="home-feed-row-meta">${escapeHtml([sourceLabel(sourceName(pick)), forecast, quarterKellyLabel(pick)].filter(Boolean).join(', '))}</div>${fairNoteHtml(pick)}${heldCallHtml(pick)}${researchDetailsHtml(pick, expanded)}</div>
     <div class="home-feed-row-side"><span class="home-feed-row-price">${escapeHtml(price)}</span>${outcome ? `<span class="home-feed-row-pl ${tone}">${escapeHtml(outcome)}</span>` : ''}</div>
   </div>`;
 }
