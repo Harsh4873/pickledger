@@ -55,3 +55,15 @@ export function simulatorRecord(picks: SimulatorPick[]): string {
   if (totals.pending) parts.push(`${totals.pending} open`);
   return parts.join(', ');
 }
+
+const GRADES: Record<string, string> = { EDGE: 'untested edge', THIN: 'small edge', TOP: 'no edge' };
+
+/**
+ * A grade says how far Simulator's chance beat the price, not whether picks like it have won, so their record goes with
+ * it. Counts only picks posted before their games.
+ */
+export function simulatorGradeNote(grade: string, picks: SimulatorPick[]): string {
+  const name = GRADES[grade.toUpperCase()] ?? grade.toLowerCase();
+  const same = picks.filter(pick => pick.grade === grade && pick.source_origin === 'pregame' && pick.result);
+  return `Simulator’s grade: ${name}.${same.length ? ` Picks with that grade are ${simulatorRecord(same)}.` : ''}`;
+}

@@ -295,7 +295,7 @@ def _basketball_market_index(
     }
 
 
-# Measured on ten NBA dates from Nov 8 to Dec 26, 2026: honest gaps reach 0.19, and the wrong rebound prices start at 0.36.
+# Honest "X+" prices sit up to 0.19 below this estimate. The wrong rebound prices start at 0.36.
 MILESTONE_GAP_LIMIT = 0.25
 
 
@@ -309,36 +309,44 @@ def _poisson_at_least(mean: float, count: int) -> float:
 
 
 def _without_mismatched_milestones(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Drop "X+" prices that can't be for the same stat as the player's over/under.
+    """Drop "X+" prices that can't be for the same stat as the rest of the player's lines.
 
     Until December 2026 ESPN's rebound "X+" rows carried some other market's price: 2+ rebounds at -142 for a player
-    whose over 6.5 was -141. Read as rebounds, those looked like free money.
+    whose over 6.5 was -141, or 4+ at +1360 beside 5+ at -118. Read as rebounds, those looked like free money. On this
+    season's saved prices this flags 2,167 of 5,291 rebound ladders from before Dec 3 and none of the other 52,276.
     """
     totals = [row for row in rows if row["market_format"] == "total"]
-    milestones = [row for row in rows if row["market_format"] == "milestone"]
-    if not totals or not milestones:
+    if len(totals) == len(rows):
         return rows
 
-    def over_chance(row: dict[str, Any]) -> float:
-        over = american_implied_probability(row["over_odds"]) or 0.5
-        under = american_implied_probability(row["under_odds"]) or 0.5
-        return over / (over + under)
+    if totals:
+        def over_chance(row: dict[str, Any]) -> float:
+            over = american_implied_probability(row["over_odds"]) or 0.5
+            under = american_implied_probability(row["under_odds"]) or 0.5
+            return over / (over + under)
 
-    main = min(totals, key=lambda row: abs(over_chance(row) - 0.5))
-    chance, needed = over_chance(main), int(math.floor(main["line"])) + 1
-    low, high = 0.01, 100.0
-    for _ in range(40):
-        middle = (low + high) / 2
-        if _poisson_at_least(middle, needed) < chance:
-            low = middle
-        else:
-            high = middle
-    return [
-        row for row in rows
-        if row["market_format"] != "milestone" or row["threshold"] >= needed
-        or _poisson_at_least(high, int(math.ceil(row["threshold"]))) - (american_implied_probability(row["over_odds"]) or 0.0)
-        <= MILESTONE_GAP_LIMIT
-    ]
+        main = min(totals, key=lambda row: abs(over_chance(row) - 0.5))
+        chance, needed = over_chance(main), int(math.floor(main["line"])) + 1
+        low, high = 0.01, 100.0
+        for _ in range(40):
+            middle = (low + high) / 2
+            if _poisson_at_least(middle, needed) < chance:
+                low = middle
+            else:
+                high = middle
+        rows = [
+            row for row in rows
+            if row["market_format"] != "milestone" or row["threshold"] >= needed
+            or _poisson_at_least(high, int(math.ceil(row["threshold"])))
+            - (american_implied_probability(row["over_odds"]) or 0.0) <= MILESTONE_GAP_LIMIT
+        ]
+
+    # A higher line can't be likelier than a lower one, and there's no telling which of the two is wrong.
+    ladder = sorted((row for row in rows if row["market_format"] == "milestone"), key=lambda row: row["threshold"])
+    chances = [american_implied_probability(row["over_odds"]) or 0.0 for row in ladder]
+    if any(higher > lower + 1e-9 for lower, higher in zip(chances, chances[1:])):
+        return [row for row in rows if row["market_format"] != "milestone"]
+    return rows
 
 
 def _best_basketball_market(

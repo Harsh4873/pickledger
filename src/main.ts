@@ -1,7 +1,7 @@
 import cfbFitReview from '../data/backtests/cfb_retrain.json' with { type: 'json' };
 import wnbaFitReview from '../data/backtests/wnba_retrain.json' with { type: 'json' };
 import { fetchJsonWithTimeout } from './http';
-import { isSimulatorProp, simulatorRecord, simulatorSport, type SimulatorLedger, type SimulatorPick } from './simulator-research';
+import { isSimulatorProp, simulatorGradeNote, simulatorRecord, simulatorSport, type SimulatorLedger, type SimulatorPick } from './simulator-research';
 import { accentColor, findTeam, gameTeams, headshotUrl, pickedTeam, teamInitials, type TeamInfo } from './teams';
 import mlbFitReview from '../data/backtests/mlb_retrain.json' with { type: 'json' };
 import nhlFitReview from '../data/backtests/nhl_retrain.json' with { type: 'json' };
@@ -1917,7 +1917,7 @@ function renderSimulatorResearch(): void {
   const empty = !simulatorLedger && !simulatorFetchFailed ? 'Loading Simulator picks…' : message || ended ? '' : 'No Simulator picks yet.';
   const dateNote = ended ? `It stopped posting player props on ${dateLabel(SIMULATOR_PROPS_ENDED)} because they weren’t beating their prices. `
     : !cardDate || cardDate === selectedDate ? '' : `From ${dateLabel(cardDate)}, the latest it has posted. `;
-  section.innerHTML = `${stripHead(heading, `${dateNote}${simulatorLedger ? `Record: ${simulatorRecord(filtered)}.` : ''}`)}
+  section.innerHTML = `${stripHead(heading, `${dateNote}${simulatorLedger ? `Record: ${simulatorRecord(records[0][1])}.` : ''}`)}
     ${message ? `<p class="research-board-note">${message}</p>` : ''}
     <div class="sim-strip-grid">${dated.length ? dated.map(pick => {
       const status = simulatorStatus(pick);
@@ -1931,7 +1931,7 @@ function renderSimulatorResearch(): void {
         fair: pick.result || isSimulatorProp(pick) ? '' : fairNoteFor({ sport: simulatorSport(pick), matchup: pick.matchup, pick: pick.title, odds: pick.odds, market: 'spread' }),
         status: status.label,
         tone: status.tone,
-        more: `<p>${escapeHtml(pick.projectionLabel)}. ${(pick.modelProbability * 100).toFixed(1)}% to hit. ${escapeHtml(simulatorGradeLabel(pick.grade))}.</p>${pick.evidence ? `<p>${escapeHtml(pick.evidence)}</p>` : ''}<p>${escapeHtml(bookLabel(pick.book))} price, posted ${escapeHtml(formatStart(pick.posted_at))}. ${saved}</p>`,
+        more: `<p>${escapeHtml(pick.projectionLabel)}. ${(pick.modelProbability * 100).toFixed(1)}% to ${isSimulatorProp(pick) ? 'hit' : 'cover'}. ${escapeHtml(simulatorGradeNote(pick.grade, simulatorLedger?.picks ?? []))}</p>${pick.evidence ? `<p>${escapeHtml(pick.evidence)}</p>` : ''}<p>${escapeHtml(bookLabel(pick.book))} price, posted ${escapeHtml(formatStart(pick.posted_at))}. ${saved}</p>`,
       });
     }).join('') : empty ? `<p class="research-empty">${empty}</p>` : ''}</div>
     ${simulatorLedger ? `<details class="research-reason sim-strip-more"><summary>How these are graded</summary><p>Each pick counts as one unit at the price it was posted with. PickLedger tracks them; it doesn’t bet them.</p><dl class="record-list">${records.map(([label, picks]) =>
@@ -2389,12 +2389,6 @@ function pickWhoHtml(pick: Pick): string {
   const team = findTeam(sport, pick.team);
   const url = HEADSHOT_SPORTS.has(sport) ? headshotUrl(sport, pick.player_id ?? pick.market_athlete_id) : null;
   return `<div class="pick-who">${playerFaceHtml(url, player)}<span class="pick-who-name">${escapeHtml(player)}</span>${team ? `<span class="pick-who-sub">${escapeHtml(team.abbr)}</span>` : ''}</div>`;
-}
-
-function simulatorGradeLabel(grade: unknown): string {
-  const raw = String(grade || '').trim();
-  const labels: Record<string, string> = { EDGE: 'Strong edge', THIN: 'Small edge', VALUE: 'Value' };
-  return labels[raw.toUpperCase()] || raw;
 }
 
 // When a row is posted as PASS or at 0u, the call its model or feed

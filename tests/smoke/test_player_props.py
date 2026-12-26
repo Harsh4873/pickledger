@@ -1394,6 +1394,8 @@ def test_an_x_plus_price_from_another_market_is_dropped():
                 *_market_pair(2, "Total Points", 24.5, -110, -110),
                 _basketball_milestone(2, "Points Milestones", 20, -286),
                 _basketball_milestone(3, "Rebounds Milestones", 2, -142),
+                _basketball_milestone(4, "Rebounds Milestones", 4, 1360),
+                _basketball_milestone(4, "Rebounds Milestones", 5, -118),
             ]}
 
     index = _basketball_market_index(Feed(), "nba", {"id": "9"})
@@ -1403,6 +1405,8 @@ def test_an_x_plus_price_from_another_market_is_dropped():
     assert lines("2", "points") == [19.5]
     # Nothing to compare it with, so it stays.
     assert lines("3", "totalRebounds") == [1.5]
+    # 5+ can't be likelier than 4+, so neither price can be trusted.
+    assert lines("4", "totalRebounds") == []
 
 
 def test_real_games_are_still_counted_alongside_an_allstar_event():

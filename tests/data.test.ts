@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { simulatorRecord, simulatorSport, type SimulatorPick } from '../src/simulator-research';
+import { simulatorGradeNote, simulatorRecord, simulatorSport, type SimulatorPick } from '../src/simulator-research';
 
 import {
   getTeamPicks,
@@ -840,6 +840,19 @@ test('Simulator research keeps voids and pushes out of the win-loss record', () 
     { ...pick, result: { outcome: 'push', units: 0 } },
     { ...pick, result: { outcome: 'void', units: 0, reason: 'dnp' } },
   ]), '1–0–1, +0.91u, 1 void, 1 open');
+});
+
+test('a Simulator grade carries the record of the picks that had it before their games', () => {
+  const edge = { category: 'spread', grade: 'EDGE', source_origin: 'pregame', result: { outcome: 'loss', units: -1 } } as SimulatorPick;
+  const picks: SimulatorPick[] = [
+    edge,
+    { ...edge, result: { outcome: 'win', units: 0.9091 } },
+    { ...edge, result: null },
+    { ...edge, source_origin: 'retrospective', result: { outcome: 'win', units: 0.9091 } },
+    { ...edge, grade: 'THIN', result: { outcome: 'win', units: 0.9091 } },
+  ];
+  assert.equal(simulatorGradeNote('EDGE', picks), 'Simulator’s grade: untested edge. Picks with that grade are 1–1, -0.09u.');
+  assert.equal(simulatorGradeNote('BET', picks), 'Simulator’s grade: bet.');
 });
 
 test('a feed copied into models keeps the grade written to external_feeds', { concurrency: false }, async () => {
