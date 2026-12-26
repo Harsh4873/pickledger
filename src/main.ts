@@ -1641,6 +1641,13 @@ function gameAndTime(matchup: unknown, start: unknown): string {
 
 const pct = (value: number): string => `${(100 * value).toFixed(1)}%`;
 
+/** What each model's Bet and Lean picks did at real pregame prices, one unit each, from the start of its season through December 25, 2026. */
+const LEAN_RECORDS = {
+  CFB: 'Through Dec 25, our college football leans went 43\u201348 and lost 9.9 units.',
+  NFL: 'Through Dec 25, this model’s leans went 13\u201319 and lost 7.6 units, so leave these alone.',
+  NHL: 'Through Dec 25, this model’s leans went 251\u2013307 and lost 9.7 units, so leave these alone.',
+} as const;
+
 function renderHomeSportPrices(): void {
   const audit = document.getElementById('home-price-audit');
   if (audit && !audit.dataset.bound) {
@@ -1654,7 +1661,7 @@ function renderHomeSportPrices(): void {
   const cards = activePickMode === 'team' && homeMode !== 'settled' ? getTeamPicks().filter(p => p.date === selectedDate && isOpenPick(p))
     .map(p => reviewedWinner(p, now) ?? reviewedMlbTotal(p, now) ?? reviewedWnbaSpread(p, now)).filter(card => card != null).sort((a, b) => b.ev - a.ev) : [];
   section.hidden = !cards.length;
-  winners.innerHTML = cards.length ? `${stripHead('Prices our models like', 'College football, MLB and WNBA picks where the model gives a better chance than the price needs. No money on these.')}
+  winners.innerHTML = cards.length ? `${stripHead('Prices our models like', `College football, MLB and WNBA picks where the model gives a better chance than the price needs. No money on these. ${LEAN_RECORDS.CFB}`)}
     <div class="sim-strip-grid">${cards.map(({ pick, history, odds, probability, required, quote, limit, ev }) => {
       const day = centralDateKey(new Date(quote));
       const book = bookLabel(String(pick.market_odds_provider || pick.price_source || 'Odds').replace(/^espn_scoreboard:/, ''));
@@ -1701,7 +1708,7 @@ function renderHomeNflPrices(): void {
     const stamp = (quoteDate === selectedDate ? '' : `${dateLabel(quoteDate)}, `) + formatStart(quote);
     return [{ pick, odds, probability, required, provider, stamp, gap: 100 * (probability - required) }];
   }).sort((a, b) => b.gap - a.gap);
-  section.innerHTML = cards.length ? `${stripHead('NFL sides our model likes', 'The model gives these a better chance than the price needs. No money on these.', 'home-nfl-title')}
+  section.innerHTML = cards.length ? `${stripHead('NFL sides our model likes', `The model gives these a better chance than the price needs. No money on these. ${LEAN_RECORDS.NFL}`, 'home-nfl-title')}
     <div class="sim-strip-grid">${cards.map(({ pick, odds, probability, required, provider, stamp }) => {
       const team = pickedTeam(pick);
       return stripRow({
@@ -1763,7 +1770,7 @@ function renderHomeNhlTotals(upcoming: Pick[], now: number): void {
     const stamp = nhlQuoteStamp(pick, now);
     return offer?.shortlisted && stamp ? [{ pick, stamp, ...offer }] : [];
   }).sort((a, b) => b.ev - a.ev);
-  section.innerHTML = cards.length ? `${stripHead('NHL totals our model likes', 'At least 5% expected return at -125 or better. No money on these.', 'home-nhl-totals-title')}
+  section.innerHTML = cards.length ? `${stripHead('NHL totals our model likes', `At least 5% expected return at -125 or better. No money on these. ${LEAN_RECORDS.NHL}`, 'home-nhl-totals-title')}
     <div class="sim-strip-grid">${cards.map(({ pick, stamp, ev, probability, required, push, limit }) => stripRow({
       title: `${pick.direction === 'over' ? 'Over' : 'Under'} ${pick.line}`,
       meta: gameAndTime(pick.matchup, pick.start_time),
@@ -1823,7 +1830,7 @@ function renderNhlMarket(id: 'home-nhl' | 'home-nhl-ml', picks: Pick[], now: num
   const cards = picks.map(pick => nhlPriceCard(pick, now))
     .filter(card => card != null).sort((a, b) => b.ev - a.ev);
   const name = moneyline ? 'NHL moneylines' : 'NHL puck lines';
-  section.innerHTML = cards.length ? `${stripHead(`${name} our model likes`, 'The model gives these a better chance than the price needs. No money on these.', `${id}-title`)}
+  section.innerHTML = cards.length ? `${stripHead(`${name} our model likes`, `The model gives these a better chance than the price needs. No money on these. ${LEAN_RECORDS.NHL}`, `${id}-title`)}
     <div class="sim-strip-grid">${cards.map(({pick, team, label, limit, odds, probability, required, stamp, opposite, ev}) => stripRow({
       visual: teamLogoHtml(findTeam('NHL', team), team, 'md'),
       title: `${team} ${label}`,
