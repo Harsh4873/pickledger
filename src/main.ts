@@ -10,7 +10,7 @@ import nbaFitReview from '../data/backtests/nba_margin.json' with { type: 'json'
 import { marketLabel, priceReview, reviewedMlbTotal, reviewedWinner, reviewedWnbaSpread, reviewStatus, type MarketReview } from './sport-prices';
 import { initModelBacktests } from './backtests';
 import { betValue, fairForPick, fairOdds, fairSides, gameTitle, goodNow, priceWord, signedOdds, valueText, type FairSide } from './fair-prices';
-import { altSection, currentFairGames, initFairPrices, refreshFairPrices, renderFairPrices } from './fair-page';
+import { currentFairGames, initFairPrices, nightlySections, refreshFairPrices, renderFairPrices } from './fair-page';
 import { gradeablePickText } from './grading';
 import { initMobileMode, initPickMode, initSettingsUI, initTheme, type PickMode } from './settings';
 import {
@@ -2462,7 +2462,7 @@ function fairNoteFor(row: { sport: unknown; matchup: unknown; pick: unknown; odd
 /** The night's alt lines on the Home tab, and any good prices. */
 function renderHomeFair(): void {
   const lines = document.getElementById('home-alts');
-  if (lines) lines.innerHTML = selectedDate === centralDateKey() ? altSection(false) : '';
+  if (lines) lines.innerHTML = selectedDate === centralDateKey() ? nightlySections(false) : '';
   const container = document.getElementById('home-fair');
   if (!container) return;
   const good = goodNow(fairSides(currentFairGames())).slice(0, 3);

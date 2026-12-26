@@ -5,18 +5,22 @@ Kalshi is an exchange: people trade a yes/no contract with each other, so the
 middle of a tight bid and ask is the crowd's chance with no bookmaker margin in
 it. This script saves that chance for every upcoming game line and player line,
 puts DraftKings' price for the same line beside it when there is one, and keeps
-three records:
+five records:
 
 * ``record.json``: how often lines called X% happened, by band.
 * ``good.json``: every line where DraftKings paid more than the fair price, with
   the fair price at the start of the game and the result.
 * ``alts.json``: the night's three alternate player lines, picked for how little
   DraftKings overcharges, and how each one came out.
+* ``spreads.json``: Simulator's side of the NBA games it is surest of, moved to an
+  alternate spread priced from -250 to -350, and how each one came out.
+* ``free.json``: one long price a day for a free bet that pays only its winnings.
 
 ``latest.json`` holds the lines. A game that has started keeps its last pregame
 price until its results are read, then it leaves the file.
 
-No key is needed for Kalshi or for the DraftKings prices on ESPN's scoreboard.
+No key is needed for Kalshi, for the DraftKings prices on ESPN's scoreboard or
+for Simulator's forecasts, which are public in its repository.
 With an ``ODDS_API_KEY`` the script also reads Fliff's and Novig's game lines
 once a day, which fits The Odds API's free plan.
 """
@@ -57,6 +61,8 @@ GIVE_UP_AFTER = timedelta(days=4)
 GOOD_RETURN = 0.01
 # Past this the two feeds are almost certainly describing different lines.
 MISMATCH_RETURN = 0.15
+# Longer prices that looked better than fair mostly missed: the exchange was behind, not the book.
+LONGEST_GOOD = 300
 BANDS = (0.5, 0.6, 0.7, 0.8, 0.9, 0.97)
 
 # The nightly alternate lines. Three a night, priced from -250 to -350, is the
@@ -65,6 +71,26 @@ ALT_ODDS = (-350, -250)
 ALT_COUNT = 3
 ALT_STATS = {"points", "rebounds", "assists", "threes"}
 ALT_LEAD = timedelta(minutes=100)
+
+# The nightly alternate spreads: Simulator's side of each NBA game when it gives
+# that side at least a 56% chance to cover the real spread, and always the night's
+# surest one. Tested on November 10 to December 23, 2026, so it stays fixed too.
+SIMULATOR_READS = "https://raw.githubusercontent.com/Harsh4873/simulator/main/data/daily-ledger/spread-test.json"
+SURE_CHANCE = 0.56
+SPREAD_COST = (250 / 350, 350 / 450)
+# The test took its prices about half an hour before each game.
+SPREAD_LEAD = timedelta(minutes=65)
+READ_AGE = timedelta(minutes=100)
+# Half of what this side has hit by above the fair price.
+SPREAD_ROOM = 0.025
+KALSHI_FEE = 0.07
+
+# A free bet that pays only its winnings is worth most on a long price: about 72
+# cents on the dollar from +300 to +400, against 24 cents from -350 to -250. Past
+# +400 it is worth no more and hits less often. Long prices that looked better than
+# fair hit 15% when the exchange said 23%, so the pick has to look ordinary.
+FREE_ODDS = (300, 400)
+FREE_VALUE = (-0.12, -0.02)
 
 SPORTS: dict[str, dict[str, Any]] = {
     "NBA": {
@@ -206,12 +232,21 @@ def expected_return(chance: float, odds: float) -> float:
     return chance * payout(odds) - 1
 
 
+def odds_at(chance: float) -> int:
+    """The American odds that break even at this chance."""
+    return round(-100 * chance / (1 - chance) if chance >= 0.5 else 100 * (1 - chance) / chance)
+
+
 def quote(market: dict[str, Any]) -> tuple[float, float] | None:
     """(chance of yes, half the gap between bid and ask) from a real two-sided quote."""
     bid, ask = number(market.get("yes_bid_dollars")), number(market.get("yes_ask_dollars"))
     if bid is None or ask is None or not 0 < bid < ask < 1 or ask - bid > MAX_SPREAD + 1e-9:
         return None
     return (bid + ask) / 2, (ask - bid) / 2
+
+
+def traded(market: dict[str, Any]) -> float:
+    return number(market.get("volume_fp")) or 0.0
 
 
 def event_code(market: dict[str, Any]) -> str:
@@ -260,10 +295,12 @@ def read_games(sport: str, markets: Iterable[dict[str, Any]], now: datetime) -> 
 
 def add_game_lines(game: dict[str, Any], spreads: Iterable[dict[str, Any]], totals: Iterable[dict[str, Any]]) -> None:
     """Winner, spreads and totals. Every line's chance is the home side's, or the over's."""
-    away, home = (quote(side) for side in game.pop("_sides"))
+    pair = game.pop("_sides")
+    away, home = (quote(side) for side in pair)
+    sides = [traded(side) for side in pair]
     if away and home:
         chance = home[0] / (home[0] + away[0])
-        game["lines"].append({"kind": "winner", "fair": round(chance, 4), "gap": round(max(home[1], away[1]), 4)})
+        game["lines"].append({"kind": "winner", "fair": round(chance, 4), "gap": round(max(home[1], away[1]), 4), "_traded": sides[0] + sides[1]})
     for market in spreads:
         read, strike = quote(market), number(market.get("floor_strike"))
         team = re.sub(r"\d+$", "", str(market.get("ticker") or "").rsplit("-", 1)[-1])
@@ -292,7 +329,7 @@ def add_player_lines(game: dict[str, Any], stat: str, markets: Iterable[dict[str
         tail = str(market["ticker"]).split("-")[2] if str(market["ticker"]).count("-") >= 2 else ""
         team = next((side["code"] for side in (game["away"], game["home"]) if tail.startswith(side["code"])), "")
         player = game["players"].setdefault(plain(name), {"name": name, "team": team, "lines": []})
-        player["lines"].append({"stat": stat, "line": strike, "fair": round(read[0], 4), "gap": round(read[1], 4), "t": market["ticker"]})
+        player["lines"].append({"stat": stat, "line": strike, "fair": round(read[0], 4), "gap": round(read[1], 4), "t": market["ticker"], "_traded": traded(market)})
 
 
 def scoreboard_events(get: GetJson, sport: str, dates: Iterable[str]) -> list[dict[str, Any]]:
@@ -483,7 +520,7 @@ def good_prices(game: dict[str, Any]) -> list[dict[str, Any]]:
     for player, row in each_line(game):
         for book, pair in [("DraftKings", row.get("dk")), *(row.get("books") or {}).items()]:
             for yes, odds in zip((True, False), pair or []):
-                if odds is None:
+                if odds is None or odds > LONGEST_GOOD:
                     continue
                 chance = row["fair"] if yes else 1 - row["fair"]
                 value = expected_return(chance, odds)
@@ -515,6 +552,11 @@ def update_good(ledger: list[dict[str, Any]], games: Iterable[dict[str, Any]], n
                 row["last_fair"] = round(latest, 4)
 
 
+def mismatched(chance: float, odds: float) -> bool:
+    """Prices this far apart are two feeds describing different lines."""
+    return expected_return(chance, odds) >= MISMATCH_RETURN or abs(1 / payout(odds) - chance) > 0.12
+
+
 def alt_lines(games: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
     """The best-priced overs in the range: one a player, the ones DraftKings overcharges least for first."""
     found = []
@@ -523,30 +565,141 @@ def alt_lines(games: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
             odds = (row.get("dk") or [None])[0]
             if not player or row["stat"] not in ALT_STATS or odds is None or not ALT_ODDS[0] <= odds <= ALT_ODDS[1]:
                 continue
-            value = expected_return(row["fair"], odds)
-            # Prices this far apart are two feeds describing different lines.
-            if value >= MISMATCH_RETURN or abs(1 / payout(odds) - row["fair"]) > 0.12:
+            if mismatched(row["fair"], odds):
                 continue
             found.append({
                 "sport": game["sport"], "event": game["id"], "t": row["t"], "start": game["start"],
                 "game": f"{game['away']['name']} at {game['home']['name']}", "player": player["name"], "espn": player.get("espn"),
-                "stat": row["stat"], "line": row["line"], "book": "DraftKings", "odds": odds, "fair": row["fair"], "value": round(value, 4),
+                "stat": row["stat"], "line": row["line"], "book": "DraftKings", "odds": odds, "fair": row["fair"],
+                "value": round(expected_return(row["fair"], odds), 4),
             })
     found.sort(key=lambda row: (-row["value"], -row["fair"], row["t"]))
     seen: set[str] = set()
     return [row for row in found if not (row["player"] in seen or seen.add(row["player"]))][:ALT_COUNT]
 
 
+def central_day(moment: datetime) -> str:
+    return moment.astimezone(CHICAGO).date().isoformat()
+
+
+def todays(games: Iterable[dict[str, Any]], now: datetime, sport: str = "") -> list[dict[str, Any]]:
+    return [game for game in games if sport in ("", game["sport"]) and central_day(instant(game["start"])) == central_day(now)]
+
+
+def playable(games: Iterable[dict[str, Any]], now: datetime) -> list[dict[str, Any]]:
+    """Games still to start whose prices were read in this run."""
+    return [game for game in games if instant(game["start"]) > now and "at" not in game]
+
+
 def post_alts(ledger: list[dict[str, Any]], games: Iterable[dict[str, Any]], now: datetime) -> int:
     """Post the day's lines once, from about an hour and a half before its first NBA game."""
-    local = lambda moment: moment.astimezone(CHICAGO).date().isoformat()  # noqa: E731
-    today = local(now)
-    slate = [game for game in games if game["sport"] == "NBA" and local(instant(game["start"])) == today]
+    slate, today = todays(games, now, "NBA"), central_day(now)
     if not slate or now < min(instant(game["start"]) for game in slate) - ALT_LEAD or any(row["date"] == today for row in ledger):
         return 0
-    rows = alt_lines(game for game in slate if instant(game["start"]) > now and "at" not in game)
+    rows = alt_lines(playable(slate, now))
     ledger.extend({"date": today, "posted": stamp(now), **row} for row in rows)
     return len(rows)
+
+
+def simulator_reads(get: GetJson) -> dict[str, dict[str, Any]]:
+    """Simulator's latest cover chance for each NBA game, by ESPN's game id."""
+    try:
+        payload = get(SIMULATOR_READS)
+    except RuntimeError as error:
+        print(f"[fair-prices] Simulator's forecasts: {error}")
+        return {}
+    rows = payload.get("rows") if isinstance(payload, dict) else None
+    return {str(row["event_id"]): row for row in rows or []
+            if isinstance(row, dict) and row.get("event_id") and instant(row.get("at")) and number(row.get("line")) is not None and 0 < (number(row.get("home")) or 0) < 1}
+
+
+def surest(read: dict[str, Any]) -> float:
+    return max(read["home"], 1 - read["home"])
+
+
+def spread_line(game: dict[str, Any], read: dict[str, Any], now: datetime) -> dict[str, Any] | None:
+    """Simulator's side of one game at the alternate spread nearest the middle of the price range."""
+    if not timedelta(0) <= now - instant(read["at"]) <= READ_AGE:
+        return None
+    spreads = [row for row in game["lines"] if row["kind"] == "spread"]
+    current = next((row["line"] for row in spreads if row.get("dk")), None)
+    # A spread that has moved since the forecast has news in it that the forecast doesn't.
+    if current is None or abs(current - read["line"]) > 1:
+        return None
+    home = read["home"] > 0.5
+    found = []
+    for row in spreads:
+        chance = row["fair"] if home else 1 - row["fair"]
+        ask = chance + row["gap"]
+        cost = ask + KALSHI_FEE * ask * (1 - ask)
+        if SPREAD_COST[0] <= cost <= SPREAD_COST[1]:
+            found.append((abs(cost - sum(SPREAD_COST) / 2), cost, chance, row))
+    if not found:
+        return None
+    _, cost, chance, row = min(found, key=lambda item: item[0])
+    side = game["home" if home else "away"]
+    return {
+        "sport": game["sport"], "event": game["id"], "t": row["t"], "yes": home, "start": game["start"],
+        "game": f"{game['away']['name']} at {game['home']['name']}", "team": side["name"], "line": row["line"] if home else -row["line"],
+        "book": "Kalshi", "odds": odds_at(cost), "fair": round(chance, 4), "limit": -5 * (-odds_at(min(SPREAD_COST[1], chance + SPREAD_ROOM)) // 5),
+        "sure": round(surest(read), 4),
+    }
+
+
+def spread_lines(games: Iterable[dict[str, Any]], reads: dict[str, dict[str, Any]], now: datetime) -> list[dict[str, Any]]:
+    """The day's alternate spreads: every game Simulator is sure enough of, or else its surest."""
+    today = [read for read in reads.values() if read.get("tip") and instant(read["tip"]) and central_day(instant(read["tip"])) == central_day(now)]
+    bar = min(SURE_CHANCE, max((surest(read) for read in today), default=1.0))
+    found = []
+    for game in playable(todays(games, now, "NBA"), now):
+        read = reads.get(str(game.get("event")))
+        row = spread_line(game, read, now) if read and surest(read) >= bar else None
+        if row:
+            found.append(row)
+    return sorted(found, key=lambda row: (-row["sure"], row["event"]))
+
+
+def post_spreads(ledger: list[dict[str, Any]], rows: Iterable[dict[str, Any]], now: datetime) -> int:
+    """Lock each game's spread once, about an hour before it starts."""
+    known = {row["event"] for row in ledger}
+    due = [row for row in rows if row["event"] not in known and instant(row["start"]) - now <= SPREAD_LEAD]
+    ledger.extend({"date": central_day(now), "posted": stamp(now), **row} for row in due)
+    return len(due)
+
+
+def free_bet(games: Iterable[dict[str, Any]]) -> dict[str, Any] | None:
+    """The most traded long shot at an ordinary DraftKings price: a winner or an everyday player stat, so most books have it."""
+    found = []
+    for game in games:
+        for player, row in each_line(game):
+            if row["stat"] not in ALT_STATS if player else row["kind"] != "winner":
+                continue
+            for yes, odds in zip((True, False), row.get("dk") or []):
+                chance = row["fair"] if yes else 1 - row["fair"]
+                if odds is not None and FREE_ODDS[0] <= odds <= FREE_ODDS[1] and FREE_VALUE[0] <= expected_return(chance, odds) <= FREE_VALUE[1]:
+                    found.append((row.get("_traded", 0.0), game, player, row, yes, odds, chance))
+    if not found:
+        return None
+    _, game, player, row, yes, odds, chance = max(found, key=lambda item: item[0])
+    title = f"{player['name']} {math.ceil(row['line'])}+ {row['stat']}" if player and yes and row["line"] % 1 else side_title(game, player, row, yes)
+    return {
+        "sport": game["sport"], "event": game["id"], "t": row.get("t") or row["kind"], "yes": yes, "start": game["start"],
+        "game": f"{game['away']['name']} at {game['home']['name']}", "title": title, "free": True,
+        **({"player": player["name"], "espn": player.get("espn")} if player else {"team": game["home" if yes else "away"]["name"]}),
+        "book": "DraftKings", "odds": odds, "fair": round(chance, 4),
+    }
+
+
+def post_free(ledger: list[dict[str, Any]], games: Iterable[dict[str, Any]], now: datetime) -> int:
+    """One a day, posted with the day's NBA lines, or before the first game of a day without the NBA."""
+    today = central_day(now)
+    slate = todays(games, now, "NBA") or todays(games, now)
+    if not slate or now < min(instant(game["start"]) for game in slate) - ALT_LEAD or any(row["date"] == today for row in ledger):
+        return 0
+    row = free_bet(playable(todays(games, now), now))
+    if row:
+        ledger.append({"date": today, "posted": stamp(now), **row})
+    return int(row is not None)
 
 
 def band_of(chance: float) -> int | None:
@@ -571,7 +724,7 @@ def add_to_record(record: dict[str, Any], group: str, chance: float, happened: b
 
 def settle(
     game: dict[str, Any], results: dict[str, bool], winner: bool | None, record: dict[str, Any],
-    ledger: list[dict[str, Any]], alts: Iterable[dict[str, Any]] = (),
+    ledger: list[dict[str, Any]], posted: Iterable[dict[str, Any]] = (),
 ) -> bool:
     """Read a finished game's lines into the record. False while most results are missing."""
     rows = list(each_line(game))
@@ -595,13 +748,17 @@ def settle(
             else:
                 won = happened == (side == "yes")
                 row["result"], row["units"] = ("win", round(payout(row["odds"]) - 1, 4)) if won else ("loss", -1.0)
-    for row in alts:
+    for row in posted:
         if row["event"] == game["id"] and "result" not in row:
             happened = outcome.get(row["t"])
-            row["result"], row["units"] = (
-                ("void", 0.0) if happened is None else ("win", round(payout(row["odds"]) - 1, 4)) if happened else ("loss", -1.0)
-            )
-    day = instant(game["start"]).astimezone(CHICAGO).date().isoformat()
+            if happened is None:
+                row["result"], row["units"] = "void", 0.0
+            elif happened == row.get("yes", True):
+                row["result"], row["units"] = "win", round(payout(row["odds"]) - 1, 4)
+            else:
+                # A lost free bet costs nothing.
+                row["result"], row["units"] = "loss", 0.0 if row.get("free") else -1.0
+    day = central_day(instant(game["start"]))
     record["from"] = min(record.get("from") or day, day)
     record["through"] = max(record.get("through") or day, day)
     return True
@@ -721,29 +878,42 @@ def run(get: GetJson, now: datetime, out: Path = OUT_DIR, odds_key: str = "") ->
     latest = read_json(out / "latest.json", {})
     record = read_json(out / "record.json", {})
     ledger = read_json(out / "good.json", [])
-    alts = read_json(out / "alts.json", [])
+    nightly = {name: read_json(out / f"{name}.json", []) for name in ("alts", "spreads", "free")}
     # The free plan covers one read a day.
-    today = now.astimezone(CHICAGO).date().isoformat()
+    today = central_day(now)
     use_key = odds_key if odds_key and latest.get("other_books") != today and now.astimezone(CHICAGO).hour >= 16 else ""
     missed: set[str] = set()
     fresh = collect(get, now, odds_key=use_key, missed=missed)
     games = merge(latest.get("games") or [], fresh, now, missed, latest.get("captured_at") or "")
-    update_good(ledger, (game for game in games if instant(game["start"]) > now and "at" not in game), now)
-    post_alts(alts, games, now)
+    update_good(ledger, playable(games, now), now)
+    post_alts(nightly["alts"], games, now)
+    post_free(nightly["free"], games, now)
+    spreads = spread_lines(games, simulator_reads(get), now) if todays(playable(games, now), now, "NBA") else []
+    post_spreads(nightly["spreads"], spreads, now)
+    locked = {row["event"] for row in nightly["spreads"]}
     waiting = [game for game in games if instant(game["start"]) + SETTLE_AFTER < now]
     done: set[str] = set()
     if waiting:
         results, home_won = settled_results(get, waiting)
-        done = {game["id"] for game in waiting if settle(game, results, home_won.get(game["id"]), record, ledger, alts)}
+        posted = [row for rows in nightly.values() for row in rows]
+        done = {game["id"] for game in waiting if settle(game, results, home_won.get(game["id"]), record, ledger, posted)}
     games = [game for game in games if game["id"] not in done]
+    for game in games:
+        for _, row in each_line(game):
+            row.pop("_traded", None)
     write_json(out / "latest.json", {
-        "captured_at": stamp(now), "source": "Kalshi", "other_books": today if use_key else latest.get("other_books"), "games": games,
+        "captured_at": stamp(now), "source": "Kalshi", "other_books": today if use_key else latest.get("other_books"),
+        "spreads": [row for row in spreads if row["event"] not in locked], "games": games,
     })
     if done:
         write_json(out / "record.json", record)
     write_json(out / "good.json", ledger)
-    write_json(out / "alts.json", alts)
-    return {"games": len(games), "lines": sum(1 for game in games for _ in each_line(game)), "settled": len(done), "good": len(ledger), "alts": len(alts)}
+    for name, rows in nightly.items():
+        write_json(out / f"{name}.json", rows)
+    return {
+        "games": len(games), "lines": sum(1 for game in games for _ in each_line(game)), "settled": len(done), "good": len(ledger),
+        **{name: len(rows) for name, rows in nightly.items()},
+    }
 
 
 def main() -> int:

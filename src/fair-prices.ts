@@ -35,7 +35,12 @@ export interface FairGame {
   players: FairPlayer[];
 }
 
-export interface FairFile { captured_at: string; games: FairGame[] }
+export interface FairFile {
+  captured_at: string;
+  games: FairGame[];
+  /** The day's alternate spreads that haven't locked yet. */
+  spreads?: AltSpread[];
+}
 export interface FairRecord { from?: string; through?: string; groups?: Record<string, Array<[number, number, number]>> }
 export interface GoodPrice {
   sport: string; start: string; game: string; pick: string; book: string; odds: number; fair: number; last_fair: number;
@@ -89,6 +94,8 @@ export function signedOdds(odds: number): string {
 }
 
 export const GOOD_VALUE = 0.01;
+/** Longer prices that looked better than fair mostly missed: the exchange was behind, not the book. */
+const LONGEST_GOOD = 300;
 
 /** Prices this far apart are two feeds describing different bets, or one of them hasn't caught up with news. */
 function mismatched(chance: number, odds: number): boolean {
@@ -169,7 +176,7 @@ export function upcoming(file: FairFile | null, now = Date.now()): FairGame[] {
 /** A book pays more than fair, even at the worse end of the exchange's own quote. */
 export function goodNow(sides: readonly FairSide[]): FairSide[] {
   return sides
-    .filter(side => !side.game.at && side.prices[0] && side.prices[0].value >= GOOD_VALUE && betValue(side.chance - side.row.gap, side.prices[0].odds) > 0)
+    .filter(side => !side.game.at && side.prices[0] && side.prices[0].odds <= LONGEST_GOOD && side.prices[0].value >= GOOD_VALUE && betValue(side.chance - side.row.gap, side.prices[0].odds) > 0)
     .sort((a, b) => b.prices[0].value - a.prices[0].value);
 }
 
@@ -272,18 +279,37 @@ export function fairForPick(games: readonly FairGame[], pick: PickToPrice): Fair
   return side(null, game.lines.find(row => row.kind === 'spread' && row.line === (home ? handicap : -handicap)), home);
 }
 
-/** One of the night's alternate player lines, as it was posted. */
-export interface AltLine {
-  date: string; posted: string; sport: string; event: string; start: string; game: string;
-  player: string; espn?: string | null; stat: string; line: number; book: string; odds: number; fair: number; value: number;
+/** A bet from one of the nightly lists, as it was posted. */
+export interface NightlyBet {
+  date?: string; posted?: string; sport: string; event: string; start: string; game: string; book: string; odds: number; fair: number;
   result?: 'win' | 'loss' | 'void'; units?: number;
 }
+
+/** One of the night's alternate player lines. */
+export interface AltLine extends NightlyBet { player: string; espn?: string | null; stat: string; line: number; value: number }
+
+/** Simulator's side of a game at an easier spread. */
+export interface AltSpread extends NightlyBet {
+  team: string;
+  line: number;
+  /** The steepest odds still worth taking. */
+  limit: number;
+  /** Simulator's chance that this side covers the real spread. */
+  sure: number;
+}
+
+/** The day's bet for a free bet that pays only its winnings. */
+export interface FreeBet extends NightlyBet { title: string; player?: string; espn?: string | null; team?: string | null }
 
 /**
  * The same rule run on 40 nights of past games, November 11 to December 23, 2026: three NBA player lines a night, one a
  * player, at the prices DraftKings had hours before tip.
  */
 export const ALT_TEST = { wins: 94, losses: 26, units: 5.9 } as const;
+/** Simulator's surest sides on 42 nights, November 10 to December 23, 2026, at the exchange's price for the alternate spread. */
+export const SPREAD_TEST = { wins: 118, losses: 33, needed: 0.746 } as const;
+/** What $1 of a winnings-only free bet brought back over the same weeks: 1,121 ordinary player prices from +300 to +400, and 3,491 from -350 to -250. */
+export const FREE_TEST = { long: 0.72, favorite: 0.24 } as const;
 export const ALT_ODDS = { steepest: -350, shortest: -250 } as const;
 const ALT_COUNT = 3;
 const ALT_STATS = ['points', 'rebounds', 'assists', 'threes'];
@@ -292,7 +318,11 @@ export function altTitle(row: Pick<AltLine, 'player' | 'line' | 'stat'>): string
   return `${row.player} ${Math.ceil(row.line)}+ ${row.stat}`;
 }
 
-export function altRecord(rows: readonly AltLine[]): { wins: number; losses: number; open: number; units: number } {
+export function spreadTitle(row: Pick<AltSpread, 'team' | 'line'>): string {
+  return `${row.team} ${row.line > 0 ? '+' : ''}${row.line}`;
+}
+
+export function nightlyRecord(rows: readonly NightlyBet[]): { wins: number; losses: number; open: number; units: number } {
   return {
     wins: rows.filter(row => row.result === 'win').length,
     losses: rows.filter(row => row.result === 'loss').length,
@@ -302,8 +332,8 @@ export function altRecord(rows: readonly AltLine[]): { wins: number; losses: num
 }
 
 /** The posted days, newest first, each by start time. */
-export function altDays(rows: readonly AltLine[]): Array<{ date: string; rows: AltLine[] }> {
-  return [...new Set(rows.map(row => row.date))].sort().reverse()
+export function nightlyDays<T extends NightlyBet>(rows: readonly T[]): Array<{ date: string; rows: T[] }> {
+  return [...new Set(rows.map(row => row.date ?? ''))].sort().reverse()
     .map(date => ({ date, rows: rows.filter(row => row.date === date).sort((a, b) => a.start.localeCompare(b.start) || b.fair - a.fair) }));
 }
 

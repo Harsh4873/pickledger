@@ -51,6 +51,13 @@ line sits beside it when ESPN's feed has one.
 - `good.json` logs every price that beat fair, the fair price at game time, and the result.
 - `alts.json` holds the nightly alternate lines: three NBA player overs priced from -250 to -350, one a player, the ones
   DraftKings overcharges least for. They post once, about 100 minutes before the day's first game, and are graded after it.
+- `spreads.json` holds the nightly alternate spreads. Simulator publishes its cover chance for every NBA game; its side of
+  each game it gives at least 56% (or the night's surest) moves to the alternate spread that costs -250 to -350 on Kalshi,
+  fees included. Each one locks about an hour before its game. On 42 past nights the rule went 118-33, priced at 74.6%.
+- `free.json` holds one bet a day for a free bet that pays only its winnings: the most traded winner or player line from
+  +300 to +400 at an ordinary DraftKings price. Prices that long that looked better than fair mostly missed.
+
+GitHub drops most scheduled runs, so each run waits and starts the next one, twice an hour from 8 AM to midnight Central.
 
 An optional `ODDS_API_KEY` secret adds Fliff's and Novig's game lines once a day, within The Odds API's free plan.
 

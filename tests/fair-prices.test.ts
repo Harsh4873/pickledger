@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  altDays, altRecord, altsNow, altTitle, betValue, chanceText, chargeByChance, fairForPick, fairOdds, fairSides, goodNow, priceWord, recordRows, searchFair,
-  upcoming, valueText, type AltLine, type FairGame,
+  altsNow, altTitle, betValue, chanceText, chargeByChance, fairForPick, fairOdds, fairSides, goodNow, nightlyDays, nightlyRecord, priceWord, recordRows, searchFair,
+  spreadTitle, upcoming, valueText, type AltLine, type FairGame,
 } from '../src/fair-prices.ts';
-import { checkAnswer } from '../src/fair-page.ts';
+import { checkAnswer, nightlySections, refreshFairPrices } from '../src/fair-page.ts';
 
 const game: FairGame = {
   id: 'NBA-26DEC25OKCMIN', sport: 'NBA', start: '2026-12-26T01:00:00Z',
@@ -81,8 +81,8 @@ test('the nightly record counts hits, misses and what is still open', () => {
     book: 'DraftKings', odds: -300, fair: 0.73, value: -0.02, result, units,
   });
   const rows = [row('2026-12-25', 'win', 0.3333), row('2026-12-25', 'loss', -1), row('2026-12-26'), row('2026-12-26', 'void', 0)];
-  assert.deepEqual(altRecord(rows), { wins: 1, losses: 1, open: 1, units: -0.7 });
-  assert.deepEqual(altDays(rows).map(day => [day.date, day.rows.length]), [['2026-12-26', 2], ['2026-12-25', 2]]);
+  assert.deepEqual(nightlyRecord(rows), { wins: 1, losses: 1, open: 1, units: -0.7 });
+  assert.deepEqual(nightlyDays(rows).map(day => [day.date, day.rows.length]), [['2026-12-26', 2], ['2026-12-25', 2]]);
   assert.equal(altTitle(rows[0]), 'Nikola Jokić 20+ points');
 });
 
@@ -129,4 +129,37 @@ test('the price box answers in plain words', () => {
   assert.equal(checkAnswer(0.5, '+110'), 'Good price. Pays $5 more per $100 than it should.');
   assert.equal(checkAnswer(0.5, '+'), '');
   assert.equal(checkAnswer(0.5, '-50'), '');
+});
+
+test('the nightly lists show what is locked, what can still change, and how each one has done', async () => {
+  const day = (offset: number): string => new Date(Date.now() + offset * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+  const later = new Date(Date.now() + 3_600_000).toISOString();
+  const bet = { sport: 'NBA', game: 'Nuggets at Warriors', start: later, book: 'Kalshi', odds: -294, fair: 0.725 };
+  const spread = { ...bet, limit: -300, sure: 0.61 };
+  const files: Record<string, unknown> = {
+    'latest.json': { captured_at: new Date().toISOString(), games: [game], spreads: [{ ...spread, event: 'B', team: 'Lakers', line: 9.5, limit: -310 }] },
+    'record.json': {}, 'good.json': [],
+    'alts.json': [{ ...bet, event: 'A', date: day(0), player: 'Nikola Jokić', stat: 'points', line: 19.5, value: -0.02 }],
+    'spreads.json': [
+      { ...spread, event: 'A', date: day(0), team: 'Warriors', line: 12.5 },
+      { ...spread, event: 'C', date: day(-1), team: 'Bulls', line: 8.5, result: 'win', units: 0.34 },
+      { ...spread, event: 'D', date: day(-1), team: 'Heat', line: 10.5, result: 'loss', units: -1 },
+    ],
+    'free.json': [{ ...bet, event: 'A', date: day(0), title: 'Jamal Murray 30+ points', player: 'Jamal Murray', book: 'DraftKings', odds: 370, fair: 0.2 }],
+  };
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (url: string) => {
+    const body = files[String(url).split('/').at(-1) ?? ''];
+    return { ok: body !== undefined, json: async () => body };
+  }) as unknown as typeof fetch;
+  try { await refreshFairPrices(true); } finally { globalThis.fetch = real; }
+  const text = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/&#039;/g, "'").replace(/\s+/g, ' ');
+  const home = text(nightlySections(false));
+  assert.match(home, /Alt spreads tonight .* 118–33 \(78%\) and needed 75% to break even\. Since \w+ \d+ it’s 1–1, -0\.7 units\./);
+  assert.match(home, /Warriors \+12\.5 Nuggets at Warriors, .* -300 or better These can still change\. .* Lakers \+9\.5 .* -310 or better/);
+  assert.match(home, /Free bet today .* turned \$10 into about \$7\.20 on average\. A -300 favorite turned it into about \$2\.40\. .* Jamal Murray 30\+ points .* \+370 20% to hit/);
+  assert.match(home, /Alt player lines tonight .* Nikola Jokić 20\+ points .* -294 73% to hit/);
+  assert.doesNotMatch(home, /Bulls/, 'past nights stay on the Fair prices tab');
+  const tab = text(nightlySections());
+  assert.match(tab, /Past nights .* Bulls \+8\.5 .*Hit Heat \+10\.5 .*Missed/);
 });

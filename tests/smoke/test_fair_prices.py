@@ -54,8 +54,10 @@ EVENT = {
 }
 
 
-def feed(settled: dict[str, list[dict]] | None = None):
+def feed(settled: dict[str, list[dict]] | None = None, reads: list[dict] | None = None):
     def get(url: str, **params):
+        if url == fp.SIMULATOR_READS:
+            return {"rows": reads or []}
         if url.endswith("/markets"):
             rows = (settled or {}) if params["status"] == "settled" else OPEN
             return {"markets": rows.get(params["series_ticker"], []), "cursor": ""}
@@ -152,6 +154,105 @@ def test_nightly_lines_take_one_a_player_best_price_first():
     rows = fp.alt_lines([game])
     assert [row["player"] for row in rows] == ["P0", "P1", "P2"]
     assert {row["stat"] for row in rows} == {"points"}
+
+
+def spread_game(event: str = "1", start: str = "2026-12-26T01:00:00Z", current: float = -4.5, **extra) -> dict:
+    """Home -4.5, with the exchange's ladder from home -8.5 to home +12.5."""
+    ladder = {-8.5: .37, -4.5: .50, -1.5: .61, 1.5: .66, 4.5: .735, 7.5: .81, 12.5: .90}
+    lines = [{"kind": "spread", "line": line, "fair": fair, "gap": .005, "t": f"S{line}", **({"dk": [-110, -110]} if line == current else {})} for line, fair in ladder.items()]
+    return {"id": f"NBA-{event}", "event": event, "sport": "NBA", "start": start, "away": {"name": "Thunder"}, "home": {"name": "Timberwolves"}, "lines": lines, "players": [], **extra}
+
+
+def read(event: str = "1", home: float = .6, at: str = "2026-12-25T23:50:00Z", line: float = -4.5, tip: str = "2026-12-26T01:00:00Z") -> dict:
+    return {"event_id": event, "date": "2026-12-25", "tip": tip, "at": at, "model": "v", "line": line, "home": home}
+
+
+MIDNIGHT = datetime(2026, 12, 26, 0, 0, tzinfo=timezone.utc)
+
+
+def test_an_alternate_spread_is_simulators_side_priced_from_250_to_350():
+    row = fp.spread_line(spread_game(), read(), MIDNIGHT)
+    # Home +4.5 costs 74 cents and a 1.3 cent fee: -306. The next line down is under -250 and the next one up past -350.
+    assert (row["team"], row["line"], row["yes"], row["fair"], row["odds"], row["limit"], row["sure"]) == ("Timberwolves", 4.5, True, .735, -306, -315, .6)
+    away = fp.spread_line(spread_game(), read(home=.4), MIDNIGHT)
+    assert away is None, "no line on the away side costs between -250 and -350 here"
+    game = spread_game()
+    game["lines"].append({"kind": "spread", "line": -13.5, "fair": .27, "gap": .01, "t": "S-13.5"})
+    away = fp.spread_line(game, read(home=.4), MIDNIGHT)
+    assert (away["team"], away["line"], away["yes"], away["fair"]) == ("Thunder", 13.5, False, .73)
+    assert fp.spread_line(spread_game(), read(at="2026-12-25T22:10:00Z"), MIDNIGHT) is None, "an old forecast"
+    assert fp.spread_line(spread_game(), read(line=-2.5), MIDNIGHT) is None, "the spread has moved since the forecast"
+
+
+def test_the_days_spreads_are_the_sure_ones_or_else_the_surest():
+    games = [spread_game(str(number)) for number in range(1, 5)]
+    chances = {"1": .56, "2": .55, "3": .30, "4": .64}
+    rows = fp.spread_lines(games, {event: read(event, home) for event, home in chances.items()}, MIDNIGHT)
+    assert [row["event"] for row in rows] == ["NBA-4", "NBA-1"], "game 3's away side has no line in range"
+    rows = fp.spread_lines(games, {event: read(event, home) for event, home in {"1": .52, "2": .55, "4": .51}.items()}, MIDNIGHT)
+    assert [row["event"] for row in rows] == ["NBA-2"]
+    # A surer game that has already started still counts as the night's surest.
+    started = read("9", .7, tip="2026-12-25T20:00:00Z")
+    assert fp.spread_lines(games, {"9": started, "2": read("2", .55)}, MIDNIGHT) == []
+
+
+def test_each_spread_locks_about_an_hour_before_its_own_game():
+    early, late = spread_game("1"), spread_game("2", start="2026-12-26T03:30:00Z")
+    reads = {"1": read("1"), "2": read("2", tip="2026-12-26T03:30:00Z")}
+    ledger: list[dict] = []
+    rows = fp.spread_lines([early, late], reads, MIDNIGHT)
+    assert len(rows) == 2
+    assert fp.post_spreads(ledger, rows, MIDNIGHT) == 1
+    assert fp.post_spreads(ledger, rows, MIDNIGHT) == 0
+    assert [(row["event"], row["date"], row["posted"]) for row in ledger] == [("NBA-1", "2026-12-25", "2026-12-26T00:00:00Z")]
+
+
+def test_a_free_bet_goes_on_the_most_traded_long_shot_at_an_ordinary_price():
+    def line(fair: float, over: int, count: float, stat: str = "points", rung: float = 29.5) -> dict:
+        return {"stat": stat, "line": rung, "fair": fair, "gap": .01, "t": f"P{over}", "dk": [over, None], "_traded": count}
+
+    game = spread_game()
+    game["lines"].append({"kind": "winner", "fair": .78, "gap": .005, "dk": [-450, 330], "_traded": 900.0})
+    game["players"] = [{"name": "Jamal Murray", "espn": "7", "team": "DEN", "lines": [
+        line(.20, 370, 950.0),
+        line(.24, 340, 5000.0),  # pays more than fair: more likely stale than generous
+        line(.17, 350, 5000.0),  # costs over 12%
+        line(.23, 290, 5000.0), line(.19, 410, 5000.0),  # outside the range
+        line(.22, 330, 5000.0, "steals", 2.5),
+    ]}]
+    pick = fp.free_bet([game])
+    assert (pick["title"], pick["odds"], pick["yes"], pick["t"], pick["player"]) == ("Jamal Murray 30+ points", 370, True, "P370", "Jamal Murray")
+    game["players"] = []
+    pick = fp.free_bet([game])
+    assert (pick["title"], pick["odds"], pick["yes"], pick["t"], pick["team"]) == ("Thunder to win", 330, False, "winner", "Thunder")
+
+
+def test_the_free_bet_posts_once_a_day_and_a_loss_costs_nothing():
+    game = spread_game()
+    game["lines"].append({"kind": "winner", "fair": .78, "gap": .005, "dk": [-450, 330]})
+    ledger: list[dict] = []
+    assert fp.post_free(ledger, [game], MIDNIGHT - timedelta(hours=1)) == 0
+    assert fp.post_free(ledger, [game], MIDNIGHT) == 1 and fp.post_free(ledger, [game], MIDNIGHT) == 0
+    spreads = [{"date": "2026-12-25", **fp.spread_line(spread_game(), read(), MIDNIGHT)}]
+    results = {row["t"]: True for row in game["lines"] if row.get("t")}
+    assert fp.settle(game, results, True, {}, [], [*ledger, *spreads])
+    assert (ledger[0]["result"], ledger[0]["units"]) == ("loss", 0.0)
+    assert (spreads[0]["result"], spreads[0]["units"]) == ("win", .3268)
+    upset = [{**ledger[0]}]
+    upset[0].pop("result")
+    assert fp.settle(game, results, False, {}, [], upset) and (upset[0]["result"], upset[0]["units"]) == ("win", 3.3)
+
+
+def test_what_was_traded_is_not_published(tmp_path):
+    fp.run(feed(), NOW, tmp_path)
+    assert "_traded" not in (tmp_path / "latest.json").read_text()
+
+
+def test_a_run_shows_the_spreads_that_have_not_locked_yet(tmp_path):
+    reads = [read("401909100", .62, at="2026-12-25T22:50:00Z")]
+    assert fp.run(feed(reads=reads), NOW, tmp_path)["spreads"] == 0
+    assert json.loads((tmp_path / "latest.json").read_text())["spreads"] == [], "this ladder has nothing from -250 to -350"
+    assert json.loads((tmp_path / "spreads.json").read_text()) == []
 
 
 def test_a_missing_result_waits_instead_of_guessing(tmp_path):

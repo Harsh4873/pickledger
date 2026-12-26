@@ -1,28 +1,34 @@
 name: Fair Prices
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/fair_prices.py
+      - .github/workflows/fair-prices.yml
   schedule:
-    # Twice an hour from 8 AM to 11:30 PM Central, off the busy top of the hour.
-    - cron: '7,37 14-23 * * *'
-    - cron: '7,37 0-5 * * *'
+    # GitHub drops most scheduled runs, so each run starts the next one itself. This one restarts them if they stop.
+    - cron: '7,37 * * * *'
   workflow_dispatch:
 
 permissions:
+  actions: write
   contents: write
-
-concurrency:
-  # Writes only data/fair_prices, so it never waits behind a model refresh.
-  group: fair-prices
-  cancel-in-progress: false
 
 jobs:
   prices:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:
+      # Writes only data/fair_prices, so it never waits behind a model refresh.
+      group: fair-prices
+      cancel-in-progress: false
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          # The newest prices, even when this run waited behind another one.
+          ref: main
           filter: blob:none
           sparse-checkout: |
             scripts
@@ -61,4 +67,38 @@ jobs:
             git rebase origin/main
           done
           echo "::error::Unable to publish fair prices after 5 attempts."
+          exit 1
+
+  next:
+    # Runs after a failure too, so one bad read cannot stop the rest of the night.
+    needs: prices
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    concurrency:
+      # A newer run's timer replaces the one that is waiting.
+      group: fair-prices-timer
+      cancel-in-progress: true
+    steps:
+      - name: Wait, then start the next read
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # Seven and 37 minutes past the hour from 8 AM Central to midnight, every three hours overnight.
+          now=$(date +%s)
+          wait=$(( 1800 - (now - 420) % 1800 ))
+          if [ "$wait" -lt 300 ]; then wait=$(( wait + 1800 )); fi
+          if [ "$(TZ=America/Chicago date +%-H)" -lt 8 ]; then
+            wait=$(( $(TZ=America/Chicago date -d '8:07' +%s) - now ))
+            if [ "$wait" -gt 10800 ]; then wait=10800; fi
+          fi
+          echo "Next read in $(( wait / 60 )) minutes"
+          sleep "$wait"
+          for delay in 0 15 30 60 120; do
+            sleep "$delay"
+            if gh workflow run fair-prices.yml --repo "$REPO" --ref main; then exit 0; fi
+          done
+          echo "::error::Could not start the next read. The schedule will restart it."
           exit 1

@@ -1,8 +1,8 @@
 /** The Fair prices tab: look a bet up, see what it is worth, and check it against your own book's price. */
 import {
-  ALT_ODDS, ALT_TEST, altDays, altRecord, altsNow, altTitle, betValue, chanceText, chargeByChance, fairOdds, fairSides, gameTitle, goodNow, loadFairFile, moneyText,
-  plainName, priceWord, recordRows, searchFair, signedOdds, upcoming, valueText,
-  type AltLine, type FairFile, type FairGame, type FairLine, type FairPlayer, type FairRecord, type FairSide, type GoodPrice,
+  ALT_ODDS, ALT_TEST, altsNow, altTitle, betValue, chanceText, chargeByChance, fairOdds, fairSides, FREE_TEST, gameTitle, goodNow, loadFairFile, moneyText,
+  nightlyDays, nightlyRecord, plainName, priceWord, recordRows, searchFair, signedOdds, SPREAD_TEST, spreadTitle, upcoming, valueText,
+  type AltLine, type AltSpread, type FairFile, type FairGame, type FairLine, type FairPlayer, type FairRecord, type FairSide, type FreeBet, type GoodPrice, type NightlyBet,
 } from './fair-prices';
 import { findTeam, headshotUrl, teamInitials } from './teams';
 
@@ -14,6 +14,8 @@ let file: FairFile | null = null;
 let record: FairRecord | null = null;
 let ledger: GoodPrice[] = [];
 let alts: AltLine[] = [];
+let spreads: AltSpread[] = [];
+let freeBets: FreeBet[] = [];
 let loadedAt = 0;
 let loading: Promise<void> | null = null;
 let sport = 'ALL';
@@ -31,14 +33,16 @@ export async function refreshFairPrices(force = false): Promise<void> {
   if (loading) return loading;
   if (!force && Date.now() - loadedAt < REFRESH_MS) return;
   loading = (async () => {
-    const [latest, record_, good, nightly] = await Promise.all([
+    const [latest, record_, good, playerLines, spreadLines, free] = await Promise.all([
       loadFairFile<FairFile>('latest.json'), record ? Promise.resolve(record) : loadFairFile<FairRecord>('record.json'),
-      loadFairFile<GoodPrice[]>('good.json'), loadFairFile<AltLine[]>('alts.json'),
+      loadFairFile<GoodPrice[]>('good.json'), loadFairFile<AltLine[]>('alts.json'), loadFairFile<AltSpread[]>('spreads.json'), loadFairFile<FreeBet[]>('free.json'),
     ]);
     if (latest) file = latest;
     record = record_;
     ledger = Array.isArray(good) ? good : ledger;
-    alts = Array.isArray(nightly) ? nightly : alts;
+    alts = Array.isArray(playerLines) ? playerLines : alts;
+    spreads = Array.isArray(spreadLines) ? spreadLines : spreads;
+    freeBets = Array.isArray(free) ? free : freeBets;
     loadedAt = Date.now();
   })().finally(() => { loading = null; });
   return loading;
@@ -59,23 +63,28 @@ function startText(game: FairGame): string {
 }
 
 function logo(game: FairGame, side: 'away' | 'home'): string {
-  const team = findTeam(game.sport, game[side].name);
-  const initials = esc(team?.abbr || teamInitials(game[side].name));
+  return teamLogo(game.sport, game[side].name);
+}
+
+function teamLogo(league: string, name: string): string {
+  const team = findTeam(league, name);
+  const initials = esc(team?.abbr || teamInitials(name));
   return team?.logo
     ? `<span class="team-logo is-sm"><img src="${esc(team.logo)}" alt="" loading="lazy" data-fallback="${initials}"></span>`
     : `<span class="team-logo is-sm is-initials" aria-hidden="true">${initials}</span>`;
 }
 
-function face(side: { game: FairGame; player: FairPlayer | null; row?: FairLine; yes?: boolean }): string {
-  if (!side.player) {
-    if (side.row?.kind === 'total') return '';
-    return logo(side.game, side.yes === false ? 'away' : 'home');
-  }
-  const url = headshotUrl(side.game.sport, side.player.espn);
-  const initials = esc(teamInitials(side.player.name));
+function playerFace(league: string, name: string, espn?: string | null): string {
+  const url = headshotUrl(league, espn);
+  const initials = esc(teamInitials(name));
   return url
     ? `<span class="player-face"><img src="${esc(url)}" alt="" loading="lazy" data-fallback="${initials}"></span>`
     : `<span class="player-face is-initials" aria-hidden="true">${initials}</span>`;
+}
+
+function face(side: { game: FairGame; player: FairPlayer | null; row?: FairLine; yes?: boolean }): string {
+  if (side.player) return playerFace(side.game.sport, side.player.name, side.player.espn);
+  return side.row?.kind === 'total' ? '' : logo(side.game, side.yes === false ? 'away' : 'home');
 }
 
 function sideKey(side: Pick<FairSide, 'game' | 'player' | 'row' | 'yes'>): string {
@@ -205,38 +214,79 @@ function centralDate(value: number): string {
   return new Date(value).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
 }
 
-function altRow(row: AltLine): string {
-  const url = headshotUrl(row.sport, row.espn);
-  const initials = esc(teamInitials(row.player));
-  const outcome = row.result === 'win' ? `<span class="tone-win">Hit</span>` : row.result === 'loss' ? '<span class="tone-loss">Missed</span>'
-    : row.result === 'void' ? '<span class="neutral">Didn’t play</span>' : `<span class="neutral">${Math.round(row.fair * 100)}% to hit</span>`;
+function nightlyCard(row: NightlyBet, art: string, title: string, price: string, waiting: string): string {
+  const outcome = row.result === 'win' ? '<span class="tone-win">Hit</span>' : row.result === 'loss' ? '<span class="tone-loss">Missed</span>'
+    : row.result === 'void' ? '<span class="neutral">Didn’t play</span>' : `<span class="neutral">${esc(waiting)}</span>`;
   return `<article class="sim-card">
-    ${url ? `<span class="player-face"><img src="${esc(url)}" alt="" loading="lazy" data-fallback="${initials}"></span>` : `<span class="player-face is-initials" aria-hidden="true">${initials}</span>`}
-    <div class="sim-card-copy"><h3 class="sim-card-title">${esc(altTitle(row))}</h3><p class="sim-card-meta">${esc(row.game)}, ${esc(clock(row.start))}</p></div>
-    <div class="sim-card-side"><strong>${signedOdds(row.odds)}</strong>${outcome}</div>
+    ${art}
+    <div class="sim-card-copy"><h3 class="sim-card-title">${esc(title)}</h3><p class="sim-card-meta">${esc(row.game)}, ${esc(clock(row.start))}</p></div>
+    <div class="sim-card-side"><strong>${price}</strong>${outcome}</div>
   </article>`;
 }
 
-/** The night's three alternate lines with the rule's record, for this tab and for Home. */
-export function altSection(full = true): string {
-  const days = altDays(alts);
-  const today = days.find(day => day.date === centralDate(Date.now()));
+const altCard = (row: AltLine): string => nightlyCard(row, playerFace(row.sport, row.player, row.espn), altTitle(row), signedOdds(row.odds), `${Math.round(row.fair * 100)}% to hit`);
+const spreadCard = (row: AltSpread): string => (row.result
+  ? nightlyCard(row, teamLogo(row.sport, row.team), spreadTitle(row), signedOdds(row.odds), '')
+  : nightlyCard(row, teamLogo(row.sport, row.team), spreadTitle(row), signedOdds(row.limit), 'or better'));
+const freeCard = (row: FreeBet): string => nightlyCard(row, row.player ? playerFace(row.sport, row.player, row.espn) : row.team ? teamLogo(row.sport, row.team) : '',
+  row.title, signedOdds(row.odds), `${Math.round(row.fair * 100)}% to hit`);
+
+/** " Since Dec 25 it's 5–2, +0.4 units." once anything has been graded. */
+function liveRecord(rows: readonly NightlyBet[]): string {
+  const { wins, losses, units } = nightlyRecord(rows);
+  return wins + losses ? ` Since ${dayText(nightlyDays(rows).at(-1)?.date)} it’s ${wins}\u2013${losses}, ${units >= 0 ? '+' : ''}${units.toFixed(1)} units.` : '';
+}
+
+function pastNights<T extends NightlyBet>(rows: readonly T[], name: string, card: (row: T) => string): string {
+  const past = nightlyDays(rows).filter(day => day.date !== centralDate(Date.now())).slice(0, 7);
+  return past.length ? `<details class="research-reason sim-strip-more" data-fair-game="${name}-past"><summary>Past nights</summary>${past.map(day => `<h3 class="fair-players-title">${dayText(day.date)}</h3><div class="sim-strip-grid">${day.rows.map(card).join('')}</div>`).join('')}</details>` : '';
+}
+
+const tonight = <T extends NightlyBet>(rows: readonly T[]): T[] => nightlyDays(rows).find(day => day.date === centralDate(Date.now()))?.rows ?? [];
+
+/** Simulator's surest sides at an easier spread: the locked ones, then the ones that can still change. */
+function spreadSection(full: boolean): string {
+  const locked = tonight(spreads);
+  const open = (file?.spreads ?? []).filter(row => Date.parse(row.start) > Date.now() && !locked.some(item => item.event === row.event))
+    .sort((a, b) => a.start.localeCompare(b.start) || b.sure - a.sure);
+  if (!locked.length && !open.length && !full) return '';
+  const { wins, losses, needed } = SPREAD_TEST;
+  const note = `Simulator’s side of the NBA games it’s surest of, with extra points until the price is about -300. On past games from Nov 10 to Dec 23 this went ${wins}\u2013${losses} (${Math.round(100 * wins / (wins + losses))}%) and needed ${Math.round(100 * needed)}% to break even.${liveRecord(spreads)}`;
+  const pending = open.length ? `<p class="page-sub">${locked.length ? 'These' : 'Tonight’s so far. They'} can still change. Each one locks about an hour before its game.</p><div class="sim-strip-grid">${open.map(spreadCard).join('')}</div>` : '';
+  const empty = !locked.length && !open.length ? '<p class="research-empty">None yet today. They show up once Simulator has a forecast and the spread is out.</p>' : '';
+  return section(locked.length || open.length ? 'Alt spreads tonight' : 'Alt spreads', note, `${empty}${locked.length ? `<div class="sim-strip-grid">${locked.map(spreadCard).join('')}</div>` : ''}${pending}${full ? pastNights(spreads, 'spreads', spreadCard) : ''}`);
+}
+
+function freeSection(full: boolean): string {
+  const rows = tonight(freeBets);
+  if (!rows.length && !full) return '';
+  const { wins, losses } = nightlyRecord(freeBets);
+  const back = freeBets.reduce((sum, row) => sum + (row.units ?? 0), 0);
+  const live = wins + losses >= 5 ? ` Since ${dayText(nightlyDays(freeBets).at(-1)?.date)} it’s ${wins}\u2013${losses}, and $10 a day has brought back ${moneyText(10 * back)}.` : '';
+  const note = `For a free bet that pays only the winnings, take a long price. Past player lines from +300 to +400 turned $10 into about ${moneyText(10 * FREE_TEST.long)} on average. A -300 favorite turned it into about ${moneyText(10 * FREE_TEST.favorite)}.${live} If your stake comes back too, use it on an alt line instead.`;
+  return section(rows.length ? 'Free bet today' : 'Free bet', note, `${rows.length ? `<div class="sim-strip-grid">${rows.map(freeCard).join('')}</div>` : '<p class="research-empty">Today’s isn’t out yet. It posts about an hour and a half before the first game.</p>'}${full ? pastNights(freeBets, 'free', freeCard) : ''}`);
+}
+
+/** The night's three alternate player lines with the rule's record. */
+function altSection(full: boolean): string {
+  const posted = tonight(alts);
   const games = currentFairGames();
-  const waiting = today ? [] : altsNow(games);
-  if (!today && !waiting.length && !full) return '';
-  const { wins, losses, units } = altRecord(alts);
-  const settled = wins + losses;
-  const live = settled ? ` Since ${dayText(days.at(-1)!.date)} it’s ${wins}\u2013${losses}, ${units >= 0 ? '+' : ''}${units.toFixed(1)} units.` : '';
-  const note = `Three NBA player lines a night, never steeper than ${ALT_ODDS.steepest}, picked for how little DraftKings overcharges. On past games from Nov 11 to Dec 23 this went ${ALT_TEST.wins}\u2013${ALT_TEST.losses}.${live} Expect about 3 in 4.`;
-  const rows = today ? today.rows.map(altRow).join('') : waiting.map(listRow).join('');
-  const pending = today ? '' : waiting.length ? '<p class="page-sub">The best three right now. The list locks in about an hour and a half before the day’s first game.</p>' : '<p class="research-empty">No NBA lines in range yet. They usually show up the morning of a game.</p>';
-  const posted = new Set((today?.rows ?? []).map(altTitle));
-  const more = full ? altsNow(games, 12).filter(side => !posted.has(side.title) && !waiting.some(row => row.title === side.title)).slice(0, 8) : [];
-  const past = full ? days.filter(day => day !== today).slice(0, 7) : [];
-  return section(today ? 'Alt lines tonight' : 'Alt lines', note, `${pending}<div class="sim-strip-grid">${rows}</div>
+  const waiting = posted.length ? [] : altsNow(games);
+  if (!posted.length && !waiting.length && !full) return '';
+  const note = `Three NBA player lines a night, never steeper than ${ALT_ODDS.steepest}, picked for how little DraftKings overcharges. On past games from Nov 11 to Dec 23 this went ${ALT_TEST.wins}\u2013${ALT_TEST.losses}.${liveRecord(alts)} Expect about 3 in 4.`;
+  const rows = posted.length ? posted.map(altCard).join('') : waiting.map(listRow).join('');
+  const pending = posted.length ? '' : waiting.length ? '<p class="page-sub">The best three right now. The list locks about an hour and a half before the day’s first game.</p>' : '<p class="research-empty">No NBA lines in range yet. They usually show up the morning of a game.</p>';
+  const shown = new Set([...posted.map(altTitle), ...waiting.map(row => row.title)]);
+  const more = full ? altsNow(games, 12).filter(side => !shown.has(side.title)).slice(0, 8) : [];
+  return section(posted.length ? 'Alt player lines tonight' : 'Alt player lines', note, `${pending}<div class="sim-strip-grid">${rows}</div>
     ${more.length ? `<details class="research-reason sim-strip-more" data-fair-game="alts-more"><summary>${more.length} more in the same price range</summary><div class="sim-strip-grid">${more.map(listRow).join('')}</div></details>` : ''}
-    ${past.length ? `<details class="research-reason sim-strip-more" data-fair-game="alts-past"><summary>Past nights</summary>${past.map(day => `<h3 class="fair-players-title">${dayText(day.date)}</h3><div class="sim-strip-grid">${day.rows.map(altRow).join('')}</div>`).join('')}</details>` : ''}
-    ${full ? '' : '<p class="sim-strip-more"><button type="button" class="link-btn" onclick="switchTab(\'fair\')">More alt lines and fair prices</button></p>'}`);
+    ${full ? pastNights(alts, 'alts', altCard) : ''}`);
+}
+
+/** The nightly lists, for this tab and for Home. */
+export function nightlySections(full = true): string {
+  const body = `${spreadSection(full)}${freeSection(full)}${altSection(full)}`;
+  return body && !full ? `${body}<p class="sim-strip-more"><button type="button" class="link-btn" onclick="switchTab('fair')">Past nights and fair prices for any bet</button></p>` : body;
 }
 
 function homeBody(games: FairGame[]): string {
@@ -244,7 +294,7 @@ function homeBody(games: FairGame[]): string {
   const good = goodNow(sides);
   const checked = sides.reduce((sum, side) => sum + side.prices.length, 0).toLocaleString('en-US');
   return [
-    sport === 'ALL' || sport === 'NBA' ? altSection() : '',
+    sport === 'ALL' || sport === 'NBA' ? nightlySections() : '',
     section('Good prices now', `${good.length ? `${good.length} of the ${checked} sportsbook prices checked ${good.length === 1 ? 'pays' : 'pay'} more than the bet is worth.` : `None of the ${checked} sportsbook prices checked pays more than the bet is worth. Most days have few or none.`}${goodRecord()}`,
       good.length ? `<div class="sim-strip-grid">${good.slice(0, 8).map(listRow).join('')}</div>` : ''),
     section('Games', '', `<div class="fair-games">${games.map(gameRow).join('')}</div>`),
