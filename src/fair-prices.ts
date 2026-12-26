@@ -301,17 +301,21 @@ export interface AltSpread extends NightlyBet {
 /** The day's bet for a free bet that pays only its winnings. */
 export interface FreeBet extends NightlyBet { title: string; player?: string; espn?: string | null; team?: string | null }
 
+/** Where every pick behind the two tests below is listed. */
+export const TEST_PICKS = 'https://github.com/Harsh4873/pickledger/blob/main/data/backtests/';
 /**
  * The same rule run on 40 nights of past games, November 11 to December 23, 2026: three NBA player lines a night, one a
- * player, at the prices DraftKings had hours before tip.
+ * player, at the prices DraftKings had hours before tip. It was the best of 24 rules tried on those nights.
  */
-export const ALT_TEST = { wins: 94, losses: 26, units: 5.9 } as const;
+export const ALT_TEST = { wins: 94, losses: 26, needed: 0.747, tried: 24, picks: 'alt_player_lines.json' } as const;
 /** Simulator's surest sides on 42 nights, November 10 to December 23, 2026, at the exchange's price for the alternate spread. */
-export const SPREAD_TEST = { wins: 118, losses: 33, needed: 0.746 } as const;
+export const SPREAD_TEST = { wins: 118, losses: 33, needed: 0.746, picks: 'alt_spreads.json' } as const;
 /** What $1 of a winnings-only free bet brought back over the same weeks: 1,121 ordinary player prices from +300 to +400, and 3,491 from -350 to -250. */
 export const FREE_TEST = { long: 0.72, favorite: 0.24 } as const;
 export const ALT_ODDS = { steepest: -350, shortest: -250 } as const;
 const ALT_COUNT = 3;
+const ALT_COST = -0.05;
+const ALT_GAME_LIMIT = 2;
 const ALT_STATS = ['points', 'rebounds', 'assists', 'threes'];
 
 export function altTitle(row: Pick<AltLine, 'player' | 'line' | 'stat'>): string {
@@ -337,16 +341,24 @@ export function nightlyDays<T extends NightlyBet>(rows: readonly T[]): Array<{ d
     .map(date => ({ date, rows: rows.filter(row => row.date === date).sort((a, b) => a.start.localeCompare(b.start) || b.fair - a.fair) }));
 }
 
-/** What the rule would pick right now, best priced first. */
+/** What the rule would pick right now, best priced first: one a player, and two a game on the list of three. */
 export function altsNow(games: readonly FairGame[], limit = ALT_COUNT): FairSide[] {
   const seen = new Set<string>();
+  const fromGame = new Map<string, number>();
   const price = (side: FairSide) => side.prices.find(item => item.book === 'DraftKings');
   return fairSides(games.filter(game => game.sport === 'NBA' && !game.at))
     .filter(side => {
       const odds = price(side)?.odds;
       return side.yes && side.player && ALT_STATS.includes(side.row.stat ?? '') && odds !== undefined && odds >= ALT_ODDS.steepest && odds <= ALT_ODDS.shortest;
     })
+    .filter(side => price(side)!.value >= ALT_COST)
     .sort((a, b) => price(b)!.value - price(a)!.value || b.chance - a.chance)
-    .filter(side => (seen.has(side.player!.name) ? false : Boolean(seen.add(side.player!.name))))
+    .filter(side => {
+      const taken = fromGame.get(side.game.id) ?? 0;
+      if (seen.has(side.player!.name) || (limit === ALT_COUNT && taken >= ALT_GAME_LIMIT)) return false;
+      seen.add(side.player!.name);
+      fromGame.set(side.game.id, taken + 1);
+      return true;
+    })
     .slice(0, limit);
 }

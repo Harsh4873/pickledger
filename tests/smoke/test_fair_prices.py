@@ -151,8 +151,11 @@ def test_nightly_lines_take_one_a_player_best_price_first():
     # Too steep, too short, a stat the rule leaves out, and a price from another line.
     players.append({"name": "Out", "team": "OKC", "lines": [line(.80, -351), line(.72, -249), line(.76, -300, "steals"), line(.60, -300, "assists")]})
     game = {"id": "NBA-X", "sport": "NBA", "start": "2026-12-26T01:00:00Z", "away": {"name": "A"}, "home": {"name": "B"}, "lines": [], "players": players}
-    rows = fp.alt_lines([game])
-    assert [row["player"] for row in rows] == ["P0", "P1", "P2"]
+    other = {**game, "id": "NBA-Y", "players": [{"name": "Q", "team": "MIN", "lines": [line(.735, -330)]}, {"name": "R", "team": "MIN", "lines": [line(.70, -300)]}]}
+    rows = fp.alt_lines([game, other])
+    # Two from the first game, then the next best from another one. R costs over 5%.
+    assert [row["player"] for row in rows] == ["P0", "P1", "Q"]
+    assert [row["player"] for row in fp.alt_lines([game])] == ["P0", "P1"]
     assert {row["stat"] for row in rows} == {"points"}
 
 

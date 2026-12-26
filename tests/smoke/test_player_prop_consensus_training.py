@@ -84,9 +84,97 @@ def test_consensus_windows_require_dated_rows_for_the_requested_sport():
         raise AssertionError("Expected missing NFL market history to fail clearly")
 
 
-def test_consensus_preserves_an_active_sport_when_its_candidate_fails():
+def test_a_sport_that_fails_its_new_check_is_switched_off():
     candidate = {
         "active": True,
+        "skipped_sports": ["WNBA"],
+        "sports": {
+            "MLB": {"active": False, "source": "failed-mlb"},
+            "NBA": {"active": True, "source": "new-nba"},
+            "WNBA": {"active": False, "source": "untested-wnba"},
+        },
+    }
+    existing = {
+        "active": True,
+        "sports": {name: {"active": True, "source": f"old-{name.lower()}"} for name in ("MLB", "NBA", "WNBA")},
+    }
+
+    publication, publish_artifacts_for = _publication_plan(candidate, existing)
+
+    assert publish_artifacts_for == {"NBA"}
+    assert publication["sports"]["MLB"] == {"active": False, "source": "failed-mlb"}
+    # No data to test with isn't a failure: that sport keeps what it had.
+    assert publication["sports"]["WNBA"] == {"active": True, "source": "old-wnba"}
+    assert publication["preserved_sports"] == ["WNBA"]
+    assert trainer._active_rules(publication).keys() == {"NBA", "WNBA"}
+    assert trainer._active_rules(None) == {}
+
+
+def _view(wins, losses, price=0.55):
+    """A window of picks that all clear the loosest rule, one a game."""
+    import numpy as np
+
+    count = wins + losses
+    return {
+        "selected_outcome": np.array([1] * wins + [0] * losses),
+        "season_probability": np.full(count, 0.70),
+        "history_probability": np.full(count, 0.70),
+        "selected_implied": np.full(count, price),
+        "fair_probability": np.full(count, price - 0.02),
+        "season_rate": np.full(count, 0.80),
+        "history_rate": np.full(count, 0.80),
+        "agreement": np.full(count, True),
+        "event_id": np.array([f"game-{i}" for i in range(count)]),
+    }
+
+
+def _windowed(view):
+    return {mode: view for mode in ("dynamic", "Over", "Under")}
+
+
+def test_the_search_sees_only_the_validation_window():
+    import inspect
+
+    assert list(inspect.signature(_search_classifier_policy).parameters) == ["validation_views", "base_policy"]
+    policy = POLICIES["NBA"]["assists"]
+    chosen, near_miss = _search_classifier_policy(_windowed(_view(24, 6)), policy)
+    assert chosen is not None and near_miss is not None
+    rule, validation = chosen
+    assert (validation["wins"], validation["losses"]) == (24, 6)
+    assert validation["units"] > 0 and validation["needed"] == 0.55
+    # The rule it picked is then judged on days it never saw: a losing one isn't published.
+    holdout = _apply_view_policy(_view(11, 9), rule)
+    assert trainer._passes_both_windows(rule, validation, holdout) is False
+
+
+def test_a_rule_has_to_beat_its_price_by_more_than_luck():
+    rule = {**POLICIES["NBA"]["assists"], "minimum_implied": 0.5}
+    judge = lambda validation, holdout: trainer._passes_both_windows(  # noqa: E731
+        rule, _apply_view_policy(validation, rule), _apply_view_policy(holdout, rule))
+    assert judge(_view(26, 6), _view(33, 7)) is True
+    # 70% winners at a price that needs 80% is a loss.
+    steep = lambda wins, losses: {**_view(wins, losses, 0.66), "selected_implied": _view(wins, losses, 0.80)["selected_implied"]}  # noqa: E731
+    assert trainer._graded([1] * 28 + [0] * 12, [0.80] * 40)["units"] < 0
+    assert judge(_view(26, 6), steep(28, 12)) is False
+    # A profit that luck explains, or a perfect run of two, isn't enough.
+    assert judge(_view(26, 6), _view(14, 6)) is False
+    assert judge(_view(26, 6), _view(2, 0)) is False
+    assert judge(_view(9, 0), _view(33, 7)) is False
+
+
+def test_a_made_up_price_never_counts_as_a_profit():
+    import pandas as pd
+
+    rows = pd.DataFrame({"selected_outcome": [1, 1, 0], "over_implied": [0.5238] * 3, "market_priced": [False] * 3})
+    assert trainer._metrics(rows)["units"] is None
+    assert trainer._metrics(rows.assign(market_priced=True))["units"] == round(2 * (1 / 0.5238 - 1) - 1, 2)
+    assert trainer._earned({"samples": 40, "accuracy": 0.9, "units": None}, 25) is False
+
+
+def test_consensus_publishes_a_sport_that_passes_beside_one_with_no_data():
+    candidate = {
+        "active": True,
+        "skipped_sports": ["WNBA"],
         "sports": {
             "MLB": {"active": True, "source": "new-mlb"},
             "WNBA": {"active": False, "source": "failed-wnba"},
@@ -124,7 +212,7 @@ def test_empty_classifier_windows_can_be_searched_for_every_selection():
         assert view["fair_probability"].shape == view["selected_implied"].shape == (0,)
         assert _apply_view_policy(view, POLICIES["MLB"]["hits"])["samples"] == 0
 
-    selected, near_miss = _search_classifier_policy([views, views], POLICIES["MLB"]["hits"])
+    selected, near_miss = _search_classifier_policy(views, POLICIES["MLB"]["hits"])
     assert selected is None
     assert near_miss is None
 
@@ -140,7 +228,7 @@ def test_count_gate_abstains_when_validation_window_is_empty():
     assert gate is None
     assert _fit_count_gate(holdout) is None
     assert _evaluate_count_gate(empty, gate, 0.60) == {
-        "samples": 0, "wins": 0, "losses": 0, "accuracy": None,
+        "samples": 0, "wins": 0, "losses": 0, "accuracy": None, "needed": None, "units": None, "luck": None,
     }
     assert _evaluate_count_gate(holdout, gate, 0.60)["samples"] == 0
 
@@ -157,7 +245,8 @@ def test_count_gate_scores_populated_windows_and_empty_holdout():
     gate = _fit_count_gate(frame)
 
     assert gate is not None
-    assert _evaluate_count_gate(frame, gate, 0.0) == {
+    graded = _evaluate_count_gate(frame, gate, 0.0)
+    assert {key: graded[key] for key in ("samples", "wins", "losses", "accuracy")} == {
         "samples": 20, "wins": 10, "losses": 10, "accuracy": 0.5,
     }
     assert _evaluate_count_gate(frame.iloc[0:0], gate, 0.60)["samples"] == 0
@@ -289,7 +378,7 @@ def test_consensus_fit_failure_does_not_activate_missing_artifacts(
     monkeypatch.setattr(trainer, "_fit_paired_history", lambda *_args: object())
     monkeypatch.setattr(trainer, "_classifier_views", lambda *_args, **_kwargs: {"dynamic": {}})
     monkeypatch.setattr(trainer, "_apply_view_policy", lambda *_args: {
-        "samples": 2, "wins": 2, "losses": 0, "accuracy": 1.0,
+        "samples": 40, "wins": 40, "losses": 0, "accuracy": 1.0, "units": 36.4, "luck": None,
     })
     history = tmp_path / "history.jsonl"
     history.write_text("")

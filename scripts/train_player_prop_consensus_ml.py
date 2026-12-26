@@ -50,6 +50,14 @@ NBA_EVALUATION_SEASON_TYPES = {"regular"}
 # fit fails, instead of aborting MLB/WNBA verification.
 SOFT_SKIP_SPORTS = {"NFL", "CFB", "NBA"}
 TARGET_ACCURACY = 0.70
+# Winning 70% of bets priced at -300 loses money, so a rule also has to profit at
+# the prices that were posted, and on the holdout by more than luck explains
+# (one-sided 5%).
+HOLDOUT_LUCK = 1.64
+# Going 2-0 proves nothing. No market passes on fewer picks than this, whatever
+# its own floors say.
+MINIMUM_VALIDATION_PICKS = 25
+MINIMUM_HOLDOUT_PICKS = 15
 EVALUATION_WINDOW_DAYS = 14
 COUNT_GATE_FEATURES = [
     "season_margin",
@@ -588,15 +596,60 @@ def _one_per_event(rows: Any, *, score: str) -> Any:
     return rows.sort_values(["event_id", score], ascending=[True, False]).drop_duplicates("event_id")
 
 
-def _metrics(rows: Any) -> dict[str, Any]:
-    samples = len(rows)
-    wins = int(rows["selected_outcome"].sum()) if samples else 0
-    return {
+def _graded(outcomes: Any, implied: Any) -> dict[str, Any]:
+    """Wins, and profit in units at one unit a pick. No posted price means no profit to report."""
+    import numpy as np  # type: ignore
+
+    won = np.asarray(outcomes, dtype=int)
+    samples = int(won.size)
+    wins = int(won.sum()) if samples else 0
+    result: dict[str, Any] = {
         "samples": samples,
         "wins": wins,
         "losses": samples - wins,
         "accuracy": wins / samples if samples else None,
+        "needed": None,
+        "units": None,
+        "luck": None,
     }
+    if implied is None or not samples:
+        return result
+    price = np.asarray(implied, dtype=float)
+    if not np.all(np.isfinite(price) & (price > 0) & (price < 1)):
+        return result
+    profit = np.where(won == 1, 1.0 / price - 1.0, -1.0)
+    spread = float(profit.std(ddof=1)) if samples > 1 else 0.0
+    result["needed"] = round(float(price.mean()), 4)
+    result["units"] = round(float(profit.sum()), 2)
+    # How many standard errors the average profit sits above zero.
+    result["luck"] = round(float(profit.mean()) / (spread / math.sqrt(samples)), 2) if spread > 0 else None
+    return result
+
+
+def _earned(result: dict[str, Any], minimum_samples: int, *, luck: float | None = None) -> bool:
+    """Enough picks, the target share of winners, and a profit at the posted prices."""
+    if (
+        result["samples"] < minimum_samples
+        or safe_float(result["accuracy"]) < TARGET_ACCURACY
+        or safe_float(result.get("units")) <= 0
+    ):
+        return False
+    return luck is None or result.get("luck") is None or safe_float(result["luck"]) >= luck
+
+
+def _passes_both_windows(policy: dict[str, Any], validation: dict[str, Any], holdout: dict[str, Any]) -> bool:
+    return bool(
+        _earned(validation, max(MINIMUM_VALIDATION_PICKS, int(policy["minimum_validation_samples"])))
+        and _earned(holdout, max(MINIMUM_HOLDOUT_PICKS, int(policy["minimum_holdout_samples"])), luck=HOLDOUT_LUCK)
+    )
+
+
+def _metrics(rows: Any) -> dict[str, Any]:
+    """Count rules only take Overs. A made-up -110 on a line no book posted is not a price."""
+    if not len(rows):
+        return _graded([], None)
+    priced = "over_implied" in rows and ("market_priced" not in rows or not rows["market_priced"].eq(False).any())
+    return _graded(rows["selected_outcome"], rows["over_implied"] if priced else None)
 
 
 def _classifier_views(
@@ -712,7 +765,7 @@ def _apply_view_policy(view: dict[str, Any], policy: dict[str, Any]) -> dict[str
         qualified = qualified & view["agreement"]
     index = np.flatnonzero(qualified)
     if index.size == 0:
-        return {"samples": 0, "wins": 0, "losses": 0, "accuracy": None}
+        return _graded([], None)
     score = (view["season_probability"] + view["history_probability"] + view["selected_implied"]) / 3.0
     ordered = sorted(index.tolist(), key=lambda position: -score[position])
     picks_per_event: dict[str, int] = {}
@@ -723,22 +776,25 @@ def _apply_view_policy(view: dict[str, Any], policy: dict[str, Any]) -> dict[str
             continue
         picks_per_event[event] = picks_per_event.get(event, 0) + 1
         chosen.append(position)
-    samples = len(chosen)
-    wins = int(view["selected_outcome"][chosen].sum())
-    return {"samples": samples, "wins": wins, "losses": samples - wins, "accuracy": wins / samples if samples else None}
+    return _graded(view["selected_outcome"][chosen], view["selected_implied"][chosen])
 
 
 def _search_classifier_policy(
-    views_by_window: list[dict[str, dict[str, Any]]],
+    validation_views: dict[str, dict[str, Any]],
     base_policy: dict[str, Any],
-) -> tuple[tuple[dict[str, Any], dict[str, Any], dict[str, Any]] | None, dict[str, Any] | None]:
-    """Return (best qualifying policy, near-miss diagnostic for failed searches)."""
+) -> tuple[tuple[dict[str, Any], dict[str, Any]] | None, dict[str, Any] | None]:
+    """Choose one rule from the grid on the validation window alone.
+
+    The grid has 2,400 rules a market. Ranking them on the later holdout too, as this
+    did until Dec 25 2026, let the holdout pick the winner it was meant to judge: the
+    one rule it ever switched on for the NBA (assists Overs) was 29-10 on that holdout
+    and 9-15 over the days that followed. The caller scores the holdout once.
+    """
     import itertools
 
-    floor_validation = int(base_policy["minimum_validation_samples"])
-    floor_holdout = int(base_policy["minimum_holdout_samples"])
+    floor = max(MINIMUM_VALIDATION_PICKS, int(base_policy["minimum_validation_samples"]))
     best_key: tuple[float, float] | None = None
-    best: tuple[dict[str, Any], dict[str, Any], dict[str, Any]] | None = None
+    best: tuple[dict[str, Any], dict[str, Any]] | None = None
     near_key: tuple[float, float] | None = None
     near: dict[str, Any] | None = None
     for selection, season_p, history_p, implied, season_r, agreement in itertools.product(
@@ -749,53 +805,28 @@ def _search_classifier_policy(
         CLASSIFIER_GRID["minimum_season_rate"],
         CLASSIFIER_GRID["require_classifier_agreement"],
     ):
-        candidate = dict(base_policy)
-        candidate.pop("selection", None)
+        chosen = {
+            "minimum_season_probability": season_p,
+            "minimum_history_probability": history_p,
+            "minimum_implied": implied,
+            "minimum_season_rate": season_r,
+            "require_classifier_agreement": agreement,
+        }
+        candidate = {key: value for key, value in base_policy.items() if key != "selection"}
         if selection:
             candidate["selection"] = selection
-        candidate.update(
-            {
-                "minimum_season_probability": season_p,
-                "minimum_history_probability": history_p,
-                "minimum_implied": implied,
-                "minimum_season_rate": season_r,
-                "require_classifier_agreement": agreement,
-            }
-        )
-        mode = selection or "dynamic"
-        validation = _apply_view_policy(views_by_window[0][mode], candidate)
-        holdout = _apply_view_policy(views_by_window[1][mode], candidate)
-        if validation["samples"] >= floor_validation and holdout["samples"] >= floor_holdout:
-            minimum_accuracy = min(safe_float(validation["accuracy"]), safe_float(holdout["accuracy"]))
-            candidate_near_key = (minimum_accuracy, float(validation["samples"] + holdout["samples"]))
-            if near_key is None or candidate_near_key > near_key:
-                near_key = candidate_near_key
-                near = {
-                    "policy": {
-                        "selection": candidate.get("selection"),
-                        "minimum_season_probability": season_p,
-                        "minimum_history_probability": history_p,
-                        "minimum_implied": implied,
-                        "minimum_season_rate": season_r,
-                        "require_classifier_agreement": agreement,
-                    },
-                    "validation": validation,
-                    "holdout": holdout,
-                }
-        if (
-            validation["samples"] < floor_validation
-            or holdout["samples"] < floor_holdout
-            or safe_float(validation["accuracy"]) < TARGET_ACCURACY
-            or safe_float(holdout["accuracy"]) < TARGET_ACCURACY
-        ):
+        candidate.update(chosen)
+        validation = _apply_view_policy(validation_views[selection or "dynamic"], candidate)
+        if validation["samples"] < floor:
             continue
-        key = (
-            float(validation["samples"] + holdout["samples"]),
-            min(safe_float(validation["accuracy"]), safe_float(holdout["accuracy"])),
-        )
-        if best_key is None or key > best_key:
-            best_key = key
-            best = (candidate, validation, holdout)
+        accuracy = safe_float(validation["accuracy"])
+        samples = float(validation["samples"])
+        if near_key is None or (accuracy, samples) > near_key:
+            near_key = (accuracy, samples)
+            near = {"policy": {"selection": selection, **chosen}, "validation": validation}
+        if _earned(validation, floor) and (best_key is None or (samples, accuracy) > best_key):
+            best_key = (samples, accuracy)
+            best = (candidate, validation)
     return best, near
 
 
@@ -925,7 +956,10 @@ def _publication_plan(
     candidate_metadata: dict[str, Any],
     existing_metadata: dict[str, Any] | None,
 ) -> tuple[dict[str, Any], set[str]]:
-    """Keep each sport's last validated artifact when its new candidate fails."""
+    """Publish what passes, and switch off a sport that was tested again and failed.
+
+    A sport that could not be tested (no data, or a fit that failed) keeps what it had.
+    """
     candidate_sports = candidate_metadata.get("sports")
     if not isinstance(candidate_sports, dict):
         raise ValueError("Candidate consensus metadata must include per-sport results")
@@ -935,6 +969,7 @@ def _publication_plan(
         if isinstance(existing_metadata, dict) and isinstance(existing_metadata.get("sports"), dict)
         else {}
     )
+    untested = set(candidate_metadata.get("skipped_sports") or [])
     publication_sports: dict[str, Any] = {}
     publish_artifacts_for: set[str] = set()
     preserved_sports: list[str] = []
@@ -945,7 +980,7 @@ def _publication_plan(
         if candidate_sport.get("active") is True:
             publication_sports[sport] = candidate_sport
             publish_artifacts_for.add(sport)
-        elif isinstance(existing_sport, dict) and existing_sport.get("active") is True:
+        elif sport in untested and isinstance(existing_sport, dict) and existing_sport.get("active") is True:
             publication_sports[sport] = existing_sport
             preserved_sports.append(sport)
         else:
@@ -963,6 +998,16 @@ def _publication_plan(
     else:
         publication_metadata.pop("preserved_sports", None)
     return publication_metadata, publish_artifacts_for
+
+
+def _active_rules(metadata: dict[str, Any] | None) -> dict[str, Any]:
+    """The rules a metadata file lets through, by sport and market."""
+    sports = metadata.get("sports") if isinstance(metadata, dict) else None
+    return {
+        sport: sorted(entry.get("policies") or {})
+        for sport, entry in (sports or {}).items()
+        if isinstance(entry, dict) and entry.get("active") is True
+    }
 
 
 def _restrict_publication(
@@ -1171,6 +1216,9 @@ def main() -> int:
         on=merge_keys,
     )
     outcome_frame = pd.DataFrame(outcome_feature_rows)
+    # The frames hold everything from here on; the row lists behind them run to gigabytes.
+    season_features, history_features, outcome_feature_rows = [], [], []
+    del history_frame, history_prefixed
     outcome_market = _outcome_frame_for_markets(season_frame, outcome_profiles)
     outcome_for_pair = outcome_market[merge_keys + OUTCOME_FEATURES].rename(
         columns={name: f"outcome_{name}" for name in OUTCOME_FEATURES}
@@ -1219,39 +1267,21 @@ def main() -> int:
                             file=sys.stderr,
                         )
                     base_threshold = safe_float(policy.get("meta_gate_threshold"), 0.60)
-                    thresholds = sorted({base_threshold, *COUNT_GATE_GRID})
                     threshold = base_threshold
                     validation = _evaluate_count_gate(prediction_frames[0], gate, base_threshold)
-                    holdout = _evaluate_count_gate(prediction_frames[1], gate, base_threshold)
                     best_gate_key: tuple[float, float] | None = None
-                    for candidate_threshold in thresholds:
+                    # The holdout never chooses the threshold; it is scored once below.
+                    for candidate_threshold in sorted({base_threshold, *COUNT_GATE_GRID}):
                         candidate_validation = _evaluate_count_gate(prediction_frames[0], gate, candidate_threshold)
-                        candidate_holdout = _evaluate_count_gate(prediction_frames[1], gate, candidate_threshold)
-                        if (
-                            candidate_validation["samples"] < int(policy["minimum_validation_samples"])
-                            or candidate_holdout["samples"] < int(policy["minimum_holdout_samples"])
-                            or safe_float(candidate_validation["accuracy"]) < TARGET_ACCURACY
-                            or safe_float(candidate_holdout["accuracy"]) < TARGET_ACCURACY
-                        ):
+                        if not _earned(candidate_validation, int(policy["minimum_validation_samples"])):
                             continue
-                        key = (
-                            float(candidate_validation["samples"] + candidate_holdout["samples"]),
-                            min(
-                                safe_float(candidate_validation["accuracy"]),
-                                safe_float(candidate_holdout["accuracy"]),
-                            ),
-                        )
+                        key = (float(candidate_validation["samples"]), safe_float(candidate_validation["accuracy"]))
                         if best_gate_key is None or key > best_gate_key:
                             best_gate_key = key
                             threshold = candidate_threshold
                             validation = candidate_validation
-                            holdout = candidate_holdout
-                    active = bool(
-                        validation["samples"] >= int(policy["minimum_validation_samples"])
-                        and holdout["samples"] >= int(policy["minimum_holdout_samples"])
-                        and safe_float(validation["accuracy"]) >= TARGET_ACCURACY
-                        and safe_float(holdout["accuracy"]) >= TARGET_ACCURACY
-                    )
+                    holdout = _evaluate_count_gate(prediction_frames[1], gate, threshold)
+                    active = _passes_both_windows(policy, validation, holdout)
                     validation_results[sport][stat_key] = {
                         **policy,
                         "meta_gate_threshold": threshold,
@@ -1282,12 +1312,7 @@ def main() -> int:
                             )
                         )
                     validation, holdout = evaluations
-                    active = bool(
-                        validation["samples"] >= int(policy["minimum_validation_samples"])
-                        and holdout["samples"] >= int(policy["minimum_holdout_samples"])
-                        and safe_float(validation["accuracy"]) >= TARGET_ACCURACY
-                        and safe_float(holdout["accuracy"]) >= TARGET_ACCURACY
-                    )
+                    active = _passes_both_windows(policy, validation, holdout)
                     validation_results[sport][stat_key] = {
                         **policy,
                         "active": active,
@@ -1388,23 +1413,14 @@ def main() -> int:
                             )
                         )
                 near_miss: dict[str, Any] | None = None
+                searched: tuple[dict[str, Any], dict[str, Any]] | None = None
                 if (sport, stat_key) in SEARCHED_MARKETS:
-                    searched, near_miss = _search_classifier_policy(views_by_window, policy)
-                else:
-                    searched = None
-                if searched is not None:
-                    selected_policy, validation, holdout = searched
-                else:
-                    selected_policy = policy
-                    mode = str(policy.get("selection") or "") or "dynamic"
-                    validation = _apply_view_policy(views_by_window[0][mode], policy)
-                    holdout = _apply_view_policy(views_by_window[1][mode], policy)
-                active = bool(
-                    validation["samples"] >= int(selected_policy["minimum_validation_samples"])
-                    and holdout["samples"] >= int(selected_policy["minimum_holdout_samples"])
-                    and safe_float(validation["accuracy"]) >= TARGET_ACCURACY
-                    and safe_float(holdout["accuracy"]) >= TARGET_ACCURACY
-                )
+                    searched, near_miss = _search_classifier_policy(views_by_window[0], policy)
+                selected_policy = searched[0] if searched else policy
+                mode = str(selected_policy.get("selection") or "") or "dynamic"
+                validation = searched[1] if searched else _apply_view_policy(views_by_window[0][mode], policy)
+                holdout = _apply_view_policy(views_by_window[1][mode], selected_policy)
+                active = _passes_both_windows(selected_policy, validation, holdout)
                 validation_results[sport][stat_key] = {
                     **selected_policy,
                     "active": active,
@@ -1531,16 +1547,9 @@ def main() -> int:
     sports_metadata: dict[str, Any] = {}
     for sport, policies in validation_results.items():
         active_policies = {key: value for key, value in policies.items() if value.get("active") is True}
-        combined_samples = sum(
-            int((policy.get(window) or {}).get("samples") or 0)
-            for policy in active_policies.values()
-            for window in ("validation", "holdout")
-        )
-        combined_wins = sum(
-            int((policy.get(window) or {}).get("wins") or 0)
-            for policy in active_policies.values()
-            for window in ("validation", "holdout")
-        )
+        # Only the holdout is out of sample: each rule was chosen on its validation window.
+        combined_samples = sum(int((policy.get("holdout") or {}).get("samples") or 0) for policy in active_policies.values())
+        combined_wins = sum(int((policy.get("holdout") or {}).get("wins") or 0) for policy in active_policies.values())
         sports_metadata[sport] = {
             "active": bool(
                 active_policies
@@ -1646,8 +1655,10 @@ def main() -> int:
         "activation_requirements": {
             "minimum_accuracy": TARGET_ACCURACY,
             "chronological_validation_and_later_holdout": True,
+            "rule_chosen_on_validation_only": True,
+            "profit_at_posted_prices": True,
+            "holdout_luck": HOLDOUT_LUCK,
             "unqualified_markets_must_abstain": True,
-            "sport_specific_three_or_five_year_window_selected_by_holdout": True,
         },
     }
     existing_metadata: dict[str, Any] | None = None
@@ -1667,14 +1678,13 @@ def main() -> int:
     publication_metadata, publish_artifacts_for = _restrict_publication(
         publication_metadata, publish_artifacts_for, existing_metadata, publish_sports,
     )
+    unchanged = _active_rules(publication_metadata) == _active_rules(existing_metadata)
+    if unchanged and (publish_sports or not publish_artifacts_for):
+        # The daily check rewrites nothing while the same markets pass: the models run to 17 MB.
+        print("[player-prop-consensus] the same markets pass as before; nothing written", file=sys.stderr)
+        print(json.dumps(existing_metadata, indent=2, sort_keys=True))
+        return 0 if publish_artifacts_for else 2
     if not publish_artifacts_for:
-        if isinstance(existing_metadata, dict) and existing_metadata.get("active") is True:
-            print(
-                "[player-prop-consensus] activation gate failed; preserving existing active artifacts",
-                file=sys.stderr,
-            )
-            print(json.dumps(existing_metadata, indent=2, sort_keys=True))
-            return 2
         _atomic_write_text(
             CONSENSUS_METADATA_PATH,
             json.dumps(publication_metadata, indent=2, sort_keys=True) + "\n",

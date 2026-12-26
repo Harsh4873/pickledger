@@ -753,22 +753,20 @@ def test_ml_training_uses_real_current_season_outcomes_and_validation_gate():
         assert "model_brier" in metadata["validation"]
 
 
-def test_four_model_consensus_clears_70_percent_on_validation_and_later_holdout(monkeypatch):
+def test_published_prop_markets_passed_both_windows_at_the_posted_price(monkeypatch):
     import player_props.precision as precision
     import player_props.consensus as consensus
 
     metadata = json.loads(
         (ROOT / "player_props" / "artifacts" / "player_props_consensus_metadata.json").read_text()
     )
-    assert metadata["active"] is True
+    assert metadata["active"] is any(sport["active"] for sport in metadata["sports"].values())
     assert metadata["target_accuracy"] == 0.70
+    assert metadata["activation_requirements"]["rule_chosen_on_validation_only"] is True
     assert metadata["history_years"] == {"MLB": 5, "WNBA": 3, "NFL": 3, "CFB": 3, "NBA": 3}
     assert set(metadata["history_years_by_market"]["NBA"].values()) == {3}
-    assert metadata["sports"]["NBA"]["active"] is True
     assert set(metadata["history_years_by_market"]["MLB"].values()) == {5}
     assert set(metadata["history_years_by_market"]["WNBA"].values()) == {3}
-    assert metadata["sports"]["MLB"]["active"] is True
-    assert any(metadata["sports"][sport]["active"] is True for sport in ("MLB", "WNBA"))
     for sport in ("MLB", "WNBA", "NBA"):
         sport_metadata = metadata["sports"][sport]
         if sport_metadata["active"] is not True:
@@ -776,8 +774,9 @@ def test_four_model_consensus_clears_70_percent_on_validation_and_later_holdout(
             continue
         assert sport_metadata["combined_out_of_sample"]["accuracy"] >= 0.70
         for policy in sport_metadata["policies"].values():
-            assert policy["validation"]["accuracy"] >= 0.70
-            assert policy["holdout"]["accuracy"] >= 0.70
+            assert policy["validation"]["accuracy"] >= 0.70 and policy["validation"]["units"] > 0
+            assert policy["holdout"]["accuracy"] >= 0.70 and policy["holdout"]["units"] > 0
+            assert policy["validation"]["samples"] >= 25 and policy["holdout"]["samples"] >= 15
     assert metadata["sports"]["WNBA"]["failed_policies"]["totalRebounds"]["active"] is False
     assert (
         "three_pointers_made" in metadata["sports"]["WNBA"]["policies"]
@@ -796,7 +795,7 @@ def test_four_model_consensus_clears_70_percent_on_validation_and_later_holdout(
     # This checks the checked-in metadata gate, not joblib deserialization.
     # The loader has separate fixture coverage; production bundles are large.
     consensus._BUNDLE = {"metadata": metadata, "artifacts": {}}
-    assert precision.precision_model_active("MLB") is True
+    assert precision.precision_model_active("MLB") is bool(metadata["sports"]["MLB"]["active"])
     assert precision.precision_model_active("WNBA") is bool(metadata["sports"]["WNBA"]["active"])
     source = (ROOT / "player_props" / "precision.py").read_text(encoding="utf-8")
     assert '"consensus_model_count": len(consensus_models)' in source

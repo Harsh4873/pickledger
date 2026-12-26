@@ -160,6 +160,15 @@ def test_preseason_rows_are_stamped_for_trainer_exclusion(tmp_path, monkeypatch)
     assert rows and {r["season_type"] for r in rows} == {"preseason"}
 
 
+def test_the_live_model_reads_every_market_name_the_archive_does():
+    from player_props.basketball import BASKETBALL_MARKET_TYPES, STAT_LABELS
+
+    for names in (archive.NBA_STAT_ALIASES, archive.NBA_MILESTONE_ALIASES):
+        for name, stat in names.items():
+            if stat in STAT_LABELS:
+                assert BASKETBALL_MARKET_TYPES.get(name) == (stat, STAT_LABELS[stat]), name
+
+
 def test_nba_season_labels_follow_espn_end_year():
     assert archive.nba_season_for_date("2026-10-21") == 2027
     assert archive.nba_season_for_date("2026-04-10") == 2026

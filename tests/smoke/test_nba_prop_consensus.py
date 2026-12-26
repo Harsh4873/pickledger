@@ -210,6 +210,8 @@ def test_daily_refresh_activates_earned_nba_consensus_markets():
     assert "workflows: [Daily Refresh]" in activation
     # After publishing artifacts, the same day's props are re-scored and deployed.
     assert "gh workflow run player-props-refresh.yml" in activation
+    # A market that is on is tested again too, so one that stops passing goes off.
+    assert "already active" not in activation and "nba-state" not in activation
     # Training stays out of the props job so it cannot hold the cache writer.
     props = (workflows / "player-props-refresh.yml").read_text()
     assert "train_player_prop_consensus_ml.py" not in props

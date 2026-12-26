@@ -1,7 +1,7 @@
 /** The Fair prices tab: look a bet up, see what it is worth, and check it against your own book's price. */
 import {
   ALT_ODDS, ALT_TEST, altsNow, altTitle, betValue, chanceText, chargeByChance, fairOdds, fairSides, FREE_TEST, gameTitle, goodNow, loadFairFile, moneyText,
-  nightlyDays, nightlyRecord, plainName, priceWord, recordRows, searchFair, signedOdds, SPREAD_TEST, spreadTitle, upcoming, valueText,
+  nightlyDays, nightlyRecord, plainName, priceWord, recordRows, searchFair, signedOdds, SPREAD_TEST, spreadTitle, TEST_PICKS, upcoming, valueText,
   type AltLine, type AltSpread, type FairFile, type FairGame, type FairLine, type FairPlayer, type FairRecord, type FairSide, type FreeBet, type GoodPrice, type NightlyBet,
 } from './fair-prices';
 import { findTeam, headshotUrl, teamInitials } from './teams';
@@ -237,6 +237,17 @@ function liveRecord(rows: readonly NightlyBet[]): string {
   return wins + losses ? ` Since ${dayText(nightlyDays(rows).at(-1)?.date)} it’s ${wins}\u2013${losses}, ${units >= 0 ? '+' : ''}${units.toFixed(1)} units.` : '';
 }
 
+type PastTest = { wins: number; losses: number; needed: number; picks: string };
+
+/** "118–33 (78%) and needed 75% to break even", with the record kept on one line. */
+function testText({ wins, losses, needed }: PastTest): string {
+  return `${wins}\u2013\u2060${losses} (${Math.round(100 * wins / (wins + losses))}%) and needed ${Math.round(100 * needed)}% to break even`;
+}
+
+function testLink({ wins, losses, picks }: PastTest): string {
+  return `<p class="sim-strip-more"><a class="link-btn" href="${TEST_PICKS}${picks}" target="_blank" rel="noopener">All ${wins + losses} picks from that test</a></p>`;
+}
+
 function pastNights<T extends NightlyBet>(rows: readonly T[], name: string, card: (row: T) => string): string {
   const past = nightlyDays(rows).filter(day => day.date !== centralDate(Date.now())).slice(0, 7);
   return past.length ? `<details class="research-reason sim-strip-more" data-fair-game="${name}-past"><summary>Past nights</summary>${past.map(day => `<h3 class="fair-players-title">${dayText(day.date)}</h3><div class="sim-strip-grid">${day.rows.map(card).join('')}</div>`).join('')}</details>` : '';
@@ -250,11 +261,10 @@ function spreadSection(full: boolean): string {
   const open = (file?.spreads ?? []).filter(row => Date.parse(row.start) > Date.now() && !locked.some(item => item.event === row.event))
     .sort((a, b) => a.start.localeCompare(b.start) || b.sure - a.sure);
   if (!locked.length && !open.length && !full) return '';
-  const { wins, losses, needed } = SPREAD_TEST;
-  const note = `Simulator’s side of the NBA games it’s surest of, with extra points until the price is about -300. On past games from Nov 10 to Dec 23 this went ${wins}\u2013${losses} (${Math.round(100 * wins / (wins + losses))}%) and needed ${Math.round(100 * needed)}% to break even.${liveRecord(spreads)}`;
+  const note = `Simulator’s side of the NBA games it’s surest of, with extra points until the price is about -300. On past games from Nov 10 to Dec 23 this went ${testText(SPREAD_TEST)}.${liveRecord(spreads)}`;
   const pending = open.length ? `<p class="page-sub">${locked.length ? 'These' : 'Tonight’s so far. They'} can still change. Each one locks about an hour before its game.</p><div class="sim-strip-grid">${open.map(spreadCard).join('')}</div>` : '';
   const empty = !locked.length && !open.length ? '<p class="research-empty">None yet today. They show up once Simulator has a forecast and the spread is out.</p>' : '';
-  return section(locked.length || open.length ? 'Alt spreads tonight' : 'Alt spreads', note, `${empty}${locked.length ? `<div class="sim-strip-grid">${locked.map(spreadCard).join('')}</div>` : ''}${pending}${full ? pastNights(spreads, 'spreads', spreadCard) : ''}`);
+  return section(locked.length || open.length ? 'Alt spreads tonight' : 'Alt spreads', note, `${empty}${locked.length ? `<div class="sim-strip-grid">${locked.map(spreadCard).join('')}</div>` : ''}${pending}${full ? pastNights(spreads, 'spreads', spreadCard) + testLink(SPREAD_TEST) : ''}`);
 }
 
 function freeSection(full: boolean): string {
@@ -273,14 +283,14 @@ function altSection(full: boolean): string {
   const games = currentFairGames();
   const waiting = posted.length ? [] : altsNow(games);
   if (!posted.length && !waiting.length && !full) return '';
-  const note = `Three NBA player lines a night, never steeper than ${ALT_ODDS.steepest}, picked for how little DraftKings overcharges. On past games from Nov 11 to Dec 23 this went ${ALT_TEST.wins}\u2013${ALT_TEST.losses}.${liveRecord(alts)} Expect about 3 in 4.`;
+  const note = `Three NBA player lines a night, never steeper than ${ALT_ODDS.steepest}, picked for how little DraftKings overcharges. On past games from Nov 11 to Dec 23 this went ${testText(ALT_TEST)}. It was the best of ${ALT_TEST.tried} rules tried on them, so expect about 3 in 4, which is break-even.${liveRecord(alts)}`;
   const rows = posted.length ? posted.map(altCard).join('') : waiting.map(listRow).join('');
   const pending = posted.length ? '' : waiting.length ? '<p class="page-sub">The best three right now. The list locks about an hour and a half before the day’s first game.</p>' : '<p class="research-empty">No NBA lines in range yet. They usually show up the morning of a game.</p>';
   const shown = new Set([...posted.map(altTitle), ...waiting.map(row => row.title)]);
   const more = full ? altsNow(games, 12).filter(side => !shown.has(side.title)).slice(0, 8) : [];
   return section(posted.length ? 'Alt player lines tonight' : 'Alt player lines', note, `${pending}<div class="sim-strip-grid">${rows}</div>
     ${more.length ? `<details class="research-reason sim-strip-more" data-fair-game="alts-more"><summary>${more.length} more in the same price range</summary><div class="sim-strip-grid">${more.map(listRow).join('')}</div></details>` : ''}
-    ${full ? pastNights(alts, 'alts', altCard) : ''}`);
+    ${full ? pastNights(alts, 'alts', altCard) + testLink(ALT_TEST) : ''}`);
 }
 
 /** The nightly lists, for this tab and for Home. */

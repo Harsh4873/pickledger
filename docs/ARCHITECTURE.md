@@ -201,17 +201,23 @@ for the in-progress season (`build_player_prop_outcome_history.py --sports NBA`)
 NBA seasons are labeled by ESPN's end year (2025-26 = 2026) and season features
 reset each season. NBA markets (points, rebounds, assists, threes, P+R, P+A,
 PRA) use the MLB-style season market classifier plus a three-season
-outcome-history classifier, the same 70% chronological validation + later
-holdout bar, and the strictest existing sample floors (25 validation / 15
-holdout picks). A market that misses stays inactive; NBA props remain 0u
-research until one clears on regular-season data. The NBA Consensus
-Activation workflow runs the trainer with `--publish-sports NBA` after each
-Daily Refresh while NBA is inactive, so an earned market activates
-automatically (other sports' artifacts and metadata entries are left
-untouched, and the props job never holds the cache writer for training);
-exit code 2 simply means not earned yet. On activation it commits the NBA
-artifacts and dispatches a Player Props Refresh so the same slate re-scores
-with the gate live.
+outcome-history classifier.
+
+The gate, for every sport: one rule per market is chosen on a 14-day validation
+window, then scored once on the 14 days after it. Both windows need at least 25
+and 15 picks, 70% winners and a profit at the posted prices, and the holdout's
+profit has to be more than luck explains (one-sided 5%). Until Dec 25 2026 the
+search ranked its 2,400 rules on both windows at once. Replayed over Nov 20 to
+Dec 22, rules chosen on validation alone won 71.8% there and 53.2% on the next
+14 days, where they needed 55.2%; none of the 44 passed. The one market the old
+search did switch on, NBA assists Overs, went 9-15 over the days that followed.
+
+The NBA Consensus Activation workflow runs the trainer with
+`--publish-sports NBA` after each Daily Refresh, whether NBA markets are on or
+off, and commits the result when a market starts or stops passing (other sports'
+artifacts and metadata entries are left untouched, and the props job never holds
+the cache writer for training). Exit code 2 means nothing passes. When something
+changes it dispatches a Player Props Refresh so the same slate is scored again.
 
 ## NFL/CFB player props
 

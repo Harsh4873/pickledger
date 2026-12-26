@@ -67,8 +67,12 @@ BANDS = (0.5, 0.6, 0.7, 0.8, 0.9, 0.97)
 
 # The nightly alternate lines. Three a night, priced from -250 to -350, is the
 # rule that was tested on November 11 to December 23, 2026, so it stays fixed.
+# Its 120 picks are in data/backtests/alt_player_lines.json. None cost more than 5%,
+# and no game gave more than two, so the live list keeps to both.
 ALT_ODDS = (-350, -250)
 ALT_COUNT = 3
+ALT_COST = -0.05
+ALT_GAME_LIMIT = 2
 ALT_STATS = {"points", "rebounds", "assists", "threes"}
 ALT_LEAD = timedelta(minutes=100)
 
@@ -558,14 +562,14 @@ def mismatched(chance: float, odds: float) -> bool:
 
 
 def alt_lines(games: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The best-priced overs in the range: one a player, the ones DraftKings overcharges least for first."""
+    """The best-priced overs in the range: one a player and two a game at most, the ones DraftKings overcharges least for first."""
     found = []
     for game in games:
         for player, row in each_line(game):
             odds = (row.get("dk") or [None])[0]
             if not player or row["stat"] not in ALT_STATS or odds is None or not ALT_ODDS[0] <= odds <= ALT_ODDS[1]:
                 continue
-            if mismatched(row["fair"], odds):
+            if mismatched(row["fair"], odds) or expected_return(row["fair"], odds) < ALT_COST:
                 continue
             found.append({
                 "sport": game["sport"], "event": game["id"], "t": row["t"], "start": game["start"],
@@ -574,8 +578,12 @@ def alt_lines(games: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
                 "value": round(expected_return(row["fair"], odds), 4),
             })
     found.sort(key=lambda row: (-row["value"], -row["fair"], row["t"]))
-    seen: set[str] = set()
-    return [row for row in found if not (row["player"] in seen or seen.add(row["player"]))][:ALT_COUNT]
+    picked: list[dict[str, Any]] = []
+    for row in found:
+        # Three lines from one game win and lose together, and no night in the test had three.
+        if row["player"] not in {item["player"] for item in picked} and sum(item["event"] == row["event"] for item in picked) < ALT_GAME_LIMIT:
+            picked.append(row)
+    return picked[:ALT_COUNT]
 
 
 def central_day(moment: datetime) -> str:

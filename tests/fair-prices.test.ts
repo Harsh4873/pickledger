@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
-  altsNow, altTitle, betValue, chanceText, chargeByChance, fairForPick, fairOdds, fairSides, goodNow, nightlyDays, nightlyRecord, priceWord, recordRows, searchFair,
-  spreadTitle, upcoming, valueText, type AltLine, type FairGame,
+  ALT_TEST, altsNow, altTitle, betValue, chanceText, chargeByChance, fairForPick, fairOdds, fairSides, goodNow, nightlyDays, nightlyRecord, priceWord, recordRows, searchFair,
+  SPREAD_TEST, spreadTitle, upcoming, valueText, type AltLine, type FairGame,
 } from '../src/fair-prices.ts';
 import { checkAnswer, nightlySections, refreshFairPrices } from '../src/fair-page.ts';
 
@@ -73,6 +74,37 @@ test('alternate lines stay in the price range, best priced first, one a player',
   const now = altsNow([{ ...game, lines: [], players }]);
   assert.deepEqual(now.map(side => side.title), ['A 20+ rebounds', 'B 20+ points']);
   assert.equal(altsNow([{ ...game, sport: 'NFL', lines: [], players }]).length, 0);
+});
+
+test('the list of three takes at most two lines from a game and none that cost more than 5%', () => {
+  const line = (fair: number, odds: number) => ({ stat: 'points', line: 19.5, fair, gap: 0.005, dk: [odds, null] as [number, null] });
+  const night = (id: string, names: string[], fair: number) => ({ ...game, id, lines: [], players: names.map(name => ({ name, team: 'OKC', lines: [line(fair, -300)] })) });
+  const games = [night('one', ['A', 'B', 'C'], 0.74), night('two', ['D'], 0.72), night('three', ['E'], 0.7)];
+  assert.deepEqual(altsNow(games).map(side => side.player?.name), ['A', 'B', 'D']);
+  // The longer list below it is for browsing, so it keeps every game's lines.
+  assert.deepEqual(altsNow(games, 12).map(side => side.player?.name), ['A', 'B', 'C', 'D']);
+});
+
+test('the records on the page are the ones in the published test picks', () => {
+  type Tested = { date: string; result: string; odds?: number; cost?: number; fair?: number; t?: string };
+  const read = (name: string): Tested[] => JSON.parse(readFileSync(new URL(`../data/backtests/${name}`, import.meta.url), 'utf8')).rows;
+  for (const test of [ALT_TEST, SPREAD_TEST]) {
+    const rows = read(test.picks);
+    assert.equal(rows.filter(row => row.result === 'win').length, test.wins);
+    assert.equal(rows.filter(row => row.result === 'loss').length, test.losses);
+    const needed = rows.reduce((sum, row) => sum + (row.cost ?? -row.odds! / (100 - row.odds!)), 0) / rows.length;
+    assert.ok(Math.abs(needed - test.needed) < 0.001);
+  }
+  // The caps on the live list come from what the test picked.
+  const alternates = read(ALT_TEST.picks);
+  const games = new Map<string, number>();
+  for (const row of alternates) {
+    assert.ok(row.odds! >= -350 && row.odds! <= -250);
+    assert.ok(row.fair! * (1 - 100 / row.odds!) - 1 >= -0.05);
+    const id = row.t!.split('-')[1];
+    games.set(id, (games.get(id) ?? 0) + 1);
+  }
+  assert.equal(Math.max(...games.values()), 2);
 });
 
 test('the nightly record counts hits, misses and what is still open', () => {

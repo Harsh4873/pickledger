@@ -102,6 +102,20 @@ BASKETBALL_MARKET_TYPES = {
     "stealsblocks": ("steals_blocks", "Steals + Blocks"),
     "stocks": ("steals_blocks", "Steals + Blocks"),
     "stealsblocksmilestones": ("steals_blocks", "Steals + Blocks"),
+    # ESPN's NBA names. Without them the live model saw only points, rebounds and
+    # assists, while it was trained and switched on for the combinations too.
+    "totalpointsandrebounds": ("points_rebounds", "Points + Rebounds"),
+    "totalpointsandassists": ("points_assists", "Points + Assists"),
+    "totalpointsreboundsandassists": ("points_rebounds_assists", "Points + Rebounds + Assists"),
+    "totalpointsassistsandrebounds": ("points_rebounds_assists", "Points + Rebounds + Assists"),
+    "total3pointfieldgoals": ("three_pointers_made", "3-Point Field Goals"),
+    "total3pointfieldgoalsmade": ("three_pointers_made", "3-Point Field Goals"),
+    "totalthreepointfieldgoals": ("three_pointers_made", "3-Point Field Goals"),
+    "totalstealsandblocks": ("steals_blocks", "Steals + Blocks"),
+    "3pointfieldgoalsmilestones": ("three_pointers_made", "3-Point Field Goals"),
+    "threepointfieldgoalsmilestones": ("three_pointers_made", "3-Point Field Goals"),
+    "pointsassistsreboundsmilestones": ("points_rebounds_assists", "Points + Rebounds + Assists"),
+    "pointsreboundsassistsmilestones": ("points_rebounds_assists", "Points + Rebounds + Assists"),
 }
 
 

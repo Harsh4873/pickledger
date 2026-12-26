@@ -1,11 +1,13 @@
 {
   "activation_requirements": {
     "chronological_validation_and_later_holdout": true,
+    "holdout_luck": 1.64,
     "minimum_accuracy": 0.7,
-    "sport_specific_three_or_five_year_window_selected_by_holdout": true,
+    "profit_at_posted_prices": true,
+    "rule_chosen_on_validation_only": true,
     "unqualified_markets_must_abstain": true
   },
-  "active": true,
+  "active": false,
   "evaluation_windows": {
     "CFB": {
       "holdout": {
@@ -21,38 +23,38 @@
     },
     "MLB": {
       "holdout": {
-        "end": "2026-09-24",
-        "start": "2026-09-11",
-        "train_through": "2026-09-10"
+        "end": "2026-10-28",
+        "start": "2026-10-15",
+        "train_through": "2026-10-14"
       },
       "validation": {
-        "end": "2026-09-10",
-        "start": "2026-08-28",
-        "train_through": "2026-08-27"
+        "end": "2026-10-14",
+        "start": "2026-10-01",
+        "train_through": "2026-09-30"
       }
     },
     "NBA": {
       "holdout": {
-        "end": "2026-12-17",
-        "start": "2026-12-04",
-        "train_through": "2026-12-03"
+        "end": "2026-12-23",
+        "start": "2026-12-10",
+        "train_through": "2026-12-09"
       },
       "validation": {
-        "end": "2026-12-03",
-        "start": "2026-11-20",
-        "train_through": "2026-11-19"
+        "end": "2026-12-09",
+        "start": "2026-11-26",
+        "train_through": "2026-11-25"
       }
     },
     "WNBA": {
       "holdout": {
-        "end": "2026-09-24",
-        "start": "2026-09-11",
-        "train_through": "2026-09-10"
+        "end": "2026-10-31",
+        "start": "2026-10-18",
+        "train_through": "2026-10-17"
       },
       "validation": {
-        "end": "2026-09-10",
-        "start": "2026-08-28",
-        "train_through": "2026-08-27"
+        "end": "2026-10-17",
+        "start": "2026-10-04",
+        "train_through": "2026-10-03"
       }
     }
   },
@@ -102,7 +104,7 @@
       "totalRebounds": 3
     }
   },
-  "market_rows": 213176,
+  "market_rows": 214646,
   "models": {
     "cfb_history": "2024-26 roster-aware outcome-history classifiers",
     "cfb_season": "2026 market classifier",
@@ -116,10 +118,6 @@
     "wnba_season": "2026 market/count models"
   },
   "outcome_rows": 1350099,
-  "preserved_sports": [
-    "MLB",
-    "WNBA"
-  ],
   "roster_aware": true,
   "roster_policy": "Current player IDs only; season features reset annually; recent 3/5/10-game workload dominates older priors.",
   "seasons": {
@@ -171,21 +169,24 @@
       "policies": {}
     },
     "MLB": {
-      "active": true,
+      "active": false,
       "combined_out_of_sample": {
-        "accuracy": 0.7518248175182481,
-        "losses": 68,
-        "samples": 274,
-        "wins": 206
+        "accuracy": null,
+        "losses": 0,
+        "samples": 0,
+        "wins": 0
       },
       "failed_policies": {
         "batter_walks": {
           "active": false,
           "holdout": {
-            "accuracy": 1.0,
+            "accuracy": null,
             "losses": 0,
-            "samples": 3,
-            "wins": 3
+            "luck": null,
+            "needed": null,
+            "samples": 0,
+            "units": null,
+            "wins": 0
           },
           "minimum_history_probability": 0.55,
           "minimum_history_rate": 0.0,
@@ -196,19 +197,54 @@
           "minimum_validation_samples": 25,
           "require_classifier_agreement": true,
           "validation": {
-            "accuracy": 0.6666666666666666,
-            "losses": 4,
-            "samples": 12,
-            "wins": 8
+            "accuracy": null,
+            "losses": 0,
+            "luck": null,
+            "needed": null,
+            "samples": 0,
+            "units": null,
+            "wins": 0
+          }
+        },
+        "hits": {
+          "active": false,
+          "holdout": {
+            "accuracy": null,
+            "losses": 0,
+            "luck": null,
+            "needed": null,
+            "samples": 0,
+            "units": null,
+            "wins": 0
+          },
+          "minimum_history_probability": 0.5,
+          "minimum_history_rate": 0.0,
+          "minimum_holdout_samples": 8,
+          "minimum_implied": 0.62,
+          "minimum_season_probability": 0.5,
+          "minimum_season_rate": 0.5,
+          "minimum_validation_samples": 15,
+          "require_classifier_agreement": true,
+          "validation": {
+            "accuracy": 1.0,
+            "losses": 0,
+            "luck": null,
+            "needed": 0.6805,
+            "samples": 1,
+            "units": 0.47,
+            "wins": 1
           }
         },
         "hits_runs_rbis": {
           "active": false,
           "holdout": {
-            "accuracy": 0.8,
-            "losses": 1,
-            "samples": 5,
-            "wins": 4
+            "accuracy": null,
+            "losses": 0,
+            "luck": null,
+            "needed": null,
+            "samples": 0,
+            "units": null,
+            "wins": 0
           },
           "line": 1.5,
           "minimum_history_probability": 0.7,
@@ -219,42 +255,26 @@
           "minimum_season_rate": 0.5,
           "minimum_validation_samples": 8,
           "require_classifier_agreement": true,
-          "search_near_miss": {
-            "holdout": {
-              "accuracy": 0.7058823529411765,
-              "losses": 10,
-              "samples": 34,
-              "wins": 24
-            },
-            "policy": {
-              "minimum_history_probability": 0.6,
-              "minimum_implied": 0.5,
-              "minimum_season_probability": 0.55,
-              "minimum_season_rate": 0.7,
-              "require_classifier_agreement": true,
-              "selection": null
-            },
-            "validation": {
-              "accuracy": 0.6829268292682927,
-              "losses": 13,
-              "samples": 41,
-              "wins": 28
-            }
-          },
           "validation": {
-            "accuracy": 0.5263157894736842,
-            "losses": 9,
-            "samples": 19,
-            "wins": 10
+            "accuracy": null,
+            "losses": 0,
+            "luck": null,
+            "needed": null,
+            "samples": 0,
+            "units": null,
+            "wins": 0
           }
         },
         "pitcher_walks_allowed": {
           "active": false,
           "holdout": {
-            "accuracy": 0.6153846153846154,
-            "losses": 10,
-            "samples": 26,
-            "wins": 16
+            "accuracy": 0.3333333333333333,
+            "losses": 2,
+            "luck": -1.11,
+            "needed": 0.6689,
+            "samples": 3,
+            "units": -1.58,
+            "wins": 1
           },
           "minimum_history_probability": 0.65,
           "minimum_history_rate": 0.0,
@@ -264,42 +284,55 @@
           "minimum_season_rate": 0.55,
           "minimum_validation_samples": 10,
           "require_classifier_agreement": true,
-          "search_near_miss": {
-            "holdout": {
-              "accuracy": 0.7142857142857143,
-              "losses": 4,
-              "samples": 14,
-              "wins": 10
-            },
-            "policy": {
-              "minimum_history_probability": 0.65,
-              "minimum_implied": 0.6,
-              "minimum_season_probability": 0.65,
-              "minimum_season_rate": 0.55,
-              "require_classifier_agreement": true,
-              "selection": "Over"
-            },
-            "validation": {
-              "accuracy": 0.6842105263157895,
-              "losses": 6,
-              "samples": 19,
-              "wins": 13
-            }
-          },
           "validation": {
-            "accuracy": 0.7,
-            "losses": 6,
-            "samples": 20,
-            "wins": 14
+            "accuracy": 0.75,
+            "losses": 1,
+            "luck": 0.33,
+            "needed": 0.6635,
+            "samples": 4,
+            "units": 0.5,
+            "wins": 3
+          }
+        },
+        "rbis": {
+          "active": false,
+          "holdout": {
+            "accuracy": null,
+            "losses": 0,
+            "luck": null,
+            "needed": null,
+            "samples": 0,
+            "units": null,
+            "wins": 0
+          },
+          "minimum_history_probability": 0.55,
+          "minimum_history_rate": 0.0,
+          "minimum_holdout_samples": 15,
+          "minimum_implied": 0.6,
+          "minimum_season_probability": 0.55,
+          "minimum_season_rate": 0.55,
+          "minimum_validation_samples": 25,
+          "require_classifier_agreement": true,
+          "validation": {
+            "accuracy": 1.0,
+            "losses": 0,
+            "luck": null,
+            "needed": 0.8382,
+            "samples": 1,
+            "units": 0.19,
+            "wins": 1
           }
         },
         "strikeouts": {
           "active": false,
           "holdout": {
-            "accuracy": 0.5172413793103449,
-            "losses": 14,
-            "samples": 29,
-            "wins": 15
+            "accuracy": null,
+            "losses": 0,
+            "luck": null,
+            "needed": null,
+            "samples": 0,
+            "units": null,
+            "wins": 0
           },
           "minimum_history_probability": 0.625,
           "minimum_history_rate": 0.0,
@@ -309,33 +342,14 @@
           "minimum_season_rate": 0.6,
           "minimum_validation_samples": 20,
           "require_classifier_agreement": true,
-          "search_near_miss": {
-            "holdout": {
-              "accuracy": 0.575,
-              "losses": 17,
-              "samples": 40,
-              "wins": 23
-            },
-            "policy": {
-              "minimum_history_probability": 0.5,
-              "minimum_implied": 0.5,
-              "minimum_season_probability": 0.5,
-              "minimum_season_rate": 0.5,
-              "require_classifier_agreement": true,
-              "selection": "Under"
-            },
-            "validation": {
-              "accuracy": 0.5714285714285714,
-              "losses": 21,
-              "samples": 49,
-              "wins": 28
-            }
-          },
           "validation": {
-            "accuracy": 0.3888888888888889,
-            "losses": 11,
-            "samples": 18,
-            "wins": 7
+            "accuracy": 1.0,
+            "losses": 0,
+            "luck": null,
+            "needed": 0.6109,
+            "samples": 1,
+            "units": 0.64,
+            "wins": 1
           }
         }
       },
@@ -343,71 +357,27 @@
         "season_2026",
         "history_2022_2026"
       ],
-      "policies": {
-        "hits": {
-          "active": true,
-          "holdout": {
-            "accuracy": 0.7159090909090909,
-            "losses": 25,
-            "samples": 88,
-            "wins": 63
-          },
-          "minimum_history_probability": 0.5,
-          "minimum_history_rate": 0.0,
-          "minimum_holdout_samples": 8,
-          "minimum_implied": 0.5,
-          "minimum_season_probability": 0.5,
-          "minimum_season_rate": 0.55,
-          "minimum_validation_samples": 15,
-          "require_classifier_agreement": true,
-          "validation": {
-            "accuracy": 0.7068965517241379,
-            "losses": 17,
-            "samples": 58,
-            "wins": 41
-          }
-        },
-        "rbis": {
-          "active": true,
-          "holdout": {
-            "accuracy": 0.8,
-            "losses": 11,
-            "samples": 55,
-            "wins": 44
-          },
-          "minimum_history_probability": 0.5,
-          "minimum_history_rate": 0.0,
-          "minimum_holdout_samples": 15,
-          "minimum_implied": 0.5,
-          "minimum_season_probability": 0.5,
-          "minimum_season_rate": 0.5,
-          "minimum_validation_samples": 25,
-          "require_classifier_agreement": true,
-          "validation": {
-            "accuracy": 0.7945205479452054,
-            "losses": 15,
-            "samples": 73,
-            "wins": 58
-          }
-        }
-      }
+      "policies": {}
     },
     "NBA": {
-      "active": true,
+      "active": false,
       "combined_out_of_sample": {
-        "accuracy": 0.7551020408163265,
-        "losses": 36,
-        "samples": 147,
-        "wins": 111
+        "accuracy": null,
+        "losses": 0,
+        "samples": 0,
+        "wins": 0
       },
       "failed_policies": {
-        "points": {
+        "assists": {
           "active": false,
           "holdout": {
-            "accuracy": 1.0,
-            "losses": 0,
-            "samples": 5,
-            "wins": 5
+            "accuracy": 0.6363636363636364,
+            "losses": 12,
+            "luck": 0.61,
+            "needed": 0.5902,
+            "samples": 33,
+            "units": 2.93,
+            "wins": 21
           },
           "minimum_history_probability": 0.55,
           "minimum_history_rate": 0.0,
@@ -418,85 +388,188 @@
           "minimum_validation_samples": 25,
           "require_classifier_agreement": true,
           "search_near_miss": {
-            "holdout": {
-              "accuracy": 0.5625,
-              "losses": 14,
-              "samples": 32,
-              "wins": 18
+            "policy": {
+              "minimum_history_probability": 0.6,
+              "minimum_implied": 0.55,
+              "minimum_season_probability": 0.5,
+              "minimum_season_rate": 0.5,
+              "require_classifier_agreement": true,
+              "selection": null
             },
+            "validation": {
+              "accuracy": 0.696969696969697,
+              "losses": 10,
+              "luck": 1.39,
+              "needed": 0.5852,
+              "samples": 33,
+              "units": 6.38,
+              "wins": 23
+            }
+          },
+          "validation": {
+            "accuracy": 0.65625,
+            "losses": 11,
+            "luck": 0.86,
+            "needed": 0.5838,
+            "samples": 32,
+            "units": 4.03,
+            "wins": 21
+          }
+        },
+        "points": {
+          "active": false,
+          "holdout": {
+            "accuracy": 0.75,
+            "losses": 2,
+            "luck": 1.16,
+            "needed": 0.5577,
+            "samples": 8,
+            "units": 2.72,
+            "wins": 6
+          },
+          "minimum_history_probability": 0.55,
+          "minimum_history_rate": 0.0,
+          "minimum_holdout_samples": 15,
+          "minimum_implied": 0.55,
+          "minimum_season_probability": 0.55,
+          "minimum_season_rate": 0.55,
+          "minimum_validation_samples": 25,
+          "require_classifier_agreement": true,
+          "search_near_miss": {
             "policy": {
               "minimum_history_probability": 0.5,
               "minimum_implied": 0.5,
-              "minimum_season_probability": 0.55,
-              "minimum_season_rate": 0.5,
+              "minimum_season_probability": 0.65,
+              "minimum_season_rate": 0.7,
               "require_classifier_agreement": true,
               "selection": "Under"
             },
             "validation": {
-              "accuracy": 0.5604395604395604,
-              "losses": 40,
-              "samples": 91,
-              "wins": 51
+              "accuracy": 0.64,
+              "losses": 9,
+              "luck": 1.1,
+              "needed": 0.5313,
+              "samples": 25,
+              "units": 5.09,
+              "wins": 16
             }
           },
           "validation": {
-            "accuracy": 0.35294117647058826,
-            "losses": 11,
-            "samples": 17,
+            "accuracy": 0.5,
+            "losses": 6,
+            "luck": -0.37,
+            "needed": 0.5572,
+            "samples": 12,
+            "units": -1.21,
             "wins": 6
           }
         },
         "points_assists": {
           "active": false,
           "holdout": {
-            "accuracy": 0.0,
-            "losses": 3,
-            "samples": 3,
-            "wins": 0
+            "accuracy": 0.4888888888888889,
+            "losses": 23,
+            "luck": -0.56,
+            "needed": 0.5335,
+            "samples": 45,
+            "units": -3.59,
+            "wins": 22
           },
           "minimum_history_probability": 0.55,
           "minimum_history_rate": 0.0,
           "minimum_holdout_samples": 15,
-          "minimum_implied": 0.55,
+          "minimum_implied": 0.5,
           "minimum_season_probability": 0.55,
           "minimum_season_rate": 0.55,
           "minimum_validation_samples": 25,
           "require_classifier_agreement": true,
           "search_near_miss": {
-            "holdout": {
-              "accuracy": 0.5405405405405406,
-              "losses": 17,
-              "samples": 37,
-              "wins": 20
-            },
             "policy": {
-              "minimum_history_probability": 0.5,
+              "minimum_history_probability": 0.55,
               "minimum_implied": 0.5,
-              "minimum_season_probability": 0.6,
-              "minimum_season_rate": 0.5,
+              "minimum_season_probability": 0.65,
+              "minimum_season_rate": 0.55,
               "require_classifier_agreement": true,
               "selection": null
             },
             "validation": {
-              "accuracy": 0.6375,
-              "losses": 29,
-              "samples": 80,
-              "wins": 51
+              "accuracy": 0.7586206896551724,
+              "losses": 7,
+              "luck": 2.69,
+              "needed": 0.5427,
+              "samples": 29,
+              "units": 11.71,
+              "wins": 22
             }
           },
           "validation": {
-            "accuracy": 0.5454545454545454,
-            "losses": 10,
-            "samples": 22,
-            "wins": 12
+            "accuracy": 0.7068965517241379,
+            "losses": 17,
+            "luck": 2.78,
+            "needed": 0.5416,
+            "samples": 58,
+            "units": 18.06,
+            "wins": 41
           }
         },
-        "three_pointers_made": {
+        "points_rebounds": {
           "active": false,
           "holdout": {
-            "accuracy": 0.3,
-            "losses": 7,
-            "samples": 10,
+            "accuracy": 0.47368421052631576,
+            "losses": 20,
+            "luck": -0.76,
+            "needed": 0.5336,
+            "samples": 38,
+            "units": -4.42,
+            "wins": 18
+          },
+          "minimum_history_probability": 0.5,
+          "minimum_history_rate": 0.0,
+          "minimum_holdout_samples": 15,
+          "minimum_implied": 0.5,
+          "minimum_season_probability": 0.5,
+          "minimum_season_rate": 0.55,
+          "minimum_validation_samples": 25,
+          "require_classifier_agreement": true,
+          "search_near_miss": {
+            "policy": {
+              "minimum_history_probability": 0.5,
+              "minimum_implied": 0.5,
+              "minimum_season_probability": 0.5,
+              "minimum_season_rate": 0.65,
+              "require_classifier_agreement": true,
+              "selection": "Under"
+            },
+            "validation": {
+              "accuracy": 0.7692307692307693,
+              "losses": 6,
+              "luck": 2.82,
+              "needed": 0.5323,
+              "samples": 26,
+              "units": 11.66,
+              "wins": 20
+            }
+          },
+          "selection": "Under",
+          "validation": {
+            "accuracy": 0.7096774193548387,
+            "losses": 9,
+            "luck": 2.15,
+            "needed": 0.5323,
+            "samples": 31,
+            "units": 10.4,
+            "wins": 22
+          }
+        },
+        "points_rebounds_assists": {
+          "active": false,
+          "holdout": {
+            "accuracy": 0.42857142857142855,
+            "losses": 4,
+            "luck": -0.61,
+            "needed": 0.5538,
+            "samples": 7,
+            "units": -1.56,
             "wins": 3
           },
           "minimum_history_probability": 0.55,
@@ -508,41 +581,73 @@
           "minimum_validation_samples": 25,
           "require_classifier_agreement": true,
           "search_near_miss": {
-            "holdout": {
-              "accuracy": 0.5,
-              "losses": 10,
-              "samples": 20,
-              "wins": 10
-            },
             "policy": {
-              "minimum_history_probability": 0.5,
+              "minimum_history_probability": 0.55,
               "minimum_implied": 0.5,
-              "minimum_season_probability": 0.5,
-              "minimum_season_rate": 0.5,
+              "minimum_season_probability": 0.6,
+              "minimum_season_rate": 0.7,
               "require_classifier_agreement": true,
               "selection": null
             },
             "validation": {
-              "accuracy": 0.5862068965517241,
-              "losses": 12,
-              "samples": 29,
-              "wins": 17
+              "accuracy": 0.6285714285714286,
+              "losses": 13,
+              "luck": 1.12,
+              "needed": 0.5371,
+              "samples": 35,
+              "units": 6.06,
+              "wins": 22
             }
           },
           "validation": {
-            "accuracy": 0.5333333333333333,
-            "losses": 7,
-            "samples": 15,
-            "wins": 8
+            "accuracy": 0.5833333333333334,
+            "losses": 5,
+            "luck": 0.19,
+            "needed": 0.5557,
+            "samples": 12,
+            "units": 0.61,
+            "wins": 7
+          }
+        },
+        "three_pointers_made": {
+          "active": false,
+          "holdout": {
+            "accuracy": 0.375,
+            "losses": 15,
+            "luck": -2.3,
+            "needed": 0.6062,
+            "samples": 24,
+            "units": -9.18,
+            "wins": 9
+          },
+          "minimum_history_probability": 0.55,
+          "minimum_history_rate": 0.0,
+          "minimum_holdout_samples": 15,
+          "minimum_implied": 0.55,
+          "minimum_season_probability": 0.55,
+          "minimum_season_rate": 0.55,
+          "minimum_validation_samples": 25,
+          "require_classifier_agreement": true,
+          "validation": {
+            "accuracy": 0.3333333333333333,
+            "losses": 6,
+            "luck": -1.67,
+            "needed": 0.6086,
+            "samples": 9,
+            "units": -4.1,
+            "wins": 3
           }
         },
         "totalRebounds": {
           "active": false,
           "holdout": {
-            "accuracy": 0.6363636363636364,
-            "losses": 4,
-            "samples": 11,
-            "wins": 7
+            "accuracy": 0.5333333333333333,
+            "losses": 7,
+            "luck": -0.28,
+            "needed": 0.5767,
+            "samples": 15,
+            "units": -1.0,
+            "wins": 8
           },
           "minimum_history_probability": 0.55,
           "minimum_history_rate": 0.0,
@@ -553,32 +658,32 @@
           "minimum_validation_samples": 25,
           "require_classifier_agreement": true,
           "search_near_miss": {
-            "holdout": {
-              "accuracy": 0.6666666666666666,
-              "losses": 5,
-              "samples": 15,
-              "wins": 10
-            },
             "policy": {
-              "minimum_history_probability": 0.5,
+              "minimum_history_probability": 0.6,
               "minimum_implied": 0.5,
               "minimum_season_probability": 0.55,
-              "minimum_season_rate": 0.65,
+              "minimum_season_rate": 0.5,
               "require_classifier_agreement": true,
               "selection": null
             },
             "validation": {
-              "accuracy": 0.59375,
-              "losses": 13,
-              "samples": 32,
-              "wins": 19
+              "accuracy": 0.6206896551724138,
+              "losses": 11,
+              "luck": 0.47,
+              "needed": 0.5838,
+              "samples": 29,
+              "units": 2.17,
+              "wins": 18
             }
           },
           "validation": {
-            "accuracy": 0.6060606060606061,
-            "losses": 13,
-            "samples": 33,
-            "wins": 20
+            "accuracy": 0.6190476190476191,
+            "losses": 8,
+            "luck": 0.25,
+            "needed": 0.5956,
+            "samples": 21,
+            "units": 0.95,
+            "wins": 13
           }
         }
       },
@@ -586,79 +691,7 @@
         "season_2027",
         "history_2025_2027"
       ],
-      "policies": {
-        "assists": {
-          "active": true,
-          "holdout": {
-            "accuracy": 0.7352941176470589,
-            "losses": 9,
-            "samples": 34,
-            "wins": 25
-          },
-          "minimum_history_probability": 0.5,
-          "minimum_history_rate": 0.0,
-          "minimum_holdout_samples": 15,
-          "minimum_implied": 0.5,
-          "minimum_season_probability": 0.5,
-          "minimum_season_rate": 0.5,
-          "minimum_validation_samples": 25,
-          "require_classifier_agreement": true,
-          "selection": "Over",
-          "validation": {
-            "accuracy": 0.7692307692307693,
-            "losses": 6,
-            "samples": 26,
-            "wins": 20
-          }
-        },
-        "points_rebounds": {
-          "active": true,
-          "holdout": {
-            "accuracy": 0.7368421052631579,
-            "losses": 5,
-            "samples": 19,
-            "wins": 14
-          },
-          "minimum_history_probability": 0.55,
-          "minimum_history_rate": 0.0,
-          "minimum_holdout_samples": 15,
-          "minimum_implied": 0.5,
-          "minimum_season_probability": 0.5,
-          "minimum_season_rate": 0.65,
-          "minimum_validation_samples": 25,
-          "require_classifier_agreement": true,
-          "selection": "Under",
-          "validation": {
-            "accuracy": 0.76,
-            "losses": 6,
-            "samples": 25,
-            "wins": 19
-          }
-        },
-        "points_rebounds_assists": {
-          "active": true,
-          "holdout": {
-            "accuracy": 0.7333333333333333,
-            "losses": 4,
-            "samples": 15,
-            "wins": 11
-          },
-          "minimum_history_probability": 0.55,
-          "minimum_history_rate": 0.0,
-          "minimum_holdout_samples": 15,
-          "minimum_implied": 0.5,
-          "minimum_season_probability": 0.6,
-          "minimum_season_rate": 0.7,
-          "minimum_validation_samples": 25,
-          "require_classifier_agreement": true,
-          "validation": {
-            "accuracy": 0.7857142857142857,
-            "losses": 6,
-            "samples": 28,
-            "wins": 22
-          }
-        }
-      }
+      "policies": {}
     },
     "NFL": {
       "active": false,
@@ -676,21 +709,24 @@
       "policies": {}
     },
     "WNBA": {
-      "active": true,
+      "active": false,
       "combined_out_of_sample": {
-        "accuracy": 0.7407407407407407,
-        "losses": 7,
-        "samples": 27,
-        "wins": 20
+        "accuracy": null,
+        "losses": 0,
+        "samples": 0,
+        "wins": 0
       },
       "failed_policies": {
         "assists": {
           "active": false,
           "holdout": {
-            "accuracy": 0.5294117647058824,
-            "losses": 8,
-            "samples": 17,
-            "wins": 9
+            "accuracy": 0.5,
+            "losses": 1,
+            "luck": 0.19,
+            "needed": 0.4235,
+            "samples": 2,
+            "units": 0.46,
+            "wins": 1
           },
           "meta_gate_threshold": 0.6,
           "minimum_holdout_samples": 3,
@@ -700,17 +736,53 @@
           "validation": {
             "accuracy": 1.0,
             "losses": 0,
-            "samples": 8,
-            "wins": 8
+            "luck": 8.02,
+            "needed": 0.5195,
+            "samples": 5,
+            "units": 4.77,
+            "wins": 5
+          }
+        },
+        "points": {
+          "active": false,
+          "holdout": {
+            "accuracy": 1.0,
+            "losses": 0,
+            "luck": 257.04,
+            "needed": 0.5624,
+            "samples": 2,
+            "units": 1.56,
+            "wins": 2
+          },
+          "minimum_history_probability": 0.5,
+          "minimum_history_rate": 0.0,
+          "minimum_holdout_samples": 2,
+          "minimum_implied": 0.55,
+          "minimum_season_probability": 0.55,
+          "minimum_season_rate": 0.55,
+          "minimum_validation_samples": 4,
+          "require_classifier_agreement": true,
+          "selection": "Over",
+          "validation": {
+            "accuracy": 0.25,
+            "losses": 3,
+            "luck": -1.25,
+            "needed": 0.5604,
+            "samples": 4,
+            "units": -2.22,
+            "wins": 1
           }
         },
         "points_assists": {
           "active": false,
           "holdout": {
-            "accuracy": 0.5,
-            "losses": 3,
-            "samples": 6,
-            "wins": 3
+            "accuracy": null,
+            "losses": 0,
+            "luck": null,
+            "needed": null,
+            "samples": 0,
+            "units": null,
+            "wins": 0
           },
           "minimum_history_probability": 0.5,
           "minimum_history_rate": 0.0,
@@ -720,41 +792,25 @@
           "minimum_season_rate": 0.55,
           "minimum_validation_samples": 5,
           "require_classifier_agreement": true,
-          "search_near_miss": {
-            "holdout": {
-              "accuracy": 0.5,
-              "losses": 16,
-              "samples": 32,
-              "wins": 16
-            },
-            "policy": {
-              "minimum_history_probability": 0.5,
-              "minimum_implied": 0.5,
-              "minimum_season_probability": 0.5,
-              "minimum_season_rate": 0.5,
-              "require_classifier_agreement": true,
-              "selection": null
-            },
-            "validation": {
-              "accuracy": 0.5,
-              "losses": 3,
-              "samples": 6,
-              "wins": 3
-            }
-          },
           "validation": {
-            "accuracy": 0.0,
-            "losses": 1,
-            "samples": 1,
+            "accuracy": null,
+            "losses": 0,
+            "luck": null,
+            "needed": null,
+            "samples": 0,
+            "units": null,
             "wins": 0
           }
         },
         "points_rebounds": {
           "active": false,
           "holdout": {
-            "accuracy": 0.3333333333333333,
-            "losses": 2,
-            "samples": 3,
+            "accuracy": 0.5,
+            "losses": 1,
+            "luck": -0.12,
+            "needed": 0.5585,
+            "samples": 2,
+            "units": -0.22,
             "wins": 1
           },
           "minimum_history_probability": 0.5,
@@ -765,42 +821,26 @@
           "minimum_season_rate": 0.55,
           "minimum_validation_samples": 5,
           "require_classifier_agreement": true,
-          "search_near_miss": {
-            "holdout": {
-              "accuracy": 0.6666666666666666,
-              "losses": 3,
-              "samples": 9,
-              "wins": 6
-            },
-            "policy": {
-              "minimum_history_probability": 0.5,
-              "minimum_implied": 0.5,
-              "minimum_season_probability": 0.55,
-              "minimum_season_rate": 0.5,
-              "require_classifier_agreement": true,
-              "selection": null
-            },
-            "validation": {
-              "accuracy": 0.6,
-              "losses": 2,
-              "samples": 5,
-              "wins": 3
-            }
-          },
           "validation": {
-            "accuracy": 0.0,
-            "losses": 1,
-            "samples": 1,
+            "accuracy": null,
+            "losses": 0,
+            "luck": null,
+            "needed": null,
+            "samples": 0,
+            "units": null,
             "wins": 0
           }
         },
         "three_pointers_made": {
           "active": false,
           "holdout": {
-            "accuracy": 0.5517241379310345,
-            "losses": 13,
-            "samples": 29,
-            "wins": 16
+            "accuracy": 0.3333333333333333,
+            "losses": 4,
+            "luck": null,
+            "needed": null,
+            "samples": 6,
+            "units": null,
+            "wins": 2
           },
           "meta_gate_threshold": 0.6,
           "minimum_holdout_samples": 3,
@@ -810,18 +850,24 @@
           "validation": {
             "accuracy": 1.0,
             "losses": 0,
-            "samples": 10,
-            "wins": 10
+            "luck": null,
+            "needed": null,
+            "samples": 7,
+            "units": null,
+            "wins": 7
           }
         },
         "totalRebounds": {
           "active": false,
           "history_only_publication": true,
           "holdout": {
-            "accuracy": 0.16666666666666666,
-            "losses": 10,
-            "samples": 12,
-            "wins": 2
+            "accuracy": 0.5,
+            "losses": 1,
+            "luck": -0.01,
+            "needed": 0.5467,
+            "samples": 2,
+            "units": -0.02,
+            "wins": 1
           },
           "maximum_history_margin": -1.0,
           "minimum_history_margin": -2.0,
@@ -832,10 +878,13 @@
           "minimum_validation_samples": 5,
           "selection": "Over",
           "validation": {
-            "accuracy": 0.25,
-            "losses": 3,
-            "samples": 4,
-            "wins": 1
+            "accuracy": 0.2857142857142857,
+            "losses": 5,
+            "luck": -0.96,
+            "needed": 0.4865,
+            "samples": 7,
+            "units": -2.67,
+            "wins": 2
           }
         }
       },
@@ -843,35 +892,10 @@
         "season_2026",
         "history_2024_2026"
       ],
-      "policies": {
-        "points": {
-          "active": true,
-          "holdout": {
-            "accuracy": 0.7,
-            "losses": 6,
-            "samples": 20,
-            "wins": 14
-          },
-          "minimum_history_probability": 0.5,
-          "minimum_history_rate": 0.0,
-          "minimum_holdout_samples": 2,
-          "minimum_implied": 0.5,
-          "minimum_season_probability": 0.65,
-          "minimum_season_rate": 0.55,
-          "minimum_validation_samples": 4,
-          "require_classifier_agreement": true,
-          "selection": "Over",
-          "validation": {
-            "accuracy": 0.8571428571428571,
-            "losses": 1,
-            "samples": 7,
-            "wins": 6
-          }
-        }
-      }
+      "policies": {}
     }
   },
   "target_accuracy": 0.7,
-  "training_fingerprint": "85c11c9467fbc6bca1c2ca53fb72dd08aeadd484142cd8965d48c9c593b0cf6c",
+  "training_fingerprint": "07c0a369f626749e9240596bfd1a85e3435c9cf2454e3c72611ed58696aa6cf2",
   "version": "player_props_consensus_v2.0.0"
 }

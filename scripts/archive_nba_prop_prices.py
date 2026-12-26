@@ -56,8 +56,8 @@ SLATE_TZ = ZoneInfo("America/Chicago")
 MAX_SHARD_BYTES = 20_000_000
 
 # ESPN names NBA totals "Total Points and Rebounds", "Total 3-Point Field
-# Goals", ...; the live parser's map predates those names, so the archive keeps
-# its own aliases instead of changing live NBA/WNBA parsing.
+# Goals", ... The live model reads the same names (test_nba_prop_price_archive
+# checks that it does); this list also covers rebounds + assists, which it skips.
 NBA_STAT_ALIASES: dict[str, str] = {
     "totalpoints": "points",
     "totalrebounds": "totalRebounds",

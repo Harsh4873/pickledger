@@ -11,7 +11,7 @@ The active production automation uses GitHub Actions plus local Codex morning an
 | `merge_external_feed_cache_payload.py` | Merges feed output while preserving model buckets and grades. |
 | `build_player_prop_market_history.py` | Backfills immutable posted player-prop markets and final outcomes for season training (MLB, WNBA, NFL, CFB). |
 | `build_player_prop_outcome_history.py` | Builds compact roster-aware MLB/WNBA/NFL/CFB game outcomes and workload features. |
-| `train_player_prop_consensus_ml.py` | Trains the four season/history models and requires at least 70% on chronological validation and holdout before publication. |
+| `train_player_prop_consensus_ml.py` | Trains the four season/history models. A market is published only if a rule chosen on one two-week window wins 70% and profits at the posted prices on the next. |
 | `archive_player_prop_snapshot.py` | Freezes every published prop slate so later refreshes cannot rewrite its measured record. |
 | `auto_grade_picks.py` | Grades completed games through ESPN and rebuilds the universal outcome ledger. |
 | `settlement_support.py` | Keeps MLS total/handicap settlement restricted to verified whole and half goal lines. |
