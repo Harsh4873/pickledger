@@ -187,7 +187,7 @@ test('the nightly lists show what is locked, what can still change, and how each
   try { await refreshFairPrices(true); } finally { globalThis.fetch = real; }
   const text = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/&#039;/g, "'").replace(/\s+/g, ' ');
   const home = text(nightlySections(false));
-  assert.match(home, /Alt spreads tonight .* 118–33 \(78%\) and needed 75% to break even\. Since \w+ \d+ it’s 1–1, -0\.7 units\./);
+  assert.match(home, /Alt spreads tonight .* 118–\u206033 \(78%\) and needed 75% to break even\. Since \w+ \d+ it’s 1–1, -0\.7 units\./);
   assert.match(home, /Warriors \+12\.5 Nuggets at Warriors, .* -300 or better These can still change\. .* Lakers \+9\.5 .* -310 or better/);
   assert.match(home, /Free bet today .* turned \$10 into about \$7\.20 on average\. A -300 favorite turned it into about \$2\.40\. .* Jamal Murray 30\+ points .* \+370 20% to hit/);
   assert.match(home, /Alt player lines tonight .* Nikola Jokić 20\+ points .* -294 73% to hit/);
