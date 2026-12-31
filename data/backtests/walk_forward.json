@@ -1,11 +1,11 @@
 {
-  "as_of": "2026-12-30",
+  "as_of": "2026-12-31",
   "coverage_by_model": {
     "cfb": {
-      "eligible_event_markets": 1155,
-      "resolved": 1146,
+      "eligible_event_markets": 1167,
+      "resolved": 1155,
       "tested_including_pushes": 233,
-      "warmup": 913
+      "warmup": 922
     },
     "mlb_new": {
       "eligible_event_markets": 61,
@@ -20,21 +20,21 @@
       "warmup": 30
     },
     "nba": {
-      "eligible_event_markets": 380,
-      "resolved": 379,
-      "tested_including_pushes": 198,
+      "eligible_event_markets": 392,
+      "resolved": 385,
+      "tested_including_pushes": 204,
       "warmup": 181
     },
     "nfl": {
-      "eligible_event_markets": 607,
+      "eligible_event_markets": 610,
       "resolved": 607,
       "tested_including_pushes": 490,
       "warmup": 117
     },
     "nhl": {
-      "eligible_event_markets": 1895,
-      "resolved": 1880,
-      "tested_including_pushes": 1599,
+      "eligible_event_markets": 1919,
+      "resolved": 1895,
+      "tested_including_pushes": 1614,
       "warmup": 281
     },
     "wnba": {
@@ -44,30 +44,30 @@
       "warmup": 42
     }
   },
-  "eligible_event_markets": 4170,
+  "eligible_event_markets": 4221,
   "exclusions": {
     "invalid_forecast_clock": 1,
     "invalid_quote_clock": 2227,
-    "later_or_duplicate_offer": 3502,
+    "later_or_duplicate_offer": 3600,
     "missing_complete_market": 2541,
     "missing_version_or_forecast": 215,
-    "outside_team_game_markets": 55917,
-    "training_warmup": 1625,
+    "outside_team_game_markets": 55985,
+    "training_warmup": 1634,
     "uncertified_or_unsupported": 1257,
-    "unresolved_or_unobserved": 25,
-    "unverified_price": 836
+    "unresolved_or_unobserved": 46,
+    "unverified_price": 841
   },
   "fixed_rules": {
     "first_publication_day_utc": "2026-12-19",
     "method": "First verified quotes including PASS. One hypothetical unit per qualifying price. Pushes excluded from Brier. Subgroups overlap. No live stakes.",
     "nba_h2h": {
-      "forecasts": 81,
-      "losses": 25,
-      "margin_brier": 0.214587,
-      "margin_samples": 80,
-      "market_brier": 0.204993,
-      "paired_published_brier": 0.203567,
-      "pending": 1,
+      "forecasts": 93,
+      "losses": 26,
+      "margin_brier": 0.210948,
+      "margin_samples": 86,
+      "market_brier": 0.202568,
+      "paired_published_brier": 0.201058,
+      "pending": 7,
       "price_calls": {
         "losses": 2,
         "net_units": -1.0476,
@@ -77,9 +77,9 @@
         "roi": -0.349206,
         "wins": 1
       },
-      "published_brier": 0.203567,
+      "published_brier": 0.201058,
       "pushes": 0,
-      "wins": 55
+      "wins": 60
     },
     "nfl_spread": {
       "above_break_even": {
@@ -129,10 +129,10 @@
           "wins": 1
         }
       },
-      "forecasts": 31,
+      "forecasts": 32,
       "losses": 16,
       "market_brier": 0.246345,
-      "pending": 0,
+      "pending": 1,
       "published_brier": 0.2511,
       "pushes": 2,
       "wins": 13
@@ -252,40 +252,40 @@
     },
     {
       "brier_gain_vs_market": {
-        "event_clusters": 198,
-        "lower_95": -0.005678,
-        "upper_95": 0.000534
+        "event_clusters": 204,
+        "lower_95": -0.005465,
+        "upper_95": 0.000713
       },
-      "challenger_brier": 0.221024,
+      "challenger_brier": 0.219472,
       "challenger_picks": {
         "losses": 7,
         "net_units": -1.1341,
-        "no_action": 184,
+        "no_action": 190,
         "picks": 14,
         "pushes": 0,
         "roi": -0.081005,
         "wins": 7
       },
-      "events": 198,
+      "events": 204,
       "from_date": "2026-10-30",
       "market": "h2h",
-      "market_brier": 0.218544,
+      "market_brier": 0.217123,
       "model_key": "nba",
       "models_tested": 6,
-      "native_brier": 0.228036,
+      "native_brier": 0.226259,
       "native_picks": {
         "losses": 31,
         "net_units": -4.0545,
-        "no_action": 124,
+        "no_action": 130,
         "picks": 74,
         "pushes": 0,
         "roi": -0.05479,
         "wins": 43
       },
-      "samples": 198,
-      "settled_including_pushes": 198,
-      "test_dates": 26,
-      "through_date": "2026-12-29"
+      "samples": 204,
+      "settled_including_pushes": 204,
+      "test_dates": 27,
+      "through_date": "2026-12-30"
     },
     {
       "brier_gain_vs_market": {
@@ -400,114 +400,114 @@
     },
     {
       "brier_gain_vs_market": {
-        "event_clusters": 533,
-        "lower_95": -0.000989,
-        "upper_95": 0.000103
+        "event_clusters": 538,
+        "lower_95": -0.001206,
+        "upper_95": -6.1e-05
       },
-      "challenger_brier": 0.232782,
+      "challenger_brier": 0.232602,
       "challenger_picks": {
         "losses": 3,
         "net_units": -2.0476,
-        "no_action": 529,
+        "no_action": 534,
         "picks": 4,
         "pushes": 0,
         "roi": -0.511905,
         "wins": 1
       },
-      "events": 533,
+      "events": 538,
       "from_date": "2026-10-10",
       "market": "h2h",
-      "market_brier": 0.232336,
+      "market_brier": 0.231962,
       "model_key": "nhl",
       "models_tested": 2,
-      "native_brier": 0.239256,
+      "native_brier": 0.239015,
       "native_picks": {
         "losses": 210,
         "net_units": -30.6582,
-        "no_action": 154,
+        "no_action": 159,
         "picks": 379,
         "pushes": 0,
         "roi": -0.080892,
         "wins": 169
       },
-      "samples": 533,
-      "settled_including_pushes": 533,
-      "test_dates": 72,
-      "through_date": "2026-12-29"
+      "samples": 538,
+      "settled_including_pushes": 538,
+      "test_dates": 73,
+      "through_date": "2026-12-30"
     },
     {
       "brier_gain_vs_market": {
-        "event_clusters": 533,
-        "lower_95": -0.002446,
-        "upper_95": 0.000538
+        "event_clusters": 538,
+        "lower_95": -0.002386,
+        "upper_95": 0.000539
       },
-      "challenger_brier": 0.226554,
+      "challenger_brier": 0.227548,
       "challenger_picks": {
         "losses": 45,
         "net_units": -6.7364,
-        "no_action": 444,
+        "no_action": 449,
         "picks": 89,
         "pushes": 0,
         "roi": -0.07569,
         "wins": 44
       },
-      "events": 533,
+      "events": 538,
       "from_date": "2026-10-10",
       "market": "spread",
-      "market_brier": 0.225593,
+      "market_brier": 0.226597,
       "model_key": "nhl",
       "models_tested": 2,
-      "native_brier": 0.229763,
+      "native_brier": 0.230688,
       "native_picks": {
-        "losses": 182,
-        "net_units": -17.8034,
-        "no_action": 126,
-        "picks": 407,
+        "losses": 183,
+        "net_units": -17.6147,
+        "no_action": 128,
+        "picks": 410,
         "pushes": 0,
-        "roi": -0.043743,
-        "wins": 225
+        "roi": -0.042963,
+        "wins": 227
       },
-      "samples": 533,
-      "settled_including_pushes": 533,
-      "test_dates": 72,
-      "through_date": "2026-12-29"
+      "samples": 538,
+      "settled_including_pushes": 538,
+      "test_dates": 73,
+      "through_date": "2026-12-30"
     },
     {
       "brier_gain_vs_market": {
-        "event_clusters": 533,
-        "lower_95": -0.000386,
-        "upper_95": 0.001993
+        "event_clusters": 538,
+        "lower_95": -0.000495,
+        "upper_95": 0.001862
       },
-      "challenger_brier": 0.25019,
+      "challenger_brier": 0.250077,
       "challenger_picks": {
-        "losses": 26,
-        "net_units": 3.9606,
-        "no_action": 475,
-        "picks": 58,
+        "losses": 28,
+        "net_units": 3.7788,
+        "no_action": 476,
+        "picks": 62,
         "pushes": 0,
-        "roi": 0.068287,
-        "wins": 32
+        "roi": 0.060949,
+        "wins": 34
       },
-      "events": 533,
+      "events": 538,
       "from_date": "2026-10-10",
       "market": "totals",
-      "market_brier": 0.250987,
+      "market_brier": 0.250771,
       "model_key": "nhl",
       "models_tested": 2,
-      "native_brier": 0.250292,
+      "native_brier": 0.250218,
       "native_picks": {
-        "losses": 182,
-        "net_units": 4.311,
-        "no_action": 148,
-        "picks": 385,
+        "losses": 184,
+        "net_units": 4.1292,
+        "no_action": 149,
+        "picks": 389,
         "pushes": 0,
-        "roi": 0.011197,
-        "wins": 203
+        "roi": 0.010615,
+        "wins": 205
       },
-      "samples": 533,
-      "settled_including_pushes": 533,
-      "test_dates": 72,
-      "through_date": "2026-12-29"
+      "samples": 538,
+      "settled_including_pushes": 538,
+      "test_dates": 73,
+      "through_date": "2026-12-30"
     }
   ],
   "method": "First verified pregame quote per model, event and full-game market, using the native probability frozen for display at that revision. Within each fitted version and market, fit the native weight in a native/market blend by least squares on previous observations. Freeze it for each UTC publication day. Training requires 12 distinct graded games over at least two publication days, with outcomes already observed before the test day. Brier scores exclude pushes. Research picks risk one unit on the published side when probability exceeds the actual quoted break-even, including settled pushes at zero net. No live stakes.",
@@ -1265,42 +1265,42 @@
     },
     {
       "brier_gain_vs_market": {
-        "event_clusters": 38,
-        "lower_95": -0.012426,
-        "upper_95": -0.000572
+        "event_clusters": 44,
+        "lower_95": -0.011091,
+        "upper_95": 0.000179
       },
-      "challenger_brier": 0.202449,
+      "challenger_brier": 0.197788,
       "challenger_picks": {
         "losses": 2,
         "net_units": -2.0,
-        "no_action": 36,
+        "no_action": 42,
         "picks": 2,
         "pushes": 0,
         "roi": -1.0,
         "wins": 0
       },
-      "events": 38,
+      "events": 44,
       "from_date": "2026-12-25",
-      "last_native_weight": 0.0,
-      "last_training_samples": 53,
+      "last_native_weight": 0.726307,
+      "last_training_samples": 57,
       "market": "h2h",
-      "market_brier": 0.19708,
+      "market_brier": 0.193419,
       "model_key": "nba",
       "model_version": "nba:cc84fdfef45d69ca:fit-75b1d8d68ee7da64",
-      "native_brier": 0.198591,
+      "native_brier": 0.194365,
       "native_picks": {
         "losses": 3,
         "net_units": -3.0,
-        "no_action": 35,
+        "no_action": 41,
         "picks": 3,
         "pushes": 0,
         "roi": -1.0,
         "wins": 0
       },
-      "samples": 38,
-      "settled_including_pushes": 38,
-      "test_dates": 5,
-      "through_date": "2026-12-29"
+      "samples": 44,
+      "settled_including_pushes": 44,
+      "test_dates": 6,
+      "through_date": "2026-12-30"
     },
     {
       "brier_gain_vs_market": {
@@ -1538,42 +1538,42 @@
     },
     {
       "brier_gain_vs_market": {
-        "event_clusters": 36,
-        "lower_95": -0.009824,
-        "upper_95": 0.004192
+        "event_clusters": 41,
+        "lower_95": -0.01193,
+        "upper_95": 0.001761
       },
-      "challenger_brier": 0.241677,
+      "challenger_brier": 0.238223,
       "challenger_picks": {
         "losses": 1,
         "net_units": -0.0476,
-        "no_action": 34,
+        "no_action": 39,
         "picks": 2,
         "pushes": 0,
         "roi": -0.02381,
         "wins": 1
       },
-      "events": 36,
+      "events": 41,
       "from_date": "2026-12-26",
       "last_native_weight": 1.0,
-      "last_training_samples": 35,
+      "last_training_samples": 41,
       "market": "h2h",
-      "market_brier": 0.238294,
+      "market_brier": 0.23267,
       "model_key": "nhl",
       "model_version": "nhl_form_v5_20261221",
-      "native_brier": 0.241677,
+      "native_brier": 0.238223,
       "native_picks": {
         "losses": 1,
         "net_units": -0.0476,
-        "no_action": 34,
+        "no_action": 39,
         "picks": 2,
         "pushes": 0,
         "roi": -0.02381,
         "wins": 1
       },
-      "samples": 36,
-      "settled_including_pushes": 36,
-      "test_dates": 4,
-      "through_date": "2026-12-29"
+      "samples": 41,
+      "settled_including_pushes": 41,
+      "test_dates": 5,
+      "through_date": "2026-12-30"
     },
     {
       "brier_gain_vs_market": {
@@ -1616,42 +1616,42 @@
     },
     {
       "brier_gain_vs_market": {
-        "event_clusters": 36,
-        "lower_95": -0.014739,
-        "upper_95": 0.002202
+        "event_clusters": 41,
+        "lower_95": -0.013022,
+        "upper_95": 0.002124
       },
-      "challenger_brier": 0.233917,
+      "challenger_brier": 0.246065,
       "challenger_picks": {
         "losses": 4,
         "net_units": -1.1539,
-        "no_action": 27,
+        "no_action": 32,
         "picks": 9,
         "pushes": 0,
         "roi": -0.128212,
         "wins": 5
       },
-      "events": 36,
+      "events": 41,
       "from_date": "2026-12-26",
       "last_native_weight": 0.0,
-      "last_training_samples": 35,
+      "last_training_samples": 41,
       "market": "spread",
-      "market_brier": 0.228148,
+      "market_brier": 0.240999,
       "model_key": "nhl",
       "model_version": "nhl_form_v5_20261221",
-      "native_brier": 0.236279,
+      "native_brier": 0.247625,
       "native_picks": {
-        "losses": 7,
-        "net_units": -2.1018,
-        "no_action": 20,
-        "picks": 16,
+        "losses": 8,
+        "net_units": -1.9131,
+        "no_action": 22,
+        "picks": 19,
         "pushes": 0,
-        "roi": -0.131364,
-        "wins": 9
+        "roi": -0.10069,
+        "wins": 11
       },
-      "samples": 36,
-      "settled_including_pushes": 36,
-      "test_dates": 4,
-      "through_date": "2026-12-29"
+      "samples": 41,
+      "settled_including_pushes": 41,
+      "test_dates": 5,
+      "through_date": "2026-12-30"
     },
     {
       "brier_gain_vs_market": {
@@ -1694,42 +1694,42 @@
     },
     {
       "brier_gain_vs_market": {
-        "event_clusters": 36,
-        "lower_95": -0.001281,
-        "upper_95": 0.019798
+        "event_clusters": 41,
+        "lower_95": -0.003272,
+        "upper_95": 0.017574
       },
-      "challenger_brier": 0.244063,
+      "challenger_brier": 0.243325,
       "challenger_picks": {
-        "losses": 6,
-        "net_units": 2.5351,
-        "no_action": 21,
-        "picks": 15,
+        "losses": 8,
+        "net_units": 2.3533,
+        "no_action": 22,
+        "picks": 19,
         "pushes": 0,
-        "roi": 0.169008,
-        "wins": 9
+        "roi": 0.123858,
+        "wins": 11
       },
-      "events": 36,
+      "events": 41,
       "from_date": "2026-12-26",
-      "last_native_weight": 0.728542,
-      "last_training_samples": 35,
+      "last_native_weight": 0.743392,
+      "last_training_samples": 41,
       "market": "totals",
-      "market_brier": 0.253482,
+      "market_brier": 0.25035,
       "model_key": "nhl",
       "model_version": "nhl_form_v5_20261221",
-      "native_brier": 0.239893,
+      "native_brier": 0.240185,
       "native_picks": {
-        "losses": 10,
-        "net_units": 6.9227,
-        "no_action": 8,
-        "picks": 28,
+        "losses": 12,
+        "net_units": 6.7408,
+        "no_action": 9,
+        "picks": 32,
         "pushes": 0,
-        "roi": 0.247238,
-        "wins": 18
+        "roi": 0.210651,
+        "wins": 20
       },
-      "samples": 36,
-      "settled_including_pushes": 36,
-      "test_dates": 4,
-      "through_date": "2026-12-29"
+      "samples": 41,
+      "settled_including_pushes": 41,
+      "test_dates": 5,
+      "through_date": "2026-12-30"
     },
     {
       "brier_gain_vs_market": {
