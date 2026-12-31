@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "Simulator",
-  "ledger_revision": "519e4376ad43127f17fa03d55651cf620fb45e87",
+  "ledger_revision": "5ac01584ca4f09b177f337d989a08960b174b3d1",
   "picks": [
     {
       "category": "spread",
@@ -8369,7 +8369,13 @@
       "first_seen_at": "2026-12-31T08:39:16Z",
       "ingestion": "pregame",
       "pickledger_units": 0,
-      "result": null
+      "result": {
+        "outcome": "loss",
+        "actual": -22,
+        "units": -1,
+        "settled_at": "2026-12-31T20:29:45Z"
+      },
+      "result_revision": "6f5d5b1f5e1e27cd593909383406b16ceaeae590"
     },
     {
       "category": "cbb_spread",
@@ -8434,7 +8440,39 @@
       "ingestion": "pregame",
       "pickledger_units": 0,
       "result": null
+    },
+    {
+      "category": "spread",
+      "date": "2026-12-31",
+      "eventId": "401910227",
+      "title": "Milwaukee Bucks +11.5",
+      "projectionLabel": "Model spread MIL +8.5",
+      "matchup": "MIL at ATL",
+      "tip": "2026-12-31T20:00:00Z",
+      "pricedAt": "2026-12-31T19:38:39Z",
+      "posted_at": "2026-12-31T19:44:25Z",
+      "book": "Draft Kings",
+      "odds": -111,
+      "modelProbability": 0.5280419890086038,
+      "breakEven": 0.5260663507109005,
+      "expectedReturn": 0.003755492619958556,
+      "grade": "THIN",
+      "settle": {
+        "kind": "spread",
+        "side": "away",
+        "home_spread": -11.5,
+        "home": "ATL",
+        "away": "MIL"
+      },
+      "evidence": "Below the edge bar: the simulation’s cover chance of 57.6% and the market’s 50.2% blend to 52.8%, 0.2 points over the 52.6% break-even, short of the 3.0 a lean needs.",
+      "source_first_revision": "237cad508c80b0101b16e701e987908257d4fcb5",
+      "source_first_committed_at": "2026-12-31T19:49:08Z",
+      "source_origin": "pregame",
+      "first_seen_at": "2026-12-31T22:18:47Z",
+      "ingestion": "after_start",
+      "pickledger_units": 0,
+      "result": null
     }
   ],
-  "imported_at": "2026-12-31T16:48:23Z"
+  "imported_at": "2026-12-31T22:18:47Z"
 }
